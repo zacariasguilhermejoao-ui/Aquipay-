@@ -16,9 +16,9 @@
   ],
   "icons": [
     {
-      "src": "brand-mark.png",
-      "sizes": "256x256",
-      "type": "image/png",
+      "src": "app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ],

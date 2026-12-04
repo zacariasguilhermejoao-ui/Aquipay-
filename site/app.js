@@ -45,7 +45,7 @@ heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 
 document.getElementById('sprite').innerHTML=Object.entries(IC).map(([k,v])=>`<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join('');
 const ic=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const starsHtml=n=>`<span class="stars" role="img" aria-label="${n} de 5 estrelas">${[1,2,3,4,5].map(k=>ic('star',k<=n?'fill star':'fill star off')).join('')}</span>`;
-const LOGO='<img class="brand-mark" src="brand-mark.png" alt="@Pay">'; const $=i=>document.getElementById(i);
+const LOGO='<img class="brand-mark" src="brand-mark.svg" alt="@Pay">'; const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const CURRENCY_OPTIONS=(()=>{try{return Intl.supportedValuesOf('currency')}catch{return ['AOA','USD','EUR','GBP','BRL','ZAR','MZN','CVE','XOF','XAF','CAD','AUD','JPY','CNY','INR','NGN','GHS','KES','TZS','UGX','MAD','EGP','CHF','AED','SAR','TRY','PLN','SEK','NOK','DKK','MXN','ARS','CLP','COP','PEN','KRW','IDR','THB','MYR','SGD','HKD','NZD','BWP','ZMW','RWF','ETB','PKR','BDT','ILS','QAR','KWD','OMR','BHD','JOD']}})();
