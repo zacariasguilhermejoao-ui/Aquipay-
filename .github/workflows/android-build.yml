@@ -546,12 +546,34 @@ jobs:
           </data-extraction-rules>
           XML
 
-      - name: Use direct Gradle distribution mirror
+      - name: Configure resilient Maven repositories and Gradle mirror
         run: |
-          if [ -f android/gradle/wrapper/gradle-wrapper.properties ]; then
-            sed -i 's#services.gradle.org/distributions/#downloads.gradle.org/distributions/#; s/-all.zip/-bin.zip/' android/gradle/wrapper/gradle-wrapper.properties
-            grep '^distributionUrl=' android/gradle/wrapper/gradle-wrapper.properties
-          fi
+          python - <<'PY'
+          from pathlib import Path
+
+          # Google-hosted mirror reduces dependence on Maven Central when
+          # repo.maven.apache.org applies HTTP 429 rate limits.
+          mirror = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }"
+          for name in ("build.gradle", "settings.gradle", "app/build.gradle"):
+              path = Path("android") / name
+              if not path.is_file():
+                  continue
+              source = path.read_text(encoding="utf-8")
+              if mirror in source:
+                  continue
+              source = source.replace("mavenCentral()", mirror + "\\n        mavenCentral()")
+              path.write_text(source, encoding="utf-8")
+              print(f"Added Google Maven Central mirror to {path}")
+
+          wrapper = Path("android/gradle/wrapper/gradle-wrapper.properties")
+          if wrapper.is_file():
+              source = wrapper.read_text(encoding="utf-8")
+              source = source.replace("services.gradle.org/distributions/", "downloads.gradle.org/distributions/")
+              source = source.replace("-all.zip", "-bin.zip")
+              wrapper.write_text(source, encoding="utf-8")
+              print("Gradle distribution mirror configured.")
+          PY
+          grep -R -n "maven-central.storage-download.googleapis.com" android --include='*.gradle' --include='*.gradle.kts' || true
 
       - name: Make gradlew executable
         run: chmod +x android/gradlew
