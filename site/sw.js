@@ -1,4 +1,4 @@
-const V='aquipay-email-otp-v16',SHELL=['./','index.html','app.css','i18n.js','legal.js','app.js','native-push.bundle.js','native-google.bundle.js','delete-account.html','manifest.json','aquipay-logo-claro.webp','aquipay-logo.webp','icon-192.png','icon-512.png','favicon.ico','favicon-32.png','apple-touch-icon.png'];
+const V='apay-brand-v17',SHELL=['./','index.html','app.css','i18n.js','legal.js','app.js','native-push.bundle.js','native-google.bundle.js','delete-account.html','manifest.json','brand-mark.svg','app-icon.svg','icon-192.png','icon-512.png','favicon.ico','favicon-32.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
@@ -7,7 +7,7 @@ self.addEventListener('fetch',e=>{
 });
 self.addEventListener('push',e=>{
   let d={};try{d=e.data.json()}catch(_){}
-  e.waitUntil(self.registration.showNotification(d.title||'Aquipay',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',data:{url:d.url||'./',callId:d.callId||'',callType:d.callType||'',conversationId:d.conversationId||''}}));
+  e.waitUntil(self.registration.showNotification(d.title||'@Pay',{body:d.body||'',icon:'app-icon.svg',badge:'brand-mark.svg',data:{url:d.url||'./',callId:d.callId||'',callType:d.callType||'',conversationId:d.conversationId||''}}));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
