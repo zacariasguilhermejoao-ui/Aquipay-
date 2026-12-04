@@ -561,7 +561,7 @@ jobs:
               source = path.read_text(encoding="utf-8")
               if mirror in source:
                   continue
-              source = source.replace("mavenCentral()", mirror + "\\n        mavenCentral()")
+              source = source.replace("mavenCentral()", mirror + "\n        mavenCentral()")
               path.write_text(source, encoding="utf-8")
               print(f"Added Google Maven Central mirror to {path}")
 
