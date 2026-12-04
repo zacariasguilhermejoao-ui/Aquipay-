@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.aquipay.isabstudio',
-  appName: 'Aquipay',
+  appName: '@Pay',
   webDir: 'site',
   server: {
     androidScheme: 'https'
@@ -12,7 +12,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 2000,
       launchAutoHide: true,
-      backgroundColor: '#000000',
+      backgroundColor: '#f5f6f7',
       showSpinner: false,
       androidSplashResourceName: 'splash'
     },

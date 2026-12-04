@@ -1,5 +1,5 @@
 'use strict';
-/* Idiomas do Aquipay: PT (original), EN, FR e 中文.
+/* Idiomas do @Pay: PT (original), EN, FR e 中文.
    O texto-fonte do código está em português; cada linha de DICT é [pt, en, fr, zh].
    - T(texto, params) traduz um texto (tabela exata; depois padrões com dados variáveis).
    - Um MutationObserver traduz o que a app escreve no ecrã (títulos, botões, avisos, erros),
@@ -41,7 +41,7 @@ const DICT = [
   ['O início de sessão com Google ainda não está configurado neste servidor.', 'Google sign-in is not set up on this server yet.', 'La connexion avec Google n’est pas encore configurée sur ce serveur.', '此服务器尚未配置 Google 登录。'],
 
   /* ——— início, pesquisa, anúncios ——— */
-  ['Pesquisar no Aquipay', 'Search Aquipay', 'Rechercher sur Aquipay', '在 Aquipay 中搜索'],
+  ['Pesquisar no @Pay', 'Search @Pay', 'Rechercher sur @Pay', '在 @Pay 中搜索'],
   ['Pesquisar', 'Search', 'Rechercher', '搜索'],
   ['Limpar pesquisa', 'Clear search', 'Effacer la recherche', '清除搜索'],
   ['Notificações', 'Notifications', 'Notifications', '通知'],
@@ -130,7 +130,7 @@ const DICT = [
   ['O trabalho «{b}» foi concluído. Confirma se recebeste o pagamento.', 'The job “{b}” was completed. Confirm whether you received the payment.', 'Le travail « {b} » est terminé. Confirmez si vous avez reçu le paiement.', '工作「{b}」已完成。请确认你是否收到了付款。'],
   ['{a} confirmou o pagamento de «{b}».', '{a} confirmed payment for “{b}”.', '{a} a confirmé le paiement de « {b} ».', '{a} 已确认「{b}」的付款。'],
   ['{a} indicou que não recebeu o pagamento de «{b}».', '{a} said they did not receive payment for “{b}”.', '{a} indique ne pas avoir reçu le paiement de « {b} ».', '{a} 表示未收到「{b}」的付款。'],
-  ['Bem-vindo ao Aquipay. Recebeste 10 moedas de boas-vindas.', 'Welcome to Aquipay. You received 10 welcome coins.', 'Bienvenue sur Aquipay. Vous avez reçu 10 pièces de bienvenue.', '欢迎来到 Aquipay。你获得了 10 枚迎新金币。'],
+  ['Bem-vindo ao @Pay. Recebeste 10 moedas de boas-vindas.', 'Welcome to @Pay. You received 10 welcome coins.', 'Bienvenue sur @Pay. Vous avez reçu 10 pièces de bienvenue.', '欢迎来到 @Pay。你获得了 10 枚迎新金币。'],
 
   /* ——— perfil e reputação ——— */
   ['Pagador de confiança', 'Trusted payer', 'Payeur de confiance', '值得信赖的付款人'],
@@ -248,7 +248,7 @@ const DICT = [
   /* ——— explorar ——— */
   ['Nome, profissão ou cidade', 'Name, profession or city', 'Nom, métier ou ville', '姓名、职业或城市'],
   ['Pesquisa profissionais sem precisares de iniciar sessão.', 'Search for professionals without signing in.', 'Recherchez des professionnels sans vous connecter.', '无需登录即可搜索专业人士。'],
-  ['Entrar no Aquipay', 'Sign in to Aquipay', 'Se connecter à Aquipay', '登录 Aquipay'],
+  ['Entrar no @Pay', 'Sign in to @Pay', 'Se connecter à @Pay', '登录 @Pay'],
   ['Escreve pelo menos 2 caracteres.', 'Type at least 2 characters.', 'Saisissez au moins 2 caractères.', '请至少输入 2 个字符。'],
   ['Nenhum perfil público encontrado.', 'No public profiles found.', 'Aucun profil public trouvé.', '未找到公开资料。'],
   ['Não foi possível pesquisar agora.', 'Could not search right now.', 'Recherche impossible pour le moment.', '暂时无法搜索。'],
@@ -291,7 +291,7 @@ const DICT = [
   ['Quando alguém se candidata ou responde a uma candidatura', 'When someone applies or replies to an application', 'Quand quelqu’un postule ou répond à une candidature', '有人申请或回复申请时'],
   ['Pagamentos', 'Payments', 'Paiements', '付款'],
   ['Confirmações de pagamento dos trabalhos', 'Payment confirmations for jobs', 'Confirmations de paiement des travaux', '工作付款确认'],
-  ['Novidades do Aquipay', 'Aquipay news', 'Nouveautés d’Aquipay', 'Aquipay 动态'],
+  ['Novidades do @Pay', '@Pay news', 'Nouveautés d’@Pay', '@Pay 动态'],
   ['Dicas e novas funcionalidades', 'Tips and new features', 'Conseils et nouvelles fonctionnalités', '小贴士与新功能'],
   ['Privacidade', 'Privacy', 'Confidentialité', '隐私'],
   ['Dados e armazenamento', 'Data and storage', 'Données et stockage', '数据与存储'],
@@ -309,15 +309,15 @@ const DICT = [
   ['Pedir eliminação da conta', 'Request account deletion', 'Demander la suppression du compte', '申请删除账户'],
   ['Apagamos a conta e os dados pessoais associados em até 30 dias. O pedido deve seguir do email da conta, para confirmarmos que é teu.', 'We delete the account and associated personal data within 30 days. The request must be sent from the account’s email so we can confirm it is yours.', 'Nous supprimons le compte et les données personnelles associées sous 30 jours. La demande doit partir de l’adresse e-mail du compte, pour que nous puissions confirmer qu’il s’agit bien de vous.', '我们将在 30 天内删除账户及相关个人数据。请使用账户邮箱发送申请，以便我们确认是你本人。'],
   ['Enviar pedido por email', 'Send request by email', 'Envoyer la demande par e-mail', '通过邮件发送申请'],
-  ['Eliminação da conta Aquipay', 'Aquipay account deletion', 'Suppression du compte Aquipay', '删除 Aquipay 账户'],
-  ['Peço a eliminação da minha conta Aquipay ({a}).', 'I request the deletion of my Aquipay account ({a}).', 'Je demande la suppression de mon compte Aquipay ({a}).', '我申请删除我的 Aquipay 账户（{a}）。'],
+  ['Eliminação da conta @Pay', '@Pay account deletion', 'Suppression du compte @Pay', '删除 @Pay 账户'],
+  ['Peço a eliminação da minha conta @Pay ({a}).', 'I request the deletion of my @Pay account ({a}).', 'Je demande la suppression de mon compte @Pay ({a}).', '我申请删除我的 @Pay 账户（{a}）。'],
   ['Legal e ajuda', 'Legal and help', 'Mentions légales et aide', '法律与帮助'],
   ['Termos, privacidade e ajuda', 'Terms, privacy and help', 'Conditions, confidentialité et aide', '条款、隐私与帮助'],
   ['A atualizar…', 'Updating…', 'Mise à jour…', '正在更新…'],
   ['Conteúdo atualizado', 'Content updated', 'Contenu mis à jour', '内容已更新'],
   ['Não foi possível atualizar agora', 'Could not update right now', 'Mise à jour impossible pour le moment', '暂时无法更新'],
   ['Ligação restabelecida', 'Connection restored', 'Connexion rétablie', '网络已恢复'],
-  ['Sem ligação. Podes continuar a usar o Aquipay.', 'You’re offline. You can keep using Aquipay.', 'Vous êtes hors ligne. Vous pouvez continuer à utiliser Aquipay.', '当前离线，你仍可继续使用 Aquipay。'],
+  ['Sem ligação. Podes continuar a usar o @Pay.', 'You’re offline. You can keep using @Pay.', 'Vous êtes hors ligne. Vous pouvez continuer à utiliser @Pay.', '当前离线，你仍可继续使用 @Pay。'],
 
   /* ——— partilha ——— */
   ['Concluir', 'Done', 'Terminer', '完成'],
@@ -325,16 +325,16 @@ const DICT = [
   ['Link copiado', 'Link copied', 'Lien copié', '链接已复制'],
   ['Link da publicação copiado', 'Post link copied', 'Lien de l’annonce copié', '发布链接已复制'],
   ['Link do perfil copiado', 'Profile link copied', 'Lien du profil copié', '资料链接已复制'],
-  ['Vê no Aquipay', 'See it on Aquipay', 'À voir sur Aquipay', '在 Aquipay 上查看'],
-  ['Perfil Aquipay', 'Aquipay profile', 'Profil Aquipay', 'Aquipay 资料'],
-  ['Publicação Aquipay', 'Aquipay listing', 'Annonce Aquipay', 'Aquipay 发布'],
+  ['Vê no @Pay', 'See it on @Pay', 'À voir sur @Pay', '在 @Pay 上查看'],
+  ['Perfil @Pay', '@Pay profile', 'Profil @Pay', '@Pay 资料'],
+  ['Publicação @Pay', '@Pay listing', 'Annonce @Pay', '@Pay 发布'],
   ['Publicação', 'Listing', 'Annonce', '发布'],
   ['Link inválido', 'Invalid link', 'Lien invalide', '链接无效'],
   ['Este conteúdo não está disponível.', 'This content is not available.', 'Ce contenu n’est pas disponible.', '该内容不可用。'],
-  ['Abrir Aquipay', 'Open Aquipay', 'Ouvrir Aquipay', '打开 Aquipay'],
+  ['Abrir @Pay', 'Open @Pay', 'Ouvrir @Pay', '打开 @Pay'],
   ['Publicação partilhada', 'Shared listing', 'Annonce partagée', '已分享的发布'],
   ['Perfil partilhado', 'Shared profile', 'Profil partagé', '已分享的资料'],
-  ['No Aquipay desde {d}', 'On Aquipay since {d}', 'Sur Aquipay depuis {d}', '{d} 加入 Aquipay'],
+  ['No @Pay desde {d}', 'On @Pay since {d}', 'Sur @Pay depuis {d}', '{d} 加入 @Pay'],
   ['O teu perfil é privado. Ativa o perfil público para o poderes partilhar.', 'Your profile is private. Turn on the public profile to be able to share it.', 'Votre profil est privé. Activez le profil public pour pouvoir le partager.', '你的资料是私密的。请先开启公开资料再分享。'],
 
   /* ——— legal e ajuda ——— */
@@ -346,7 +346,7 @@ const DICT = [
   ['Dicas de Segurança', 'Safety Tips', 'Conseils de sécurité', '安全提示'],
   ['Cookies e Armazenamento', 'Cookies and Storage', 'Cookies et stockage', 'Cookie 与存储'],
   ['Ajuda e Contacto', 'Help and Contact', 'Aide et contact', '帮助与联系'],
-  ['Sobre o Aquipay', 'About Aquipay', 'À propos d’Aquipay', '关于 Aquipay'],
+  ['Sobre o @Pay', 'About @Pay', 'À propos d’@Pay', '关于 @Pay'],
   ['Atualizado em {d}', 'Updated on {d}', 'Mis à jour le {d}', '更新于 {d}'],
   ['Enviar email', 'Send email', 'Envoyer un e-mail', '发送邮件'],
   ['Este documento está disponível apenas em português, que é a versão oficial.', 'This document is only available in Portuguese, which is the official version.', 'Ce document n’est disponible qu’en portugais, qui est la version officielle.', '本文件仅提供葡萄牙语版本，该版本为正式版本。'],
@@ -432,7 +432,7 @@ const DICT = [
   ['Outro motivo', 'Other reason', 'Autre motif', '其他原因'],
   ['Detalhes (opcional)', 'Details (optional)', 'Détails (facultatif)', '详情（可选）'],
   ['Enviar denúncia', 'Send report', 'Envoyer le signalement', '提交举报'],
-  ['Denúncia enviada. Obrigado por ajudar a manter o Aquipay seguro.', 'Report sent. Thank you for helping keep Aquipay safe.', 'Signalement envoyé. Merci de contribuer à la sécurité d’Aquipay.', '举报已提交。感谢你帮助维护 Aquipay 的安全。'],
+  ['Denúncia enviada. Obrigado por ajudar a manter o @Pay seguro.', 'Report sent. Thank you for helping keep @Pay safe.', 'Signalement envoyé. Merci de contribuer à la sécurité d’@Pay.', '举报已提交。感谢你帮助维护 @Pay 的安全。'],
   ['Não foi possível enviar a denúncia. Tenta novamente.', 'Could not send the report. Try again.', 'Impossible d’envoyer le signalement. Réessayez.', '无法提交举报，请重试。'],
   ['Inicia sessão com ligação à internet para denunciar.', 'Sign in with an internet connection to report.', 'Connectez-vous avec une connexion Internet pour signaler.', '请联网并登录后再举报。'],
   ['Denúncia inválida.', 'Invalid report.', 'Signalement invalide.', '举报无效。'],
@@ -449,10 +449,10 @@ const DICT = [
   ['A nova palavra-passe tem de ser diferente da atual.', 'The new password must be different from the current one.', 'Le nouveau mot de passe doit être différent de l’actuel.', '新密码不能与当前密码相同。'],
 
   /* ——— descrição do site ——— */
-  ['Trabalhos, produtos e serviços no Aquipay', 'Jobs, products and services on Aquipay', 'Emplois, produits et services sur Aquipay', '在 Aquipay 上找工作、产品和服务'],
+  ['Trabalhos, produtos e serviços no @Pay', 'Jobs, products and services on @Pay', 'Emplois, produits et services sur @Pay', '在 @Pay 上找工作、产品和服务'],
 
-  /* ——— identidade verbal Aquipay ——— */
-  ['Junta-te ao Aquipay', 'Join Aquipay', 'Rejoignez Aquipay', '加入 Aquipay'],
+  /* ——— identidade verbal @Pay ——— */
+  ['Junta-te ao @Pay', 'Join @Pay', 'Rejoignez @Pay', '加入 @Pay'],
   ['Acede à tua conta', 'Access your account', 'Accédez à votre compte', '登录你的账户'],
   ['Pesquisar oportunidades, serviços e profissionais', 'Search opportunities, services and professionals', 'Rechercher des opportunités, des services et des professionnels', '搜索机会、服务和专业人士'],
   ['Oportunidades', 'Opportunities', 'Opportunités', '机会'],
@@ -472,8 +472,8 @@ const DICT = [
   ['As atualizações importantes da tua conta serão apresentadas aqui.', 'Important updates about your account will appear here.', 'Les mises à jour importantes de votre compte apparaîtront ici.', '与你账户相关的重要更新将在这里显示。'],
   ['Não foi possível atualizar o conteúdo. Tenta novamente dentro de instantes.', 'We couldn’t refresh the content. Please try again shortly.', 'Impossible d’actualiser le contenu. Réessayez dans quelques instants.', '暂时无法更新内容，请稍后重试。'],
   ['Informação atualizada.', 'Information updated.', 'Informations mises à jour.', '信息已更新。'],
-  ['A tua conta Aquipay está ativa. Recebeste 10 moedas de boas-vindas.', 'Your Aquipay account is active. You received 10 welcome coins.', 'Votre compte Aquipay est actif. Vous avez reçu 10 pièces de bienvenue.', '你的 Aquipay 账户已启用，并获得 10 枚欢迎金币。'],
-  ['Começa no AquiPay', 'Get started with Aquipay', 'Bien démarrer sur Aquipay', '开始使用 Aquipay'],
+  ['A tua conta @Pay está ativa. Recebeste 10 moedas de boas-vindas.', 'Your @Pay account is active. You received 10 welcome coins.', 'Votre compte @Pay est actif. Vous avez reçu 10 pièces de bienvenue.', '你的 @Pay 账户已启用，并获得 10 枚欢迎金币。'],
+  ['Começa no @Pay', 'Get started with @Pay', 'Bien démarrer sur @Pay', '开始使用 @Pay'],
   ['GUIA DE UTILIZAÇÃO', 'QUICK START GUIDE', 'GUIDE DE DÉMARRAGE', '使用指南'],
   ['Constrói um perfil profissional', 'Build a professional profile', 'Créez un profil professionnel', '打造专业个人资料'],
   ['Apresenta as tuas competências, experiência e trabalhos. Um perfil completo ajuda clientes e empresas a reconhecerem o teu valor.', 'Showcase your skills, experience and work. A complete profile helps clients and businesses recognise your value.', 'Présentez vos compétences, votre expérience et vos réalisations. Un profil complet aide les clients et les entreprises à reconnaître votre valeur.', '展示你的技能、经验和作品。完整的个人资料有助于客户和企业了解你的价值。'],
@@ -486,7 +486,7 @@ const DICT = [
   ['Acompanha profissionais do teu ramo', 'Follow professionals in your field', 'Suivez des professionnels de votre secteur', '关注同行专业人士'],
   ['Segue especialistas e criadores da tua área para conhecer projetos, acompanhar publicações e descobrir novas referências.', 'Follow specialists and creators in your field to discover projects, keep up with posts and find inspiration.', 'Suivez des spécialistes et des créateurs de votre domaine pour découvrir des projets, suivre leurs publications et trouver de nouvelles inspirations.', '关注你所在领域的专家和创作者，了解项目动态、查看新内容并寻找灵感。'],
   ['Amplia a tua rede de contactos', 'Grow your professional network', 'Développez votre réseau professionnel', '拓展你的职业人脉'],
-  ['Encontra pessoas pelo nome ou profissão, visita os seus perfis e cria ligações profissionais no AquiPay.', 'Find people by name or profession, explore their profiles and build professional connections on Aquipay.', 'Trouvez des personnes par nom ou profession, consultez leurs profils et créez des relations professionnelles sur Aquipay.', '按姓名或职业查找用户，浏览个人资料，并在 Aquipay 建立职业联系。'],
+  ['Encontra pessoas pelo nome ou profissão, visita os seus perfis e cria ligações profissionais no @Pay.', 'Find people by name or profession, explore their profiles and build professional connections on @Pay.', 'Trouvez des personnes par nom ou profession, consultez leurs profils et créez des relations professionnelles sur @Pay.', '按姓名或职业查找用户，浏览个人资料，并在 @Pay 建立职业联系。'],
   ['Pular', 'Skip', 'Passer', '跳过'],
   ['Próximo', 'Next', 'Suivant', '下一步'],
   ['Começar a explorar', 'Start exploring', 'Commencer à explorer', '开始探索'],
@@ -498,10 +498,10 @@ const DICT = [
   ['Profissionais para conhecer', 'Professionals to discover', 'Des professionnels à découvrir', '值得认识的专业人士'],
   ['Encontrar contactos', 'Find contacts', 'Trouver des contacts', '查找联系人'],
   ['Encontra quem já conheces', 'Find people you already know', 'Retrouvez les personnes que vous connaissez', '查找你认识的人'],
-  ['Descobre quais dos teus contactos já estão no AquiPay.', 'See which of your contacts are already on Aquipay.', 'Découvrez lesquels de vos contacts utilisent déjà Aquipay.', '查看哪些联系人已经在使用 Aquipay。'],
+  ['Descobre quais dos teus contactos já estão no @Pay.', 'See which of your contacts are already on @Pay.', 'Découvrez lesquels de vos contacts utilisent déjà @Pay.', '查看哪些联系人已经在使用 @Pay。'],
   ['Os números são usados apenas para procurar correspondências e não ficam guardados.', 'Phone numbers are only used to find matches and are not stored.', 'Les numéros servent uniquement à trouver des correspondances et ne sont pas enregistrés.', '电话号码仅用于查找匹配项，不会被保存。'],
-  ['Contactos que já estão no AquiPay', 'Contacts already on Aquipay', 'Contacts déjà sur Aquipay', '已加入 Aquipay 的联系人'],
-  ['Ainda não encontrámos contactos no AquiPay', 'No contacts on Aquipay found yet', 'Aucun contact sur Aquipay trouvé pour le moment', '暂未找到使用 Aquipay 的联系人'],
+  ['Contactos que já estão no @Pay', 'Contacts already on @Pay', 'Contacts déjà sur @Pay', '已加入 @Pay 的联系人'],
+  ['Ainda não encontrámos contactos no @Pay', 'No contacts on @Pay found yet', 'Aucun contact sur @Pay trouvé pour le moment', '暂未找到使用 @Pay 的联系人'],
   ['A tua rede começa aqui', 'Your network starts here', 'Votre réseau commence ici', '从这里开始建立你的人脉'],
   ['Pesquisa profissionais do teu ramo ou descobre novos perfis para acompanhar.', 'Search for professionals in your field or discover new profiles to follow.', 'Recherchez des professionnels de votre secteur ou découvrez de nouveaux profils à suivre.', '搜索你所在领域的专业人士，或发现值得关注的新用户。'],
   ['Não encontrámos perfis', 'No profiles found', 'Aucun profil trouvé', '未找到个人资料'],
@@ -617,7 +617,7 @@ function setLang(code) {
   try { localStorage.setItem('aquipay.lang', code) } catch { }
   document.documentElement.lang = code === 'zh' ? 'zh-CN' : code;
   const d = document.querySelector('meta[name=description]');
-  if (d) d.content = T('Trabalhos, produtos e serviços no Aquipay');
+  if (d) d.content = T('Trabalhos, produtos e serviços no @Pay');
 }
 function langbar() {
   return '<div class="langbar" role="group" aria-label="' + T('Idioma') + '">' + LANGS.map(([c, l, n]) =>
