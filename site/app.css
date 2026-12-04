@@ -323,3 +323,41 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .post-card .post-proposal{font-weight:650;letter-spacing:-.01em}
 .post-more{background:transparent;color:#343a40;width:2.2rem;height:2.2rem}
 .post-rating,.favorite-btn{display:none!important}
+
+/* @Pay form system — restrained, consistent, accessible field treatment */
+:root,[data-theme=light]{
+ --field-bg:#fff;
+ --field-border:#d8dce1;
+ --field-border-focus:#24282d;
+ --field-label:#737b84;
+ --field-text:#171a1e;
+ --field-placeholder:#9aa1a9;
+}
+.fd{position:relative;display:block;margin:0 0 1rem;min-width:0}
+.fd>label{position:absolute;z-index:1;top:.48rem;left:1rem;display:block;margin:0;color:var(--field-label);font-size:.69rem;font-weight:600;line-height:1.15;letter-spacing:.015em;pointer-events:none}
+.fd input:not([type=checkbox]):not([type=radio]),
+.fd select,.fd textarea{
+ width:100%;min-height:3.55rem;padding:1.38rem 1rem .55rem;
+ border:1px solid var(--field-border);border-radius:.72rem;
+ background:var(--field-bg);color:var(--field-text);
+ font-family:var(--ff);font-size:.96rem;font-weight:500;line-height:1.35;
+ box-shadow:none;outline:none;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.fd textarea{min-height:6.1rem;padding-top:1.55rem;resize:vertical}
+.fd input::placeholder,.fd textarea::placeholder{color:var(--field-placeholder);font-size:.88rem;font-weight:400;opacity:1}
+.fd select{appearance:none;-webkit-appearance:none;padding-right:2.6rem}
+.fd:has(select)::after{content:"";position:absolute;right:1.05rem;top:1.55rem;width:.48rem;height:.48rem;border-right:1.5px solid #727982;border-bottom:1.5px solid #727982;transform:rotate(45deg);pointer-events:none}
+.fd:focus-within input:not([type=checkbox]):not([type=radio]),
+.fd:focus-within select,.fd:focus-within textarea{border-color:var(--field-border-focus);box-shadow:0 0 0 2px rgba(25,29,34,.08);background:#fff}
+.fd:focus-within>label{color:#30363d}
+.fd .pw-field{position:relative}
+.fd .pw-field input{padding-right:3.2rem}
+.fd .pw-field .pw-toggle{position:absolute;right:.55rem;top:50%;transform:translateY(-35%);color:#626a73;background:transparent}
+.fd .pw-field .pw-toggle .i{color:inherit}
+.fd input:disabled,.fd select:disabled,.fd textarea:disabled{background:#f0f1f2;color:#858b93;cursor:not-allowed}
+.fd input:read-only{background:#f7f8f9}
+.fd input:focus-visible,.fd select:focus-visible,.fd textarea:focus-visible{outline:none}
+.fd .mut,.fd small{color:#737b84}
+.checkline{display:flex;align-items:flex-start;gap:.65rem;line-height:1.45}
+.checkline input{margin-top:.2rem;accent-color:#202327}
+@media(prefers-reduced-motion:reduce){.fd input,.fd select,.fd textarea{transition:none}}

@@ -1,4 +1,4 @@
-const V='apay-feed-refine-v18',SHELL=['./','index.html','app.css','i18n.js','legal.js','app.js','native-push.bundle.js','native-google.bundle.js','delete-account.html','manifest.json','brand-mark.svg','app-icon.svg','icon-192.png','icon-512.png','favicon.ico','favicon-32.png','apple-touch-icon.png'];
+const V='apay-form-system-v19',SHELL=['./','index.html','app.css','i18n.js','legal.js','app.js','native-push.bundle.js','native-google.bundle.js','delete-account.html','manifest.json','brand-mark.svg','app-icon.svg','icon-192.png','icon-512.png','favicon.ico','favicon-32.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
