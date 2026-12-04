@@ -23,7 +23,7 @@ a{color:#c4b5fd}small{color:#a1a1aa;display:block;margin-top:14px}
 <p>Esta página permite solicitar a eliminação da tua conta @Pay sem precisares de abrir a aplicação.</p>
 <p>Depois da confirmação, a conta fica desativada e deixa de aparecer no @Pay. Os dados são eliminados permanentemente após <b>30 dias</b>. Podes cancelar o pedido durante esse prazo ao iniciar sessão na aplicação @Pay.</p>
 <form id="requestForm">
-<label for="email">Email da conta</label>
+<label for="email">E-mail da conta</label>
 <input id="email" type="email" autocomplete="username" required placeholder="nome@exemplo.com">
 <label for="password">Palavra-passe</label>
 <input id="password" type="password" autocomplete="current-password" required placeholder="Palavra-passe da conta">
@@ -39,7 +39,7 @@ a{color:#c4b5fd}small{color:#a1a1aa;display:block;margin-top:14px}
 </main>
 <script>
 (function(){
- const API='https://api.@Pay.isabstudio.dev';
+ const API='https://api.aquipay.isabstudio.dev';
  const CLIENT='34883461021-8c95ocf3la4lmc087dqhu9l82jji3qpd.apps.googleusercontent.com';
  const status=document.getElementById('status'),form=document.getElementById('requestForm'),button=document.getElementById('submit');
  let googleCredential='';
