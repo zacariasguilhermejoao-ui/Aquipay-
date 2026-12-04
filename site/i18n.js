@@ -32,13 +32,13 @@ const DICT = [
   ['Indica o nome e um email válido.', 'Enter your name and a valid email.', 'Indiquez votre nom et une adresse e-mail valide.', '请输入姓名和有效的邮箱。'],
   ['A palavra-passe deve ter pelo menos 10 caracteres.', 'The password must be at least 10 characters long.', 'Le mot de passe doit contenir au moins 10 caractères.', '密码至少需要 10 个字符。'],
   ['Este email já está registado.', 'This email is already registered.', 'Cette adresse e-mail est déjà enregistrée.', '该邮箱已注册。'],
-  ['Não foi possível criar a conta online.', 'Could not create the account online.', 'Impossible de créer le compte en ligne.', '无法在线创建账户。'],
+  ['Não foi possível criar a conta neste momento.', 'Could not create the account right now.', 'Impossible de créer le compte pour le moment.', '目前无法创建账户。'],
   ['Não foi possível ligar ao servidor.', 'Could not connect to the server.', 'Impossible de se connecter au serveur.', '无法连接到服务器。'],
   ['Não foi possível ligar ao servidor. Tenta novamente.', 'Could not connect to the server. Try again.', 'Impossible de se connecter au serveur. Réessayez.', '无法连接到服务器，请重试。'],
   ['Não foi possível entrar com Google.', 'Could not sign in with Google.', 'Connexion avec Google impossible.', '无法使用 Google 登录。'],
   ['Sem ligação ao servidor. Verifica a internet e tenta novamente.', 'No connection to the server. Check your internet and try again.', 'Pas de connexion au serveur. Vérifiez votre Internet et réessayez.', '无法连接服务器。请检查网络后重试。'],
   ['Não foi possível comunicar com o servidor.', 'Could not communicate with the server.', 'Impossible de communiquer avec le serveur.', '无法与服务器通信。'],
-  ['O início de sessão com Google ainda não está configurado neste servidor.', 'Google sign-in is not set up on this server yet.', 'La connexion avec Google n’est pas encore configurée sur ce serveur.', '此服务器尚未配置 Google 登录。'],
+  ['O acesso com Google não está disponível neste momento.', 'Google sign-in is currently unavailable.', 'La connexion avec Google est momentanément indisponible.', 'Google 登录暂时不可用。'],
 
   /* ——— início, pesquisa, anúncios ——— */
   ['Pesquisar no @Pay', 'Search @Pay', 'Rechercher sur @Pay', '在 @Pay 中搜索'],
@@ -374,7 +374,7 @@ const DICT = [
   ['Não foi possível criar a conta.', 'Could not create the account.', 'Impossible de créer le compte.', '无法创建账户。'],
   ['O conteúdo do ficheiro não corresponde ao formato indicado.', 'The file content does not match the stated format.', 'Le contenu du fichier ne correspond pas au format indiqué.', '文件内容与所述格式不符。'],
   ['O email da conta Google não está verificado.', 'The Google account’s email is not verified.', 'L’e-mail du compte Google n’est pas vérifié.', 'Google 账户的邮箱尚未验证。'],
-  ['O início de sessão com Google ainda não está configurado.', 'Google sign-in is not set up yet.', 'La connexion avec Google n’est pas encore configurée.', 'Google 登录尚未配置。'],
+  ['O acesso com Google não está disponível neste momento.', 'Google sign-in is currently unavailable.', 'La connexion avec Google est momentanément indisponible.', 'Google 登录暂时不可用。'],
   ['Origem não autorizada.', 'Origin not authorised.', 'Origine non autorisée.', '来源未获授权。'],
   ['Perfil não encontrado ou privado.', 'Profile not found or private.', 'Profil introuvable ou privé.', '资料不存在或为私密。'],
   ['Proposta inválida.', 'Invalid proposal.', 'Proposition invalide.', '提案无效。'],
@@ -514,6 +514,17 @@ const DICT = [
   ['Ver perfil', 'View profile', 'Voir le profil', '查看资料'],
   ['Agora estás a seguir este profissional.', 'You are now following this professional.', 'Vous suivez maintenant ce professionnel.', '你现在已关注这位专业人士。'],
   ['Deixaste de seguir este perfil.', 'You unfollowed this profile.', 'Vous ne suivez plus ce profil.', '你已取消关注此个人资料。']
+  ['Plano gratuito', 'Free plan', 'Offre gratuite', '免费方案'],
+  ['Este mês: {n} de 10 anúncios disponíveis no plano gratuito.', 'This month: {n} of 10 listings available on the free plan.', 'Ce mois-ci : {n} annonces sur 10 disponibles avec l’offre gratuite.', '本月免费方案可发布 10 条信息，剩余 {n} 条。'],
+  ['Rendimentos confirmados', 'Confirmed earnings', 'Revenus confirmés', '已确认收入'],
+  ['{n} trabalho ou serviço concluído e confirmado', '{n} completed and confirmed job or service', '{n} travail ou prestation terminé et confirmé', '已完成并确认 {n} 项工作或服务'],
+  ['{n} trabalhos ou serviços concluídos e confirmados', '{n} completed and confirmed jobs or services', '{n} travaux ou prestations terminés et confirmés', '已完成并确认 {n} 项工作或服务'],
+  ['Como utilizar o @Pay', 'How to use @Pay', 'Comment utiliser @Pay', '如何使用 @Pay'],
+  ['Preferências de interação', 'Interaction preferences', 'Préférences d’interaction', '交互偏好'],
+  ['Sons da interface', 'Interface sounds', 'Sons de l’interface', '界面音效'],
+  ['Resposta tátil', 'Haptic feedback', 'Retour haptique', '触觉反馈'],
+  ['Integração com assistentes de IA', 'AI assistant integration', 'Intégration avec des assistants IA', 'AI 助手集成'],
+  ['O acesso com Google não está disponível neste momento.', 'Google sign-in is currently unavailable.', 'La connexion avec Google est momentanément indisponible.', 'Google 登录暂时不可用。'],
 ];
 
 /* tabelas: pt → texto, por idioma */
