@@ -438,3 +438,10 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .network-shortcuts .btn,.network-actions .btn{min-height:2.65rem}.call-head-actions .btn{width:2.4rem;min-width:2.4rem;min-height:2.4rem;border-radius:.7rem}
 @media(max-width:360px){.btn{padding-inline:.9rem;font-size:.9rem}.btn.secondary{padding-inline:.8rem}.tabs{gap:.3rem}.tab{padding-inline:.72rem}}
 @media(prefers-reduced-motion:reduce){.btn,.tab,.favorite-btn,.post-more{transition:none}}
+
+
+/* Campos de escrita: preservar a edição nativa e reduzir trabalho de layout no teclado Android. */
+textarea{-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;touch-action:pan-y}
+.chat-compose textarea{resize:none;overflow-y:auto;overscroll-behavior:contain}
+.store-price,.price-label{display:block;margin-top:.35rem;color:var(--mu);font-size:.86rem;font-weight:600}
+.benefit-list{padding-left:1.25rem;margin:.65rem 0 1rem;line-height:1.8;color:var(--tx)}

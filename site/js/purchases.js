@@ -89,7 +89,7 @@ export async function buyCoins(productId, api) {
     quantity: 1,
     ...(product.offerToken ? { offerToken: product.offerToken } : {}),
     // O Worker só consome o produto depois de validar e creditar as moedas.
-    isConsumable: false,
+    isConsumable: true,
     autoAcknowledgePurchases: false,
   });
   const verified = await sendForVerification(api, 'coins', productId, transaction);
@@ -111,15 +111,12 @@ export async function buyPlus(api) {
     productIdentifiers: [id],
     productType: PURCHASE_TYPE.SUBS,
   });
-  const product = products.find(p =>
-    (p.identifier === basePlanId || p.basePlanId === basePlanId) &&
-    (p.planIdentifier === id || p.productIdentifier === id || p.productId === id || !p.planIdentifier)
-  );
+  const product = products.find(p => p.identifier === basePlanId && p.planIdentifier === id);
   if (!product) throw new Error('O plano mensal do AquiPay Plus não foi encontrado na Google Play. Confirma se o plano «monthly» está ativo e disponível para a faixa de testes.');
 
   const transaction = await NativePurchases.purchaseProduct({
     productIdentifier: id,
-    planIdentifier: basePlanId,
+    planIdentifier: product.identifier,
     ...(product.offerToken ? { offerToken: product.offerToken } : {}),
     productType: PURCHASE_TYPE.SUBS,
     quantity: 1,
