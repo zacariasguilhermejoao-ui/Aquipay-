@@ -10,9 +10,9 @@ const config: CapacitorConfig = {
   plugins: {
     SocialLogin: { providers: { google: true, facebook: false, apple: false, twitter: false } },
     SplashScreen: {
-      launchShowDuration: 2000,
+      launchShowDuration: 0,
       launchAutoHide: true,
-      backgroundColor: '#f5f6f7',
+      backgroundColor: '#F5F6F7',
       showSpinner: false,
       androidSplashResourceName: 'splash'
     },
