@@ -1,4 +1,4 @@
-const V='apay-plan-gift-icons-v37',SHELL=['./','index.html','app.css','boot-guard.js','i18n.js','legal.js','app.js','provinces.json','native-push.bundle.js','native-google.bundle.js','delete-account.html','manifest.json','brand-mark.svg','app-icon.svg','icon-192.png','icon-512.png','favicon.ico','favicon-32.png','apple-touch-icon.png','selo-plano-free.svg','selo-plano-plus.svg','presente-animado.svg'];
+const V='apay-share-gallery-verified-v38',SHELL=['./','index.html','app.css','boot-guard.js','i18n.js','legal.js','app.js','provinces.json','native-push.bundle.js','native-google.bundle.js','delete-account.html','manifest.json','brand-mark.svg','app-icon.svg','icon-192.png','icon-512.png','favicon.ico','favicon-32.png','apple-touch-icon.png','selo-plano-free.svg','selo-plano-plus.svg','presente-animado.svg','selo-verificado.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
