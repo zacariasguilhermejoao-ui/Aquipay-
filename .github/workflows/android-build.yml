@@ -350,11 +350,8 @@ jobs:
 
           Image.new("RGBA", (1024, 1024), (0, 0, 0, 255)).save(out / "icon-background.png")
 
-          blank = Image.new("RGBA", (2732, 2732), splash_bg)
-          blank.save(out / "splash.png")
-          blank.save(out / "splash-dark.png")
           PY
-          npx --yes @capacitor/assets generate --android --assetPath assets/android-generated --iconBackgroundColor '#000000' --splashBackgroundColor '#000000'
+          npx --yes @capacitor/assets generate --android --assetPath assets/android-generated --iconBackgroundColor '#000000'
 
       - name: Generate square legacy launcher icons
         run: |
@@ -380,11 +377,26 @@ jobs:
 
       - name: Configure Android launch themes
         run: |
-          mkdir -p android/app/src/main/res/values android/app/src/main/res/values-v31
+          # Remove qualquer splash gerado (brancos/pretos, versões noturnas, etc.) e usa só o logótipo @Pay.
+          find android/app/src/main/res -type f \( -name 'splash.png' -o -name 'splash.xml' \) -delete
+          mkdir -p android/app/src/main/res/drawable-xxxhdpi
+          cp assets/splash/splash-logo.png android/app/src/main/res/drawable-xxxhdpi/splash.png
+          mkdir -p android/app/src/main/res/values android/app/src/main/res/values-v31 android/app/src/main/res/drawable
+          # Modo noturno do sistema não pode trazer um fundo preto: remove variantes -night.
+          rm -rf android/app/src/main/res/values-night android/app/src/main/res/drawable-night* 2>/dev/null || true
           cat > android/app/src/main/res/values/colors.xml <<'EOF'
           <resources>
               <color name="splash_background">#F5F6F7</color>
           </resources>
+          EOF
+          cat > android/app/src/main/res/drawable/launch_background.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:drawable="@color/splash_background" />
+              <item>
+                  <bitmap android:src="@drawable/splash" android:gravity="center" />
+              </item>
+          </layer-list>
           EOF
           cat > android/app/src/main/res/values/styles.xml <<'EOF'
           <resources>
@@ -393,33 +405,25 @@ jobs:
                   <item name="android:statusBarColor">#F5F6F7</item>
                   <item name="android:navigationBarColor">#F5F6F7</item>
                   <item name="android:windowLightStatusBar">true</item>
-              </style>
-              <style name="AppTheme.NoActionBarLaunch" parent="@style/AppTheme">
                   <item name="android:windowBackground">@color/splash_background</item>
               </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="@style/AppTheme">
+                  <item name="android:windowBackground">@drawable/launch_background</item>
+              </style>
           </resources>
-          EOF
-          mkdir -p android/app/src/main/res/drawable
-          cat > android/app/src/main/res/drawable/splash_icon_blank.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="1dp"
-              android:height="1dp"
-              android:viewportWidth="1"
-              android:viewportHeight="1">
-              <path android:fillColor="#00000000" android:pathData="M0,0h1v1h-1z" />
-          </vector>
           EOF
           cat > android/app/src/main/res/values-v31/styles.xml <<'EOF'
           <resources>
               <style name="AppTheme.NoActionBarLaunch" parent="@style/AppTheme">
-                  <item name="android:windowBackground">@color/splash_background</item>
+                  <item name="android:windowBackground">@drawable/launch_background</item>
                   <item name="android:windowSplashScreenBackground">@color/splash_background</item>
-                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_blank</item>
-                  <item name="android:windowSplashScreenIconBackgroundColor">#F5F6F7</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash</item>
+                  <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_background</item>
                   <item name="android:windowSplashScreenAnimationDuration">0</item>
               </style>
           </resources>
           EOF
+          test -f android/app/src/main/res/drawable-xxxhdpi/splash.png
           test -f android/app/src/main/res/mipmap-hdpi/ic_launcher.png
 
       - name: Capacitor sync
