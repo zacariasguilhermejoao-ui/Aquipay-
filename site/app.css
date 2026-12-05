@@ -548,3 +548,5 @@ html,body{overflow-x:hidden}
 .btn:not(:disabled){transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s,box-shadow .18s}
 .btn:active{transform:scale(.975);filter:brightness(.96)}
 @media(prefers-reduced-motion:reduce){.btn,.mi{transition:none!important}.btn:active,.mi:active{transform:none}}
+
+.share-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:.85rem;margin:1rem 0 1.5rem;color:var(--mu);font-size:.78rem}.share-legal a{color:inherit;text-decoration:underline;text-underline-offset:3px}
