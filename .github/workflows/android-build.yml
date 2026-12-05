@@ -341,8 +341,8 @@ jobs:
           out = Path("assets/android-generated")
           splash_bg = (0, 0, 0, 255)
 
-          # Reuse the existing AquiPay artwork; only resize/pad it for Android's
-          # required source dimensions. No new logo artwork is created.
+          # Use a única arte da marca para o ícone e o ecrã nativo de arranque.
+          # Não é necessário manter um ficheiro aquipay-splash.png separado.
           icon = Image.open("assets/icon/aquipay-icon.png").convert("RGBA")
           icon = ImageOps.fit(icon, (1024, 1024), method=Image.Resampling.LANCZOS)
           icon.save(out / "icon-only.png")
@@ -350,8 +350,8 @@ jobs:
 
           Image.new("RGBA", (1024, 1024), (0, 0, 0, 255)).save(out / "icon-background.png")
 
-          source = Image.open("assets/splash/aquipay-splash.png").convert("RGBA")
-          source.thumbnail((2732, 2732), Image.Resampling.LANCZOS)
+          source = Image.open("assets/icon/aquipay-icon.png").convert("RGBA")
+          source.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
           for name in ("splash.png", "splash-dark.png"):
               canvas = Image.new("RGBA", (2732, 2732), splash_bg)
               canvas.alpha_composite(source, ((2732 - source.width) // 2, (2732 - source.height) // 2))
