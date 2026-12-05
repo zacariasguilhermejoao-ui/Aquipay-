@@ -504,7 +504,7 @@ jobs:
           source = gradle.read_text(encoding="utf-8")
           patterns = [
               (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>11\g<2>", "versionCode"),
-              (r'(?m)^(\s*versionName\s*=?\s*).+, "versionName"),
+              (r'(?m)^(\s*versionName\s*=?\s*).+$', r'\g<1>"1.0.10"', "versionName"),
           ]
           for pattern, replacement, label in patterns:
               source, count = re.subn(pattern, replacement, source)
