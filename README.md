@@ -33,7 +33,7 @@ A APK usa `@capacitor/push-notifications` com Firebase Cloud Messaging. O token 
 
 ## Google: site e APK
 `GOOGLE_CLIENT_ID` aceita vários IDs separados por vírgula (ex.: `ID_WEB,ID_ANDROID`).
-Na APK nativa, usa o ID **Web** como `serverClientId` e envia o `idToken` para `POST /api/auth/google` (`{"credential": "<idToken>"}`).
+Na APK nativa, o plugin `@capgo/capacitor-social-login` recebe o ID **Web** em `google.webClientId` (nunca o ID Android). Em modo `online`, a app envia `result.idToken` para `POST /api/auth/google` no campo `credential`.
 Para o login nativo funcionar, regista os SHA-1/SHA-256 da APK no Firebase e volta a descarregar o `google-services.json`.
 
 
