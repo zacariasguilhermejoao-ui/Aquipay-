@@ -350,7 +350,7 @@ if(oauthConnection&&m==='DELETE'){
 }
 
 if(p==='/api/me/deactivate'&&m==='POST'){await env.DB.batch([env.DB.prepare('UPDATE profiles SET public_profile=0,updated_at=? WHERE user_id=?').bind(new Date().toISOString(),me.id),env.DB.prepare("UPDATE listings SET status='paused',updated_at=? WHERE owner_id=? AND status='active'").bind(new Date().toISOString(),me.id)]);return out({ok:true,deactivated:true})}
-if(p==='/api/me/reactivate'&&m==='POST'){await env.DB.batch([env.DB.prepare('UPDATE profiles SET public_profile=1,updated_at=? WHERE user_id=?').bind(new Date().toISOString(),me.id),env.DB.prepare("UPDATE listings SET status='active',updated_at=? WHERE owner_id=? AND status='paused'").bind(new Date().toISOString(),me.id)]);return out({ok:true,deactivated:false})}
+if(p==='/api/me/reactivate'&&m==='POST'){const b=await json(req,1000),publicProfile=b.publicProfile===false?0:1;await env.DB.batch([env.DB.prepare('UPDATE profiles SET public_profile=?,updated_at=? WHERE user_id=?').bind(publicProfile,new Date().toISOString(),me.id),env.DB.prepare("UPDATE listings SET status='active',updated_at=? WHERE owner_id=? AND status='paused'").bind(new Date().toISOString(),me.id)]);return out({ok:true,deactivated:false,publicProfile:!!publicProfile})}
 if(me.deletion_requested_at&&!(p==='/api/me/deletion'&&m==='GET')&&!(p==='/api/me/deletion/cancel'&&m==='POST')&&!(p==='/api/auth/logout'&&m==='POST'))return err('Esta conta está marcada para eliminação. Cancela o pedido para voltar a utilizá-la.',423);
 if(p==='/api/calls/ice'&&m==='GET'){
  if(!env.CALL_TURN_KEY_ID||!env.CALL_TURN_KEY_SECRET)return out({iceServers:[{urls:['stun:stun.cloudflare.com:3478']}]});
