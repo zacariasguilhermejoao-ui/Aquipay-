@@ -570,17 +570,22 @@ async function purgeExpiredAccounts(env){
  for(const row of due.results||[]){
   const id=row.id;
   try{
-   const docs=(await env.DB.prepare('SELECT object_key FROM documents WHERE user_id=?').bind(id).all()).results||[];
-   const profile=await env.DB.prepare('SELECT avatar_key,resume_key,intro_video_key FROM profiles WHERE user_id=?').bind(id).first();
-   if(env.MEDIA){
-    const keys=[...docs.map(x=>x.object_key),profile?.avatar_key,profile?.resume_key,profile?.intro_video_key].filter(Boolean);
-    let failed=false;
-    for(const key of keys){try{await env.MEDIA.delete(key)}catch(e){failed=true;console.error('account media purge',id,e)}}
-    if(failed)continue;
-   }
+   const [docsResult,listingsResult,profile]=await Promise.all([
+    env.DB.prepare('SELECT object_key FROM documents WHERE user_id=?').bind(id).all(),
+    env.DB.prepare('SELECT id,media_json FROM listings WHERE owner_id=?').bind(id).all(),
+    env.DB.prepare('SELECT avatar_key,resume_key,intro_video_key FROM profiles WHERE user_id=?').bind(id).first()
+   ]);
+   const docs=docsResult.results||[],listings=listingsResult.results||[],listingKeys=[];
+   for(const listing of listings){try{const media=JSON.parse(listing.media_json||'[]');for(const item of media)if(typeof item?.key==='string'&&item.key.startsWith('listings/'+listing.id+'/'))listingKeys.push(item.key)}catch(e){console.error('account listing media metadata',id,listing.id,e)}}
+   const keys=[...new Set([...docs.map(x=>x.object_key),...listingKeys,profile?.avatar_key,profile?.resume_key,profile?.intro_video_key].filter(Boolean))];
+   if(keys.length&&!env.MEDIA)continue;
+   let failed=false;
+   if(env.MEDIA){for(const key of keys){try{await env.MEDIA.delete(key)}catch(e){failed=true;console.error('account media purge',id,e)}}}
+   if(failed)continue;
    await env.DB.batch([
     env.DB.prepare('DELETE FROM messages WHERE sender_id=? OR conversation_id IN (SELECT id FROM conversations WHERE participant_a=? OR participant_b=?)').bind(id,id,id),
     env.DB.prepare('DELETE FROM conversations WHERE participant_a=? OR participant_b=?').bind(id,id),
+    env.DB.prepare("DELETE FROM reports WHERE (target_type='user' AND target_id=?) OR (target_type='listing' AND target_id IN (SELECT id FROM listings WHERE owner_id=?))").bind(id,id),
     env.DB.prepare('DELETE FROM proposals WHERE sender_id=? OR receiver_id=? OR listing_id IN (SELECT id FROM listings WHERE owner_id=?)').bind(id,id,id),
     env.DB.prepare('DELETE FROM listings WHERE owner_id=?').bind(id),
     env.DB.prepare('DELETE FROM wallet_ledger WHERE user_id=?').bind(id),
