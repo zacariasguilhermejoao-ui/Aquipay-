@@ -339,10 +339,10 @@ jobs:
           from pathlib import Path
 
           out = Path("assets/android-generated")
-          splash_bg = (0, 0, 0, 255)
+          splash_bg = (245, 246, 247, 255)
 
           # O ícone do launcher pertence apenas ao ecrã inicial do telefone.
-          # O splash nativo fica neutro; a marca é apresentada pelo boot-screen da aplicação.
+          # O arranque nativo usa a mesma cor do boot-screen web, sem um segundo splash visível.
           icon = Image.open("assets/icon/aquipay-icon.png").convert("RGBA")
           icon = ImageOps.fit(icon, (1024, 1024), method=Image.Resampling.LANCZOS)
           icon.save(out / "icon-only.png")
@@ -383,7 +383,7 @@ jobs:
           mkdir -p android/app/src/main/res/values android/app/src/main/res/values-v31
           cat > android/app/src/main/res/values/colors.xml <<'EOF'
           <resources>
-              <color name="splash_background">#000000</color>
+              <color name="splash_background">#F5F6F7</color>
           </resources>
           EOF
           cat > android/app/src/main/res/values/styles.xml <<'EOF'
@@ -420,7 +420,6 @@ jobs:
           </resources>
           EOF
           test -f android/app/src/main/res/mipmap-hdpi/ic_launcher.png
-          test -f android/app/src/main/res/drawable-port-xxxhdpi/splash.png
 
       - name: Capacitor sync
         run: npx cap sync android
