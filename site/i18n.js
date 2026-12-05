@@ -513,7 +513,7 @@ const DICT = [
   ['Segue profissionais para acompanhares as suas novidades e publicações.', 'Follow professionals to keep up with their updates and posts.', 'Suivez des professionnels pour rester informé de leurs actualités et publications.', '关注专业人士，及时了解他们的动态和发布内容。'],
   ['Ver perfil', 'View profile', 'Voir le profil', '查看资料'],
   ['Agora estás a seguir este profissional.', 'You are now following this professional.', 'Vous suivez maintenant ce professionnel.', '你现在已关注这位专业人士。'],
-  ['Deixaste de seguir este perfil.', 'You unfollowed this profile.', 'Vous ne suivez plus ce profil.', '你已取消关注此个人资料。']
+  ['Deixaste de seguir este perfil.', 'You unfollowed this profile.', 'Vous ne suivez plus ce profil.', '你已取消关注此个人资料。'],
   ['Plano gratuito', 'Free plan', 'Offre gratuite', '免费方案'],
   ['Este mês: {n} de 10 anúncios disponíveis no plano gratuito.', 'This month: {n} of 10 listings available on the free plan.', 'Ce mois-ci : {n} annonces sur 10 disponibles avec l’offre gratuite.', '本月免费方案可发布 10 条信息，剩余 {n} 条。'],
   ['Rendimentos confirmados', 'Confirmed earnings', 'Revenus confirmés', '已确认收入'],
