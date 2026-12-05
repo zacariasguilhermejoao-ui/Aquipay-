@@ -390,12 +390,12 @@ jobs:
           <resources>
               <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
                   <item name="android:colorAccent">#7c3aed</item>
-                  <item name="android:statusBarColor">#000000</item>
-                  <item name="android:navigationBarColor">#000000</item>
-                  <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:statusBarColor">#F5F6F7</item>
+                  <item name="android:navigationBarColor">#F5F6F7</item>
+                  <item name="android:windowLightStatusBar">true</item>
               </style>
               <style name="AppTheme.NoActionBarLaunch" parent="@style/AppTheme">
-                  <item name="android:windowBackground">@drawable/splash</item>
+                  <item name="android:windowBackground">@color/splash_background</item>
               </style>
           </resources>
           EOF
@@ -415,7 +415,8 @@ jobs:
                   <item name="android:windowBackground">@color/splash_background</item>
                   <item name="android:windowSplashScreenBackground">@color/splash_background</item>
                   <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_blank</item>
-                  <item name="android:windowSplashScreenIconBackgroundColor">#000000</item>
+                  <item name="android:windowSplashScreenIconBackgroundColor">#F5F6F7</item>
+                  <item name="android:windowSplashScreenAnimationDuration">0</item>
               </style>
           </resources>
           EOF
