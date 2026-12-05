@@ -415,3 +415,26 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .boot-indicator{width:1.25rem;height:1.25rem;border:2px solid var(--in);border-top-color:var(--tx);border-radius:50%;animation:boot-spin .8s linear infinite}
 @keyframes boot-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.boot-indicator{animation:none;border-color:var(--mu)}}
+
+
+/* @Pay Button System 1.0.5 — hierarquia, dimensão e estados consistentes */
+:root,[data-theme=light]{--action-blue:#1877f2;--action-blue-hover:#166fe5;--action-blue-soft:#e7f3ff;--button-neutral:#f2f4f6;--button-neutral-border:#e1e5e9;--button-neutral-text:#303740}
+.btn{min-height:2.9rem;padding:0 1.15rem;border:1px solid transparent;border-radius:.78rem;background:#202327;color:#fff;font:650 .94rem/1 var(--ff);letter-spacing:-.012em;box-shadow:0 1px 2px rgba(16,24,40,.08);transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .12s ease,opacity .16s ease;-webkit-appearance:none;appearance:none}
+.btn:hover{filter:none;background:#343940}.btn:active{transform:scale(.985);filter:none}.btn:disabled,.btn[aria-disabled=true]{opacity:.48;box-shadow:none;cursor:not-allowed}.btn:focus-visible{outline:3px solid rgba(24,119,242,.25);outline-offset:2px}
+.btn.secondary{min-height:2.7rem;padding:0 1rem;border:1px solid var(--button-neutral-border);border-radius:.72rem;background:var(--button-neutral);color:var(--button-neutral-text);box-shadow:none;font-weight:600}.btn.secondary:hover{background:#e9edf1;border-color:#d7dde3}.btn.secondary:active{background:#e3e8ed}
+.btn.ic{width:2.5rem;min-width:2.5rem;min-height:2.5rem;padding:0;border-radius:.72rem;background:transparent;color:#4b5560;box-shadow:none}.btn.ic:hover{background:#eef1f4}.btn.ic:active{transform:scale(.96);background:#e7ebef}
+.btn.compact,.btn.small{width:auto;min-width:2.15rem;min-height:2.15rem;padding:0 .7rem;border-radius:.62rem;font-size:.82rem}
+.btn.facebook,.auth [data-a=login],.auth [data-a=register],.auth [data-a=doReset],.onboard-controls .btn:not(.secondary),.fab,.chat-compose [data-a=sendChatMessage],.contacts-invite [data-a=findContacts],.proposal-page [data-a=send],.notfound .btn{background:var(--action-blue);color:#fff;border-color:var(--action-blue);box-shadow:0 2px 5px rgba(24,119,242,.18)}
+.btn.facebook:hover,.auth [data-a=login]:hover,.auth [data-a=register]:hover,.auth [data-a=doReset]:hover,.onboard-controls .btn:not(.secondary):hover,.fab:hover,.chat-compose [data-a=sendChatMessage]:hover,.contacts-invite [data-a=findContacts]:hover,.proposal-page [data-a=send]:hover,.notfound .btn:hover{background:var(--action-blue-hover);border-color:var(--action-blue-hover)}
+.btn.blue-soft{background:var(--action-blue-soft);color:#0866d5;border-color:transparent;box-shadow:none}.btn.blue-soft:hover{background:#d9ebff}
+.btn.danger,.btn.danger-solid,.danger-solid{background:#b42318;color:#fff;border-color:#b42318;box-shadow:none}.btn.danger-outline{background:#fff;color:#b42318;border-color:#f0c7c4;box-shadow:none}.btn.danger-outline:hover{background:#fff5f4}
+.btn.ic .i{width:1.2rem;height:1.2rem}.top .btn.ic,.search-top .btn.ic{width:2.5rem;min-width:2.5rem;min-height:2.5rem;background:transparent;color:#4b5560;box-shadow:none}.top .btn.ic:hover,.search-top .btn.ic:hover{background:#eef1f4}
+.search-top .btn.add{background:var(--action-blue);color:#fff;border-radius:.72rem;box-shadow:0 2px 5px rgba(24,119,242,.18)}.search-top .btn.add:hover{background:var(--action-blue-hover)}
+.thumbs .btn{width:1.75rem;min-width:1.75rem;min-height:1.75rem;padding:0;border-radius:50%;background:#202327;color:#fff}
+.favorite-btn,.post-more{width:2.35rem;height:2.35rem;border-radius:.72rem;transition:background .15s ease,color .15s ease,transform .12s ease}.favorite-btn:active,.post-more:active{transform:scale(.96)}
+.tab{min-height:2.45rem;padding:.55rem .9rem;border:1px solid transparent;border-radius:.7rem;font-size:.83rem;font-weight:650}.tab.on{background:#e7f3ff;color:#0866d5;border-color:#d7eaff}
+.gbtn .btn{min-height:2.8rem;border:1px solid #dfe3e8;border-radius:.72rem;background:#fff;color:#24292f;box-shadow:none}.gbtn .btn:hover{background:#f7f8fa;border-color:#cbd2da}
+.pw-toggle{width:2.25rem;height:2.25rem;border-radius:.65rem}.mi{min-height:3.25rem}.sheet .btn{min-height:2.75rem;border-radius:.72rem}.sheet .btn.secondary{background:#f2f4f6;color:#303740;border:1px solid #e1e5e9}
+.network-shortcuts .btn,.network-actions .btn{min-height:2.65rem}.call-head-actions .btn{width:2.4rem;min-width:2.4rem;min-height:2.4rem;border-radius:.7rem}
+@media(max-width:360px){.btn{padding-inline:.9rem;font-size:.9rem}.btn.secondary{padding-inline:.8rem}.tabs{gap:.3rem}.tab{padding-inline:.72rem}}
+@media(prefers-reduced-motion:reduce){.btn,.tab,.favorite-btn,.post-more{transition:none}}
