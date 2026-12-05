@@ -494,7 +494,7 @@ jobs:
           print("Configured minSdkVersion=24, compileSdkVersion=36, targetSdkVersion=36, Android Gradle Plugin 8.9.1 and Gradle 8.11.1.")
           PY
 
-      - name: Set AquiPay release version (8 / 1.0.7)
+      - name: Set AquiPay release version (9 / 1.0.8)
         run: |
           python - <<'PY'
           from pathlib import Path
