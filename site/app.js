@@ -82,7 +82,7 @@ const src=b=>{if(!b)return'';if(!urls.has(b))urls.set(b,URL.createObjectURL(b));
 
 /* tema, fonte */
 function theme(){const d=document.documentElement,t='light';S.st.theme='light';d.dataset.theme=t;d.dataset.font=S.st.font||'padrao';d.dataset.motion=S.st.motion||'auto';d.style.fontSize=S.st.size+'%';document.querySelector('meta[name=theme-color]').content=t==='dark'?'#050505':'#f5f6f7'}
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+// O tema da aplicação é controlado internamente; não dependemos de MediaQueryList.addEventListener, ausente em WebViews Android antigos.
 
 /* utilitários */
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400);const msg=String(m||'').toLocaleLowerCase();if(/não foi possível|nao foi possivel|erro|falha|inválid|invalido|sem ligação|sem ligacao/.test(msg))buttonFeedback('error');else if(/guardad|atualizad|concluíd|concluid|ativad|enviad|sucesso|confirmad/.test(msg))buttonFeedback('success')};
