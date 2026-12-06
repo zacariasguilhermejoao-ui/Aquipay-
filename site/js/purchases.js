@@ -142,8 +142,7 @@ export async function syncPlusSubscription(api) {
     [p.productIdentifier, p.productId, p.planIdentifier].includes(PLAY_PRODUCTS.plus.id)
   );
   if (!found) return { synced: false };
-  const basePlanId = found.identifier || found.basePlanId || 'monthly';
-  await api('/api/billing/google/verify', { method: 'POST', body: JSON.stringify({ type: 'plus', productId: PLAY_PRODUCTS.plus.id, basePlanId, purchaseToken: found.purchaseToken }) });
+  await api('/api/billing/google/verify', { method: 'POST', body: JSON.stringify({ type: 'plus', productId: PLAY_PRODUCTS.plus.id, purchaseToken: found.purchaseToken }) });
   return { synced: true };
 }
 
