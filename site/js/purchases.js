@@ -8,13 +8,18 @@ import { Capacitor } from '@capacitor/core';
 
 export const PLAY_PRODUCTS = {
   coins: [
+    { id: 'aquipay_coins_5', coins: 5, bonus: 0, priceUsd: 0.50 },
     { id: 'aquipay_coins_10', coins: 10, bonus: 0, priceUsd: 0.99 },
     { id: 'aquipay_coins_50', coins: 50, bonus: 0, priceUsd: 4.99 },
     { id: 'aquipay_coins_110', coins: 100, bonus: 10, priceUsd: 9.99 },
     { id: 'aquipay_coins_240', coins: 200, bonus: 40, priceUsd: 19.99 },
     { id: 'aquipay_coins_650', coins: 500, bonus: 150, priceUsd: 49.99 },
   ],
-  plus: { id: 'aquipay_plus_monthly', basePlanId: 'monthly' },
+  plus: { id: 'apay_plus', plans: [
+    { id: 'weekly', label: 'Semanal' },
+    { id: 'monthly', label: 'Mensal', offerId: 'welcome_2_usd' },
+    { id: 'yearly', label: 'Anual' },
+  ] },
 };
 
 const nativeAndroid = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
@@ -45,7 +50,7 @@ export async function loadCoinProducts() {
 
 export async function loadPlusProduct() {
   if (!nativeAndroid()) throw new Error('O Plus só pode ser comprado na aplicação Android.');
-  if (!PLAY_PRODUCTS.plus.id || !PLAY_PRODUCTS.plus.basePlanId) throw new Error('O produto e o plano mensal Plus não estão configurados.');
+  if (!PLAY_PRODUCTS.plus.id || !PLAY_PRODUCTS.plus.plans.length) throw new Error('Os planos Plus ainda não estão configurados.');
   if (!billingReady) {
     const ready = await initPurchases();
     if (!ready.ok) throw new Error('A Google Play Billing não está disponível neste dispositivo.');
@@ -96,10 +101,10 @@ export async function buyCoins(productId, api) {
   return { success: true, credited: verified.credited === true, balance: verified.coins, productId };
 }
 
-export async function buyPlus(api) {
+export async function buyPlus(basePlanId, api) {
   if (!nativeAndroid()) throw new Error('O Plus só pode ser comprado na aplicação Android.');
-  const { id, basePlanId } = PLAY_PRODUCTS.plus;
-  if (!id || !basePlanId) throw new Error('O produto e o plano mensal Plus não estão configurados.');
+  const { id, plans } = PLAY_PRODUCTS.plus;
+  if (!id || !plans.some(p => p.id === basePlanId)) throw new Error('Plano Plus inválido ou não configurado.');
   if (!api) throw new Error('Não foi possível validar a tua sessão. Entra novamente e tenta outra vez.');
   if (!billingReady) {
     const ready = await initPurchases();
@@ -112,7 +117,7 @@ export async function buyPlus(api) {
     productType: PURCHASE_TYPE.SUBS,
   });
   const product = products.find(p => p.identifier === basePlanId && p.planIdentifier === id);
-  if (!product) throw new Error('O plano mensal do AquiPay Plus não foi encontrado na Google Play. Confirma se o plano «monthly» está ativo e disponível para a faixa de testes.');
+  if (!product) throw new Error('Este plano do @Pay Plus não foi encontrado na Google Play. Confirma se o plano está ativo e disponível para a faixa de testes.');
 
   const transaction = await NativePurchases.purchaseProduct({
     productIdentifier: id,
@@ -122,7 +127,7 @@ export async function buyPlus(api) {
     quantity: 1,
     autoAcknowledgePurchases: false,
   });
-  const verified = await sendForVerification(api, 'plus', id, transaction);
+  const verified = await api('/api/billing/google/verify', { method: 'POST', body: JSON.stringify({ type: 'plus', productId: id, basePlanId, purchaseToken: transaction?.purchaseToken }) });
   return { success: true, plusActive: verified.plusActive === true, expiresAt: verified.expiresAt };
 }
 
@@ -134,7 +139,8 @@ export async function syncPlusSubscription(api) {
     [p.productIdentifier, p.productId, p.planIdentifier].includes(PLAY_PRODUCTS.plus.id)
   );
   if (!found) return { synced: false };
-  await sendForVerification(api, 'plus', PLAY_PRODUCTS.plus.id, found);
+  const basePlanId = found.identifier || found.basePlanId || 'monthly';
+  await api('/api/billing/google/verify', { method: 'POST', body: JSON.stringify({ type: 'plus', productId: PLAY_PRODUCTS.plus.id, basePlanId, purchaseToken: found.purchaseToken }) });
   return { synced: true };
 }
 
