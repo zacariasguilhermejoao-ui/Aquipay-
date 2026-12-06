@@ -31,7 +31,7 @@ Dentro deste produto, criar três base plans com renovação automática:
 
 No base plan `monthly`, criar uma oferta com:
 
-- **Offer ID:** `welcome_2_usd`
+- **Offer ID:** `welcome-2-usd`
 - **Preço introdutório:** US$ 2,00
 - **Duração:** 1 período de faturação (1 mês)
 - **Preço normal do plano:** US$ 8,00 por mês
@@ -40,7 +40,7 @@ No base plan `monthly`, criar uma oferta com:
 
 O preço do plano semanal e do plano anual deve ser definido no Play Console. Configurar também os preços regionais aplicáveis.
 
-A aplicação procura a oferta `welcome_2_usd` e utiliza o token exato devolvido pela Google Play quando a conta é elegível. Se a conta não for elegível, a Google Play apresenta o preço normal do plano. O preço final e as condições de cobrança devem ser confirmados no ecrã oficial de compra.
+A aplicação procura a oferta `welcome-2-usd` e utiliza o token exato devolvido pela Google Play quando a conta é elegível. Se a conta não for elegível, a Google Play apresenta o preço normal do plano. O preço final e as condições de cobrança devem ser confirmados no ecrã oficial de compra.
 
 ## Identificação técnica
 
@@ -83,7 +83,7 @@ Os administradores podem:
 
 - [x] IDs do pacote de 5 moedas alinhados entre aplicação e Worker.
 - [x] Produto Plus e base plans semanal, mensal e anual alinhados.
-- [x] Oferta mensal `welcome_2_usd` identificada na aplicação.
+- [x] Oferta mensal `welcome-2-usd` identificada na aplicação.
 - [ ] Criar os novos produtos e base plans no Play Console.
 - [ ] Configurar os preços regionais e a oferta de boas-vindas.
 - [ ] Configurar o secret `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` no Cloudflare.
