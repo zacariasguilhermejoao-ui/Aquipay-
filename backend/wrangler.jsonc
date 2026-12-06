@@ -15,7 +15,8 @@
     "GOOGLE_PLAY_PLUS_PRODUCT_ID": "apay_plus",
     "GOOGLE_PLAY_PLUS_BASE_PLANS": "[\"weekly\",\"monthly\",\"yearly\"]",
     "ADMIN_EMAIL": "isabstudio19@gmail.com",
-    "ADMIN_EMAILS": "isabstudio19@gmail.com,zacariasguilhermejoao@gmail.com,leshevibe@gmail.com"
+    "ADMIN_EMAILS": "isabstudio19@gmail.com,zacariasguilhermejoao@gmail.com,leshevibe@gmail.com",
+    "GOOGLE_PLAY_PLUS_LEGACY_PRODUCT_IDS": "[\"aquipay_plus_monthly\"]"
   },
   "d1_databases": [
     {
