@@ -17,7 +17,7 @@ export const PLAY_PRODUCTS = {
   ],
   plus: { id: 'apay_plus', plans: [
     { id: 'weekly', label: 'Semanal' },
-    { id: 'monthly', label: 'Mensal', offerId: 'welcome_2_usd' },
+    { id: 'monthly', label: 'Mensal', offerId: 'welcome-2-usd' },
     { id: 'yearly', label: 'Anual' },
   ], legacyIds: ['aquipay_plus_monthly'] },
 };
