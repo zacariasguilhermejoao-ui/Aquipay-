@@ -559,3 +559,5 @@ html,body{overflow-x:hidden}
 
 /* Recorte de fotografia de perfil: enquadramento quadrado, arrastar e zoom */
 .avatar-cropper{display:flex;flex-direction:column;gap:.85rem}.avatar-cropper h3{margin:0}.avatar-cropper>p{line-height:1.5}.avatar-cropper canvas{display:block;width:min(78vw,22rem);height:auto;aspect-ratio:1/1;align-self:center;border-radius:50%;background:#eef0f2;touch-action:none;cursor:grab}.avatar-cropper canvas:active{cursor:grabbing}.avatar-zoom{margin:.2rem 0}.avatar-zoom input[type=range]{width:100%;accent-color:#1877f2}.profile-public-note{padding:.75rem .9rem;border-radius:.8rem;background:#f2f4f6;color:#4b5560;line-height:1.55}
+
+.profile-edit-top{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:2.5rem 1fr auto;align-items:center;gap:.65rem;background:var(--surface,#fff);padding:.65rem 1rem;border-bottom:1px solid var(--line,#e8eaed)}.profile-edit-top h2{margin:0;font-size:1.05rem;font-weight:700}.profile-edit-top .profile-save-top{width:auto;min-width:6.25rem;padding:.65rem 1rem;white-space:nowrap}
