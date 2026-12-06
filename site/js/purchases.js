@@ -116,8 +116,11 @@ export async function buyPlus(basePlanId, api) {
     productIdentifiers: [id],
     productType: PURCHASE_TYPE.SUBS,
   });
-  const product = products.find(p => p.identifier === basePlanId && p.planIdentifier === id);
+  const plan = plans.find(p => p.id === basePlanId);
+  const matches = products.filter(p => p.identifier === basePlanId && p.planIdentifier === id);
+  const product = (plan?.offerId ? matches.find(p => p.offerId === plan.offerId) : null) || matches.find(p => !p.offerId) || matches[0];
   if (!product) throw new Error('Este plano do @Pay Plus não foi encontrado na Google Play. Confirma se o plano está ativo e disponível para a faixa de testes.');
+  if (plan?.offerId && product.offerId === plan.offerId && !product.offerToken) throw new Error('A oferta de boas-vindas não foi devolvida pela Google Play. Confirma a elegibilidade da conta e a configuração da oferta.');
 
   const transaction = await NativePurchases.purchaseProduct({
     productIdentifier: id,
