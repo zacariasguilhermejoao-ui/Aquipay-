@@ -31,7 +31,7 @@ async function dynamicSitemap(assets, request) {
           : null;
       if (path && entries.length < 50000) entries.push(urlEntry(path, item.lastmod));
     }
-    return xmlResponse("<urlset xmlns=\\"http://www.sitemaps.org/schemas/sitemap/0.9\\">" + entries.join("") + "</urlset>");
+    return xmlResponse("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">" + entries.join("") + "</urlset>");
   } catch (error) {
     return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>', {
       status: 503,
