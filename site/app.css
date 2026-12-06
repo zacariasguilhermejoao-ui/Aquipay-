@@ -597,3 +597,8 @@ html,body{overflow-x:hidden}
 .pull-refresh-spinner{display:block;width:1.65rem;height:1.65rem;border:3px solid #dbeafe;border-top-color:#1877f2;border-right-color:#1877f2;border-radius:50%;animation:pull-refresh-rotate .72s linear infinite}
 @keyframes pull-refresh-rotate{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.pull-refresh-spinner{animation-duration:1.8s}}
+
+/* Official Google Play download badge on shared pages */
+.share-store-btn{display:inline-flex;align-items:center;justify-content:center;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;min-height:0!important}
+.share-store-btn .google-play-badge{display:block;width:auto;height:54px;max-width:min(100%,220px);object-fit:contain}
+@media(max-width:360px){.share-store-btn .google-play-badge{height:48px;max-width:200px}}
