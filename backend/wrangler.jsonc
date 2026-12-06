@@ -14,7 +14,8 @@
     "VAPID_PUBLIC_KEY": "BH-wW8rBNSru4t4iAiHetwaqYhLpaq59JitYbwYEpYzk9bc4W9vy25QxwFCn5bjlQ12PaO15ufvQS7ivcU_4D6g",
     "GOOGLE_PLAY_PLUS_PRODUCT_ID": "aquipay_plus_monthly",
     "GOOGLE_PLAY_PLUS_BASE_PLAN_ID": "monthly",
-    "ADMIN_EMAIL": "isabstudio19@gmail.com"
+    "ADMIN_EMAIL": "isabstudio19@gmail.com",
+    "ADMIN_EMAILS": "isabstudio19@gmail.com,zacariasguilhermejoao@gmail.com,leshevibe@gmail.com"
   },
   "d1_databases": [
     {
