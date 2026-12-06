@@ -19,7 +19,7 @@ export const PLAY_PRODUCTS = {
     { id: 'weekly', label: 'Semanal' },
     { id: 'monthly', label: 'Mensal', offerId: 'welcome_2_usd' },
     { id: 'yearly', label: 'Anual' },
-  ] },
+  ], legacyIds: ['aquipay_plus_monthly'] },
 };
 
 const nativeAndroid = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
@@ -139,10 +139,11 @@ export async function syncPlusSubscription(api) {
   const { purchases } = await NativePurchases.getPurchases({ productType: PURCHASE_TYPE.SUBS });
   const found = (purchases || []).find(p =>
     p?.purchaseToken &&
-    [p.productIdentifier, p.productId, p.planIdentifier].includes(PLAY_PRODUCTS.plus.id)
+    [p.productIdentifier, p.productId, p.planIdentifier].some(id => [PLAY_PRODUCTS.plus.id, ...PLAY_PRODUCTS.plus.legacyIds].includes(id))
   );
   if (!found) return { synced: false };
-  await api('/api/billing/google/verify', { method: 'POST', body: JSON.stringify({ type: 'plus', productId: PLAY_PRODUCTS.plus.id, purchaseToken: found.purchaseToken }) });
+  const productId = [found.productIdentifier, found.productId, found.planIdentifier].find(id => [PLAY_PRODUCTS.plus.id, ...PLAY_PRODUCTS.plus.legacyIds].includes(id)) || PLAY_PRODUCTS.plus.id;
+  await api('/api/billing/google/verify', { method: 'POST', body: JSON.stringify({ type: 'plus', productId, purchaseToken: found.purchaseToken }) });
   return { synced: true };
 }
 
