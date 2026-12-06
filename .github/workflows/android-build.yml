@@ -503,7 +503,7 @@ jobs:
           gradle = Path("android/app/build.gradle")
           source = gradle.read_text(encoding="utf-8")
           patterns = [
-              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>13\g<2>", "versionCode"),
+              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>14\g<2>", "versionCode"),
               (r'(?m)^(\s*versionName\s*=?\s*).+$', r'\g<1>"1.0.14"', "versionName"),
           ]
           for pattern, replacement, label in patterns:
