@@ -26,7 +26,7 @@ export async function handleGooglePlayBilling(req,env,me){
  if(req.method!=="POST")return response({error:"Método não permitido."},405);
  if(!env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON)return response({error:"Validação Google Play ainda não configurada no servidor."},503);
  let b;try{b=await req.json()}catch{return response({error:"Pedido inválido."},400)}
- const type=clean(b.type,20),productId=clean(b.productId,120),purchaseToken=clean(b.purchaseToken,4096);
+ const type=clean(b.type,20),productId=clean(b.productId,120),basePlanId=clean(b.basePlanId,120),purchaseToken=clean(b.purchaseToken,4096);
  if(!["coins","plus"].includes(type)||!productId||purchaseToken.length<20)return response({error:"Dados de compra incompletos."},400);
  const now=new Date().toISOString(),tokenHash=b64u(await crypto.subtle.digest("SHA-256",enc.encode(purchaseToken)));
  if(type==="coins"){
@@ -57,12 +57,13 @@ export async function handleGooglePlayBilling(req,env,me){
   const wallet=await env.DB.prepare("SELECT available_coins FROM wallets WHERE user_id=?").bind(me.id).first();
   return response({ok:true,credited,coins:Number(wallet?.available_coins||0),message:credited?"Moedas creditadas.":"Esta compra já tinha sido processada."});
  }
- const plusProduct=clean(env.GOOGLE_PLAY_PLUS_PRODUCT_ID,120),basePlan=clean(env.GOOGLE_PLAY_PLUS_BASE_PLAN_ID,120);
- if(!plusProduct||!basePlan||productId!==plusProduct)return response({error:"Produto Plus ainda não configurado."},503);
+ const plusProduct=clean(env.GOOGLE_PLAY_PLUS_PRODUCT_ID,120);
+ let allowedBasePlans=[];try{allowedBasePlans=JSON.parse(env.GOOGLE_PLAY_PLUS_BASE_PLANS||'[\"weekly\",\"monthly\",\"yearly\"]')}catch{}
+ if(!plusProduct||productId!==plusProduct||!basePlanId||!Array.isArray(allowedBasePlans)||!allowedBasePlans.includes(basePlanId))return response({error:"Produto ou plano Plus ainda não configurado."},503);
  let sub;try{sub=await googleRequest(env,"/purchases/subscriptionsv2/tokens/"+encodeURIComponent(purchaseToken))}catch{return response({error:"Não foi possível validar a assinatura na Google Play."},503)}
- const line=(sub.lineItems||[]).find(x=>x.productId===plusProduct&&x.offerDetails?.basePlanId===basePlan);
+ const line=(sub.lineItems||[]).find(x=>x.productId===plusProduct&&x.offerDetails?.basePlanId===basePlanId);
  const active=["SUBSCRIPTION_STATE_ACTIVE","SUBSCRIPTION_STATE_IN_GRACE_PERIOD","SUBSCRIPTION_STATE_CANCELED"].includes(sub.subscriptionState),expiresAt=line?.expiryTime;
- if(!line||!active||!expiresAt||!Number.isFinite(Date.parse(expiresAt))||Date.parse(expiresAt)<=Date.now())return response({error:"A assinatura Plus não está ativa ou não corresponde ao plano mensal."},409);
+ if(!line||!active||!expiresAt||!Number.isFinite(Date.parse(expiresAt))||Date.parse(expiresAt)<=Date.now())return response({error:"A assinatura Plus não está ativa ou não corresponde ao plano selecionado."},409);
  const existing=await env.DB.prepare("SELECT user_id,product_id FROM google_play_purchases WHERE purchase_token_hash=?").bind(tokenHash).first();
  if(existing&&(existing.user_id!==me.id||existing.product_id!==plusProduct))return response({error:"Esta assinatura já está associada a outra conta."},409);
  if(!existing){
