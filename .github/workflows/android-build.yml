@@ -511,7 +511,7 @@ jobs:
               if count != 1:
                   raise SystemExit(f"Expected exactly one {label} setting in android/app/build.gradle; found {count}.")
           gradle.write_text(source, encoding="utf-8")
-          print("AquiPay Android version set to versionCode 20 and versionName 1.0.20.")
+          print("AquiPay Android version set to versionCode 21 and versionName 1.0.21.")
           PY
 
       - name: Resolve AndroidX Browser dependency conflict
