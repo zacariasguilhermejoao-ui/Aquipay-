@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='1.0.16';
+const APP_VERSION='1.0.17';
 const CFG={payUrl:'',vapidKey:'BH-wW8rBNSru4t4iAiHetwaqYhLpaq59JitYbwYEpYzk9bc4W9vy25QxwFCn5bjlQ12PaO15ufvQS7ivcU_4D6g',googleClientId:'970904129691-o9kue5rrcrlotldqmmg219ngh53c9u4u.apps.googleusercontent.com',supportEmail:'suporte@isabstudio.dev',apiBase:'https://api.aquipay.isabstudio.dev'};
 const TIPO={biscato:'Serviço pontual',freelancer:'Freelancer',emprego:'Emprego'};
 const COUNTRY_CODES='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
@@ -577,8 +577,24 @@ function maybeRequestPlayReview(){
     state.firstSeen=state.firstSeen||now;
     state.launches=(state.launches||0)+1;
     const eligible=state.launches>=5&&now-state.firstSeen>=7*86400000&&(!state.lastAttempt||now-state.lastAttempt>=120*86400000);
+    if(!eligible||state.pending)return;
+    state.pending=true;
     localStorage.setItem(key,JSON.stringify(state));
-    if(eligible){state.lastAttempt=now;localStorage.setItem(key,JSON.stringify(state));setTimeout(()=>{if(S.me&&!S.onboarding)window.AquipayReview.requestReview().catch(e=>console.warn('Google Play in-app review',e))},2500)}
+    setTimeout(async()=>{
+      try{
+        if(!S.me||S.onboarding||document.visibilityState==='hidden')return;
+        await window.AquipayReview.requestReview();
+        const latest=JSON.parse(localStorage.getItem(key)||'{}');
+        latest.lastAttempt=Date.now();
+        latest.attempts=(latest.attempts||0)+1;
+        localStorage.setItem(key,JSON.stringify(latest));
+      }catch(e){
+        console.warn('Google Play in-app review',e);
+      }finally{
+        try{const latest=JSON.parse(localStorage.getItem(key)||'{}');delete latest.pending;localStorage.setItem(key,JSON.stringify(latest))}catch{}
+      }
+    },30000);
+    localStorage.setItem(key,JSON.stringify(state));
   }catch(e){console.warn('Google Play review eligibility',e)}
 }
 async function syncPlaySubscription(){if(!isNativeApp()||!S.me?.apiToken)return;try{const billing=await import('./js/purchases.bundle.js');await billing.syncPlusSubscription(api)}catch(e){console.warn('Google Play subscription sync',e)}}
