@@ -564,3 +564,9 @@ html,body{overflow-x:hidden}
 
 /* Caixa de Presentes e administração de campanhas */
 .gift-page{padding-top:1rem;gap:1rem}.gift-offer-card,.gift-admin-panel{padding:1rem;border:1px solid #e5e8ec;border-radius:1rem;background:#fff}.gift-offer-card h3{margin:.45rem 0}.gift-offer-card p{margin:.35rem 0 .7rem;color:var(--mu);line-height:1.5}.gift-offer-card>small{display:block;color:var(--mu);font-size:.75rem}.gift-offer-tag{display:inline-block;padding:.3rem .55rem;border-radius:99px;background:#f0f2f4;color:#333;font-size:.7rem;font-weight:700}.gift-offer-buy{margin-top:.75rem}.gift-empty{padding:1.3rem 1rem;text-align:center;border:1px dashed #d8dde3;border-radius:1rem}.gift-empty h3{margin:.1rem 0 .4rem}.gift-admin-panel{display:flex;flex-direction:column;gap:.75rem}.gift-admin-panel>p{margin:0;font-size:.82rem;line-height:1.5}.gift-admin-list{display:flex;flex-direction:column;gap:.55rem;margin-top:.4rem}.gift-admin-row{display:flex;align-items:center;gap:.4rem;padding:.65rem 0;border-top:1px solid #edf0f2}.gift-admin-row>div{flex:1;min-width:0}.gift-admin-row small{display:block;color:var(--mu);font-size:.72rem}.gift-admin-row .btn{width:auto;min-height:2.35rem;padding:.4rem .6rem;font-size:.76rem}.gift-admin-row .danger{background:#fff;color:#a52b2b;border:1px solid #f0d4d4}
+
+/* Circular progress feedback for buttons performing longer actions */
+.btn.is-processing{font-size:0;cursor:wait;pointer-events:none;opacity:.78;transform:none}
+.btn.is-processing>*{visibility:hidden}
+.btn.is-processing::after{content:"";position:absolute;width:1.05rem;height:1.05rem;border:2px solid var(--processing-spinner-color,currentColor);border-left-color:transparent;border-radius:50%;animation:button-processing-spin .72s linear infinite;pointer-events:none}
+@keyframes button-processing-spin{to{transform:rotate(360deg)}}
