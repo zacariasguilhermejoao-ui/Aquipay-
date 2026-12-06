@@ -21,7 +21,20 @@ async function googleRequest(env,path,method="GET",body){
  const r=await fetch("https://androidpublisher.googleapis.com/androidpublisher/v3/applications/"+encodeURIComponent(env.GOOGLE_PLAY_PACKAGE_NAME||"com.aquipay.isabstudio")+path,{method,headers:{authorization:"Bearer "+token,"content-type":"application/json"},...(body===undefined?{}:{body:JSON.stringify(body)})});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error("google_play_api_"+r.status);return d;
 }
-function coinCatalog(env){try{const x=JSON.parse(env.GOOGLE_PLAY_COIN_PRODUCTS||"{}");return x&&typeof x==="object"?x:{}}catch{return {}}}
+function coinCatalog(env){
+ const defaults={
+  aquipay_coins_5:{coins:5,bonus:0},
+  aquipay_coins_10:{coins:10,bonus:0},
+  aquipay_coins_50:{coins:50,bonus:0},
+  aquipay_coins_110:{coins:100,bonus:10},
+  aquipay_coins_240:{coins:200,bonus:40},
+  aquipay_coins_650:{coins:500,bonus:150}
+ };
+ try{
+  const configured=JSON.parse(env.GOOGLE_PLAY_COIN_PRODUCTS||"{}");
+  return configured&&typeof configured==="object"?{...defaults,...configured}:defaults;
+ }catch{return defaults}
+}
 export async function handleGooglePlayBilling(req,env,me){
  if(req.method!=="POST")return response({error:"Método não permitido."},405);
  if(!env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON)return response({error:"Validação Google Play ainda não configurada no servidor."},503);
