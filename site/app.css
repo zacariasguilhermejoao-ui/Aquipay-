@@ -570,3 +570,18 @@ html,body{overflow-x:hidden}
 .btn.is-processing>*{visibility:hidden}
 .btn.is-processing::after{content:"";position:absolute;width:1.05rem;height:1.05rem;border:2px solid var(--processing-spinner-color,currentColor);border-left-color:transparent;border-radius:50%;animation:button-processing-spin .72s linear infinite;pointer-events:none}
 @keyframes button-processing-spin{to{transform:rotate(360deg)}}
+
+/* @Pay feed: fotografias sem cantos arredondados, largura total e altura controlada */
+.post-card .post-gallery{position:relative;margin:.25rem -1rem .65rem}
+.post-card .ph{display:flex;gap:0;margin:0;border-radius:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.post-card .ph::-webkit-scrollbar{display:none}
+.post-card .post-photo{display:block;flex:0 0 100%;width:100%;min-width:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent;overflow:hidden;scroll-snap-align:start;cursor:zoom-in}
+.post-card .post-photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:220px;min-height:150px;object-fit:cover;border-radius:0}
+.post-photo-count{display:block;padding:.28rem 1rem 0;color:var(--mu);font-size:.68rem;text-align:right}
+.photo-lightbox{height:100%;display:flex;flex-direction:column;gap:.6rem}
+.photo-lightbox>header{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:.8rem}
+.photo-lightbox-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.photo-lightbox-stage>img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:0}
+.photo-step{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:2.65rem;height:2.65rem;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(20,20,20,.65);color:#fff}
+.photo-step.prev{left:.35rem}.photo-step.next{right:.35rem}
+.gift-empty{border:0;border-radius:0}
