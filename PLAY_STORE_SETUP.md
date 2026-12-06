@@ -13,34 +13,29 @@ Criar os seguintes produtos como **produtos únicos consumíveis** no Google Pla
 | `aquipay_coins_240` | 240 (200 + 40 bónus) | **US$ 19,99** |
 | `aquipay_coins_650` | 650 (500 + 150 bónus) | **US$ 49,99** |
 
-## @Pay Plus — subscrição
+## @Pay Plus — subscrição existente
 
-Criar **um produto de subscrição** com este Product ID:
+**Não alterar o produto @Pay Plus já utilizado.** A aplicação mantém o produto configurado como `apay_plus`, com o único base plan mensal `monthly`. O preço existente de **US$ 20/mês** deve permanecer exatamente como está no Google Play Console. Não criar ofertas promocionais neste produto nem alterar o seu preço.
 
-`apay_plus`
+## Novo plano @Pay Start — subscrição separada
 
-Dentro deste produto, criar três base plans com renovação automática:
+Criar um segundo produto de subscrição, independente do Plus:
 
-| Base plan ID | Periodicidade |
-|---|---|
-| `weekly` | Semanal |
-| `monthly` | Mensal |
-| `yearly` | Anual |
+- **Product ID:** `apay_start`
+- **Nome apresentado:** @Pay Start
+- **Base plan ID:** `start_monthly`
+- **Periodicidade:** mensal, renovação automática
+- **Preço da primeira mensalidade:** **US$ 2,00**
+- **Preço das renovações seguintes:** **US$ 8,00/mês**
+- **Offer ID:** `start_welcome_2`
+- **Duração da oferta:** 1 período de faturação (1 mês)
+- **Elegibilidade:** novos subscritores elegíveis, conforme as opções disponíveis no Play Console.
 
-### Oferta de boas-vindas mensal
+O preço base do plano Start deve ser US$ 8,00/mês. A oferta aplica US$ 2,00 apenas no primeiro mês; depois a subscrição renova automaticamente pelo preço base de US$ 8,00/mês. Configurar preços regionais e apresentar claramente o período introdutório, o preço de renovação e a renovação automática.
 
-No base plan `monthly`, criar uma oferta com:
+**Não criar planos semanal ou anual. Não alterar, substituir ou renomear o @Pay Plus.**
 
-- **Offer ID:** `welcome-2-usd`
-- **Preço introdutório:** US$ 2,00
-- **Duração:** 1 período de faturação (1 mês)
-- **Preço normal do plano:** US$ 8,00 por mês
-- **Renovação:** automática a US$ 8,00/mês depois do primeiro mês
-- **Elegibilidade:** novos subscritores, conforme as opções de aquisição disponíveis no Play Console.
-
-O preço do plano semanal e do plano anual deve ser definido no Play Console. Configurar também os preços regionais aplicáveis.
-
-A aplicação procura a oferta `welcome-2-usd` e utiliza o token exato devolvido pela Google Play quando a conta é elegível. Se a conta não for elegível, a Google Play apresenta o preço normal do plano. O preço final e as condições de cobrança devem ser confirmados no ecrã oficial de compra.
+A aplicação utiliza o token da oferta `start_welcome_2` devolvido pela Google Play quando a conta é elegível. Se não for elegível, a Google Play apresenta o preço aplicável sem a oferta. O preço final e as condições devem ser confirmados no ecrã oficial de compra.
 
 ## Identificação técnica
 
@@ -52,7 +47,7 @@ A aplicação procura a oferta `welcome-2-usd` e utiliza o token exato devolvido
 
 ## Configuração no Cloudflare Worker
 
-O ficheiro `backend/wrangler.jsonc` define os IDs dos produtos, o produto Plus e os três base plans. A credencial privada não deve ser guardada no GitHub.
+O ficheiro `backend/wrangler.jsonc` define separadamente o produto Plus existente e o novo produto Start. A credencial privada não deve ser guardada no GitHub.
 
 Adicionar no Worker `aquipay-api`, em **Settings → Variables and Secrets → Secrets**, o secret:
 
@@ -73,17 +68,16 @@ A conta de serviço precisa de acesso à Google Play Developer API e às permiss
 
 ## Painel de administração
 
-Os administradores podem:
-- Mostrar ou ocultar os planos semanal, mensal e anual na aplicação.
-- Definir uma mensagem promocional apresentada junto de cada plano.
+Os administradores podem mostrar ou ocultar o novo plano Start na aplicação e definir a mensagem promocional apresentada junto dele. O @Pay Plus existente mantém-se independente.
 
 **Importante:** mostrar/ocultar e editar a mensagem promocional no painel não altera o preço cobrado pela Google Play. Os preços base, ofertas introdutórias, elegibilidade e renovações reais são configurados no Play Console.
 
 ## Antes de produção
 
 - [x] IDs do pacote de 5 moedas alinhados entre aplicação e Worker.
-- [x] Produto Plus e base plans semanal, mensal e anual alinhados.
-- [x] Oferta mensal `welcome-2-usd` identificada na aplicação.
+- [x] Produto Plus existente mantido com base plan mensal.
+- [x] Novo produto Start `apay_start` e base plan `start_monthly` alinhados no código.
+- [x] Oferta Start `start_welcome_2` identificada na aplicação.
 - [ ] Criar os novos produtos e base plans no Play Console.
 - [ ] Configurar os preços regionais e a oferta de boas-vindas.
 - [ ] Configurar o secret `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` no Cloudflare.
