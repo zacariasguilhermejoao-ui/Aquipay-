@@ -58,11 +58,12 @@ export async function handleGooglePlayBilling(req,env,me){
   return response({ok:true,credited,coins:Number(wallet?.available_coins||0),message:credited?"Moedas creditadas.":"Esta compra já tinha sido processada."});
  }
  const isStart=type==="start";
- const subscriptionProduct=clean(isStart?env.GOOGLE_PLAY_START_PRODUCT_ID:env.GOOGLE_PLAY_PLUS_PRODUCT_ID,120);
- let legacyProducts=[];try{legacyProducts=JSON.parse(env.GOOGLE_PLAY_PLUS_LEGACY_PRODUCT_IDS||'[]')}catch{}
- let configuredPlans=[];try{configuredPlans=JSON.parse(isStart?env.GOOGLE_PLAY_START_BASE_PLANS:env.GOOGLE_PLAY_PLUS_BASE_PLANS||'["monthly"]')}catch{}
+ // IDs canónicos sincronizados com site/js/purchases.js e com o Play Console.
+ const subscriptionProduct=isStart?"apay_start":"apay_plus";
+ const canonicalBasePlans=isStart?["start_monthly"]:["monthly"];
+ let legacyProducts=[];try{legacyProducts=JSON.parse(env.GOOGLE_PLAY_PLUS_LEGACY_PRODUCT_IDS||'["aquipay_plus_monthly"]')}catch{}
  const isLegacy=!isStart&&Array.isArray(legacyProducts)&&legacyProducts.includes(productId);
- const allowedBasePlans=isLegacy?['monthly']:configuredPlans;
+ const allowedBasePlans=isLegacy?["monthly"]:canonicalBasePlans;
  const allowedProducts=isStart?[subscriptionProduct]:[subscriptionProduct,...(Array.isArray(legacyProducts)?legacyProducts:[])];
  if(!subscriptionProduct||!allowedProducts.includes(productId)||!Array.isArray(allowedBasePlans)||!allowedBasePlans.length||(basePlanId&&!allowedBasePlans.includes(basePlanId)))return response({error:"Produto ou plano de subscrição ainda não configurado."},503);
  let sub;try{sub=await googleRequest(env,"/purchases/subscriptionsv2/tokens/"+encodeURIComponent(purchaseToken))}catch{return response({error:"Não foi possível validar a assinatura na Google Play."},503)}
