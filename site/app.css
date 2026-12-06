@@ -554,9 +554,10 @@ html,body{overflow-x:hidden}
 .share-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:.85rem;margin:1rem 0 1.5rem;color:var(--mu);font-size:.78rem}.share-legal a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 
 
-/* Ícone da Google Play no botão de instalação das páginas partilhadas */
-.share-store-btn{display:inline-flex;align-items:center;justify-content:center;gap:.65rem}
-.play-store-icon{width:1.25rem;height:1.25rem;flex:0 0 1.25rem;display:block}
+/* Botão Google Play legível no tema branco das páginas partilhadas */
+.share-store-btn{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;min-height:48px;padding:.7rem 1.1rem!important;background:#fff!important;color:#202124!important;border:1px solid #dadce0!important;border-radius:.75rem;text-decoration:none!important;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.share-store-btn span{color:#202124!important;font-size:.95rem;font-weight:600;line-height:1.25}
+.play-store-icon{width:1.55rem;height:1.55rem;flex:0 0 1.55rem;display:block}
 
 
 /* Recorte de fotografia de perfil: enquadramento quadrado, arrastar e zoom */
