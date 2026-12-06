@@ -550,3 +550,8 @@ html,body{overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){.btn,.mi{transition:none!important}.btn:active,.mi:active{transform:none}}
 
 .share-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:.85rem;margin:1rem 0 1.5rem;color:var(--mu);font-size:.78rem}.share-legal a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+
+/* Ícone da Google Play no botão de instalação das páginas partilhadas */
+.share-store-btn{display:inline-flex;align-items:center;justify-content:center;gap:.65rem}
+.play-store-icon{width:1.25rem;height:1.25rem;flex:0 0 1.25rem;display:block}
