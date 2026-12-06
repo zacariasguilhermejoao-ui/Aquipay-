@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.aquipay.isabstudio",
+      "sha256_cert_fingerprints": [
+        "1E:28:46:C0:CE:FC:9A:1C:75:94:3F:A3:15:56:F8:B8:7F:C2:DC:E5:1F:6F:84:A7:96:16:94:70:DC:D3:31:B6"
+      ]
+    }
+  }
+]
