@@ -27,7 +27,7 @@ export async function handleGooglePlayBilling(req,env,me){
  if(!env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON)return response({error:"Validação Google Play ainda não configurada no servidor."},503);
  let b;try{b=await req.json()}catch{return response({error:"Pedido inválido."},400)}
  const type=clean(b.type,20),productId=clean(b.productId,120),basePlanId=clean(b.basePlanId,120),purchaseToken=clean(b.purchaseToken,4096);
- if(!["coins","plus"].includes(type)||!productId||purchaseToken.length<20)return response({error:"Dados de compra incompletos."},400);
+ if(!["coins","plus","start"].includes(type)||!productId||purchaseToken.length<20)return response({error:"Dados de compra incompletos."},400);
  const now=new Date().toISOString(),tokenHash=b64u(await crypto.subtle.digest("SHA-256",enc.encode(purchaseToken)));
  if(type==="coins"){
   const catalog=coinCatalog(env),pack=catalog[productId];
@@ -57,11 +57,14 @@ export async function handleGooglePlayBilling(req,env,me){
   const wallet=await env.DB.prepare("SELECT available_coins FROM wallets WHERE user_id=?").bind(me.id).first();
   return response({ok:true,credited,coins:Number(wallet?.available_coins||0),message:credited?"Moedas creditadas.":"Esta compra já tinha sido processada."});
  }
- const plusProduct=clean(env.GOOGLE_PLAY_PLUS_PRODUCT_ID,120);
+ const isStart=type==="start";
+ const subscriptionProduct=clean(isStart?env.GOOGLE_PLAY_START_PRODUCT_ID:env.GOOGLE_PLAY_PLUS_PRODUCT_ID,120);
  let legacyProducts=[];try{legacyProducts=JSON.parse(env.GOOGLE_PLAY_PLUS_LEGACY_PRODUCT_IDS||'[]')}catch{}
- let configuredPlans=[];try{configuredPlans=JSON.parse(env.GOOGLE_PLAY_PLUS_BASE_PLANS||'[\"weekly\",\"monthly\",\"yearly\"]')}catch{}
- const isLegacy=Array.isArray(legacyProducts)&&legacyProducts.includes(productId),allowedBasePlans=isLegacy?['monthly']:configuredPlans;
- if(!plusProduct||![plusProduct,...(Array.isArray(legacyProducts)?legacyProducts:[])].includes(productId)||!Array.isArray(allowedBasePlans)||!allowedBasePlans.length||(basePlanId&&!allowedBasePlans.includes(basePlanId)))return response({error:"Produto ou plano Plus ainda não configurado."},503);
+ let configuredPlans=[];try{configuredPlans=JSON.parse(isStart?env.GOOGLE_PLAY_START_BASE_PLANS:env.GOOGLE_PLAY_PLUS_BASE_PLANS||'["monthly"]')}catch{}
+ const isLegacy=!isStart&&Array.isArray(legacyProducts)&&legacyProducts.includes(productId);
+ const allowedBasePlans=isLegacy?['monthly']:configuredPlans;
+ const allowedProducts=isStart?[subscriptionProduct]:[subscriptionProduct,...(Array.isArray(legacyProducts)?legacyProducts:[])];
+ if(!subscriptionProduct||!allowedProducts.includes(productId)||!Array.isArray(allowedBasePlans)||!allowedBasePlans.length||(basePlanId&&!allowedBasePlans.includes(basePlanId)))return response({error:"Produto ou plano de subscrição ainda não configurado."},503);
  let sub;try{sub=await googleRequest(env,"/purchases/subscriptionsv2/tokens/"+encodeURIComponent(purchaseToken))}catch{return response({error:"Não foi possível validar a assinatura na Google Play."},503)}
  const line=(sub.lineItems||[]).find(x=>x.productId===productId&&allowedBasePlans.includes(x.offerDetails?.basePlanId)&&(!basePlanId||x.offerDetails?.basePlanId===basePlanId));
  const active=["SUBSCRIPTION_STATE_ACTIVE","SUBSCRIPTION_STATE_IN_GRACE_PERIOD","SUBSCRIPTION_STATE_CANCELED"].includes(sub.subscriptionState),expiresAt=line?.expiryTime;
