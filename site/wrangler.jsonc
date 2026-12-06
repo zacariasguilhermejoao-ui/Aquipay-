@@ -7,7 +7,9 @@
     "not_found_handling": "single-page-application",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/sitemap.xml"
+      "/sitemap.xml",
+      "/sitemap-profiles.xml",
+      "/sitemap-posts.xml"
     ]
   },
   "main": "worker.js"
