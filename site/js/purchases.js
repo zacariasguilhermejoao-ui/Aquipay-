@@ -15,11 +15,10 @@ export const PLAY_PRODUCTS = {
     { id: 'aquipay_coins_240', coins: 200, bonus: 40, priceUsd: 19.99 },
     { id: 'aquipay_coins_650', coins: 500, bonus: 150, priceUsd: 49.99 },
   ],
-  plus: { id: 'apay_plus', plans: [
-    { id: 'weekly', label: 'Semanal' },
-    { id: 'monthly', label: 'Mensal', offerId: 'welcome-2-usd' },
-    { id: 'yearly', label: 'Anual' },
-  ], legacyIds: ['aquipay_plus_monthly'] },
+  // Plus existente: produto e preço preservados (US$ 20/mês no Play Console).
+  plus: { id: 'apay_plus', plans: [{ id: 'monthly', label: 'Mensal' }], legacyIds: ['aquipay_plus_monthly'] },
+  // Novo produto separado, com preço introdutório e renovação próprios.
+  start: { id: 'apay_start', plans: [{ id: 'start_monthly', label: 'Start', offerId: 'start_welcome_2' }] },
 };
 
 const nativeAndroid = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
@@ -56,6 +55,13 @@ export async function loadPlusProduct() {
     if (!ready.ok) throw new Error('A Google Play Billing não está disponível neste dispositivo.');
   }
   const { products } = await NativePurchases.getProducts({ productIdentifiers: [PLAY_PRODUCTS.plus.id], productType: PURCHASE_TYPE.SUBS });
+  return products || [];
+}
+
+export async function loadStartProduct() {
+  if (!nativeAndroid()) throw new Error('O Start só pode ser comprado na aplicação Android.');
+  if (!billingReady) { const ready = await initPurchases(); if (!ready.ok) throw new Error('A Google Play Billing não está disponível neste dispositivo.'); }
+  const { products } = await NativePurchases.getProducts({ productIdentifiers: [PLAY_PRODUCTS.start.id], productType: PURCHASE_TYPE.SUBS });
   return products || [];
 }
 
@@ -134,17 +140,36 @@ export async function buyPlus(basePlanId, api) {
   return { success: true, plusActive: verified.plusActive === true, expiresAt: verified.expiresAt };
 }
 
+export async function buyStart(basePlanId, api) {
+  if (!nativeAndroid()) throw new Error('O Start só pode ser comprado na aplicação Android.');
+  const { id, plans } = PLAY_PRODUCTS.start;
+  const plan = plans.find(p => p.id === basePlanId);
+  if (!plan || !api) throw new Error('Plano Start inválido ou sessão não autenticada.');
+  if (!billingReady) { const ready = await initPurchases(); if (!ready.ok) throw new Error('A Google Play Billing não está disponível neste dispositivo.'); }
+  const { products = [] } = await NativePurchases.getProducts({ productIdentifiers: [id], productType: PURCHASE_TYPE.SUBS });
+  const matches = products.filter(p => p.identifier === basePlanId && p.planIdentifier === id);
+  const product = (plan.offerId ? matches.find(p => p.offerId === plan.offerId) : null) || matches.find(p => !p.offerId) || matches[0];
+  if (!product) throw new Error('O plano @Pay Start não foi encontrado na Google Play. Confirma se está ativo e disponível para os testadores.');
+  if (plan.offerId && product.offerId === plan.offerId && !product.offerToken) throw new Error('A Google Play não devolveu o token da oferta Start. Confirma a elegibilidade e a configuração da oferta.');
+  const transaction = await NativePurchases.purchaseProduct({ productIdentifier: id, planIdentifier: product.identifier, ...(product.offerToken ? { offerToken: product.offerToken } : {}), productType: PURCHASE_TYPE.SUBS, quantity: 1, autoAcknowledgePurchases: false });
+  const verified = await api('/api/billing/google/verify', { method: 'POST', body: JSON.stringify({ type: 'start', productId: id, basePlanId, purchaseToken: transaction?.purchaseToken }) });
+  return { success: true, plusActive: verified.plusActive === true, expiresAt: verified.expiresAt };
+}
 export async function syncPlusSubscription(api) {
-  if (!nativeAndroid() || !PLAY_PRODUCTS.plus.id || !api) return { synced: false };
+  if (!nativeAndroid() || !api) return { synced: false };
   const { purchases } = await NativePurchases.getPurchases({ productType: PURCHASE_TYPE.SUBS });
-  const found = (purchases || []).find(p =>
-    p?.purchaseToken &&
-    [p.productIdentifier, p.productId, p.planIdentifier].some(id => [PLAY_PRODUCTS.plus.id, ...PLAY_PRODUCTS.plus.legacyIds].includes(id))
-  );
-  if (!found) return { synced: false };
-  const productId = [found.productIdentifier, found.productId, found.planIdentifier].find(id => [PLAY_PRODUCTS.plus.id, ...PLAY_PRODUCTS.plus.legacyIds].includes(id)) || PLAY_PRODUCTS.plus.id;
-  await api('/api/billing/google/verify', { method: 'POST', body: JSON.stringify({ type: 'plus', productId, purchaseToken: found.purchaseToken }) });
-  return { synced: true };
+  const subscriptions = [
+    { type: 'plus', product: PLAY_PRODUCTS.plus, ids: [PLAY_PRODUCTS.plus.id, ...PLAY_PRODUCTS.plus.legacyIds], basePlanId: 'monthly' },
+    { type: 'start', product: PLAY_PRODUCTS.start, ids: [PLAY_PRODUCTS.start.id], basePlanId: 'start_monthly' },
+  ];
+  for (const item of subscriptions) {
+    const found = (purchases || []).find(p => p?.purchaseToken && [p.productIdentifier, p.productId, p.planIdentifier].some(id => item.ids.includes(id)));
+    if (!found) continue;
+    const productId = [found.productIdentifier, found.productId, found.planIdentifier].find(id => item.ids.includes(id)) || item.product.id;
+    await api('/api/billing/google/verify', { method: 'POST', body: JSON.stringify({ type: item.type, productId, basePlanId: item.basePlanId, purchaseToken: found.purchaseToken }) });
+    return { synced: true, type: item.type };
+  }
+  return { synced: false };
 }
 
 export async function restorePurchases(api) {
