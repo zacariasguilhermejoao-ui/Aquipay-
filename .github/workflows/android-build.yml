@@ -494,7 +494,7 @@ jobs:
           print("Configured minSdkVersion=24, compileSdkVersion=36, targetSdkVersion=36, Android Gradle Plugin 8.9.1 and Gradle 8.11.1.")
           PY
 
-      - name: Set AquiPay release version (13 / 1.0.12)
+      - name: Set @Pay release version (14 / 1.0.14)
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -504,7 +504,7 @@ jobs:
           source = gradle.read_text(encoding="utf-8")
           patterns = [
               (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>13\g<2>", "versionCode"),
-              (r'(?m)^(\s*versionName\s*=?\s*).+$', r'\g<1>"1.0.12"', "versionName"),
+              (r'(?m)^(\s*versionName\s*=?\s*).+$', r'\g<1>"1.0.14"', "versionName"),
           ]
           for pattern, replacement, label in patterns:
               source, count = re.subn(pattern, replacement, source)
