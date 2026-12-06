@@ -605,3 +605,18 @@ html,body{overflow-x:hidden}
 .share-store-btn{display:inline-flex;align-items:center;justify-content:center;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;min-height:0!important}
 .share-store-btn .google-play-badge{display:block;width:auto;height:54px;max-width:min(100%,220px);object-fit:contain}
 @media(max-width:360px){.share-store-btn .google-play-badge{height:48px;max-width:200px}}
+
+
+/* Portefólio profissional */
+.portfolio-manage{display:grid;gap:.8rem;margin:.5rem 0 1rem}
+.portfolio-manage-item{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:.8rem;align-items:start;padding:.75rem;background:var(--card);border-radius:1rem;box-shadow:var(--sh)}
+.portfolio-manage-item>img,.portfolio-manage-item>video{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:.7rem;background:#111}
+.portfolio-manage-item>div{min-width:0;display:flex;flex-direction:column;gap:.35rem}
+.portfolio-manage-item .btn{min-height:2.4rem;font-size:.82rem;padding:0 .7rem}
+.portfolio-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:.5rem 0 1rem}
+.portfolio-public-item{min-width:0;overflow:hidden;border-radius:1rem;background:var(--card);box-shadow:var(--sh)}
+.portfolio-public-item>img,.portfolio-public-item>video{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#111}
+.portfolio-public-item>div{padding:.7rem;display:grid;gap:.25rem}
+.portfolio-public-item>div>b{overflow-wrap:anywhere}
+.portfolio-public-item .mut{font-size:.8rem;overflow-wrap:anywhere}
+@media(max-width:360px){.portfolio-manage-item{grid-template-columns:5.25rem minmax(0,1fr)}.portfolio-gallery{gap:.5rem}}
