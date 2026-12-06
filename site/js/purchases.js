@@ -123,10 +123,13 @@ export async function buyPlus(basePlanId, api) {
     productType: PURCHASE_TYPE.SUBS,
   });
   const plan = plans.find(p => p.id === basePlanId);
+  // No Capgo Native Purchases, identifier = base plan ID e planIdentifier = Play product ID.
   const matches = products.filter(p => p.identifier === basePlanId && p.planIdentifier === id);
-  const product = (plan?.offerId ? matches.find(p => p.offerId === plan.offerId) : null) || matches.find(p => !p.offerId) || matches[0];
-  if (!product) throw new Error('Este plano do @Pay Plus não foi encontrado na Google Play. Confirma se o plano está ativo e disponível para a faixa de testes.');
-  if (plan?.offerId && product.offerId === plan.offerId && !product.offerToken) throw new Error('A oferta de boas-vindas não foi devolvida pela Google Play. Confirma a elegibilidade da conta e a configuração da oferta.');
+  const product = plan?.offerId
+    ? matches.find(p => p.offerId === plan.offerId && p.offerToken)
+    : matches.find(p => !p.offerId) || matches[0];
+  if (!product) throw new Error('O produto @Pay Plus (apay_plus), plano mensal (monthly), não foi devolvido pela Google Play. Confirma o ID e a disponibilidade para os testadores.');
+  if (plan?.offerId && !product.offerToken) throw new Error('A Google Play não devolveu o token da oferta selecionada para o Plus.');
 
   const transaction = await NativePurchases.purchaseProduct({
     productIdentifier: id,
@@ -147,10 +150,14 @@ export async function buyStart(basePlanId, api) {
   if (!plan || !api) throw new Error('Plano Start inválido ou sessão não autenticada.');
   if (!billingReady) { const ready = await initPurchases(); if (!ready.ok) throw new Error('A Google Play Billing não está disponível neste dispositivo.'); }
   const { products = [] } = await NativePurchases.getProducts({ productIdentifiers: [id], productType: PURCHASE_TYPE.SUBS });
+  // O ID do produto e o ID do plano-base são campos distintos no resultado do plugin.
   const matches = products.filter(p => p.identifier === basePlanId && p.planIdentifier === id);
-  const product = (plan.offerId ? matches.find(p => p.offerId === plan.offerId) : null) || matches.find(p => !p.offerId) || matches[0];
-  if (!product) throw new Error('O plano @Pay Start não foi encontrado na Google Play. Confirma se está ativo e disponível para os testadores.');
-  if (plan.offerId && product.offerId === plan.offerId && !product.offerToken) throw new Error('A Google Play não devolveu o token da oferta Start. Confirma a elegibilidade e a configuração da oferta.');
+  // Nunca cair silenciosamente no preço normal: o Start foi anunciado com a oferta de boas-vindas.
+  const product = plan.offerId
+    ? matches.find(p => p.offerId === plan.offerId && p.offerToken)
+    : matches.find(p => !p.offerId) || matches[0];
+  if (!product) throw new Error('O produto @Pay Start (apay_start), plano start_monthly e oferta start_welcome_2, não foi devolvido pela Google Play. Confirma se os três IDs estão ativos e se a conta de teste é elegível.');
+  if (plan.offerId && !product.offerToken) throw new Error('A Google Play não devolveu o token da oferta Start. Não será iniciada uma subscrição pelo preço normal.');
   const transaction = await NativePurchases.purchaseProduct({ productIdentifier: id, planIdentifier: product.identifier, ...(product.offerToken ? { offerToken: product.offerToken } : {}), productType: PURCHASE_TYPE.SUBS, quantity: 1, autoAcknowledgePurchases: false });
   const verified = await api('/api/billing/google/verify', { method: 'POST', body: JSON.stringify({ type: 'start', productId: id, basePlanId, purchaseToken: transaction?.purchaseToken }) });
   return { success: true, plusActive: verified.plusActive === true, expiresAt: verified.expiresAt };
