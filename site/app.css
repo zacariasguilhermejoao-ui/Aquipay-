@@ -589,3 +589,11 @@ html,body{overflow-x:hidden}
 /* Garantir que o símbolo da Play Store permanece visível em todos os botões de instalação partilhados. */
 .share-store-btn .play-store-icon{display:inline-block!important;visibility:visible!important;opacity:1!important;width:1.35rem;height:1.35rem;min-width:1.35rem;flex:0 0 1.35rem}
 .share-store-btn span{display:inline-block;line-height:1.2}
+
+
+/* Indicador circular azul ao puxar para atualizar o feed */
+.pull-refresh-indicator{height:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;opacity:0;transition:height .2s ease,opacity .2s ease;background:transparent}
+.pull-refresh-indicator.visible{height:3.1rem;opacity:1}
+.pull-refresh-spinner{display:block;width:1.65rem;height:1.65rem;border:3px solid #dbeafe;border-top-color:#1877f2;border-right-color:#1877f2;border-radius:50%;animation:pull-refresh-rotate .72s linear infinite}
+@keyframes pull-refresh-rotate{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pull-refresh-spinner{animation-duration:1.8s}}
