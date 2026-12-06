@@ -104,6 +104,7 @@ h4{color:var(--p);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;
 /* autenticação */
 .or{color:var(--mu);font-size:.85rem;text-align:center}
 .gbtn{display:flex;justify-content:center;min-height:3rem}
+.social-auth{display:grid;gap:.65rem}.social-auth>.btn{width:100%;display:flex;align-items:center;justify-content:center;gap:.65rem}.social-auth svg{width:1.25rem;height:1.25rem;flex:0 0 1.25rem}.social-auth .gbtn{width:100%}.social-auth .gbtn>button{width:100%;display:flex;align-items:center;justify-content:center;gap:.65rem}
 .gbtn .btn{background:var(--card);color:var(--tx);box-shadow:none}
 .gbtn svg{width:1.25rem;height:1.25rem}
 .legal-note{text-align:center;font-size:.8rem;color:var(--mu);line-height:1.5}
