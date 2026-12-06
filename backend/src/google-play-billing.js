@@ -58,20 +58,22 @@ export async function handleGooglePlayBilling(req,env,me){
   return response({ok:true,credited,coins:Number(wallet?.available_coins||0),message:credited?"Moedas creditadas.":"Esta compra já tinha sido processada."});
  }
  const plusProduct=clean(env.GOOGLE_PLAY_PLUS_PRODUCT_ID,120);
- let allowedBasePlans=[];try{allowedBasePlans=JSON.parse(env.GOOGLE_PLAY_PLUS_BASE_PLANS||'[\"weekly\",\"monthly\",\"yearly\"]')}catch{}
- if(!plusProduct||productId!==plusProduct||!Array.isArray(allowedBasePlans)||!allowedBasePlans.length||(basePlanId&&!allowedBasePlans.includes(basePlanId)))return response({error:"Produto ou plano Plus ainda não configurado."},503);
+ let legacyProducts=[];try{legacyProducts=JSON.parse(env.GOOGLE_PLAY_PLUS_LEGACY_PRODUCT_IDS||'[]')}catch{}
+ let configuredPlans=[];try{configuredPlans=JSON.parse(env.GOOGLE_PLAY_PLUS_BASE_PLANS||'[\"weekly\",\"monthly\",\"yearly\"]')}catch{}
+ const isLegacy=Array.isArray(legacyProducts)&&legacyProducts.includes(productId),allowedBasePlans=isLegacy?['monthly']:configuredPlans;
+ if(!plusProduct||![plusProduct,...(Array.isArray(legacyProducts)?legacyProducts:[])].includes(productId)||!Array.isArray(allowedBasePlans)||!allowedBasePlans.length||(basePlanId&&!allowedBasePlans.includes(basePlanId)))return response({error:"Produto ou plano Plus ainda não configurado."},503);
  let sub;try{sub=await googleRequest(env,"/purchases/subscriptionsv2/tokens/"+encodeURIComponent(purchaseToken))}catch{return response({error:"Não foi possível validar a assinatura na Google Play."},503)}
- const line=(sub.lineItems||[]).find(x=>x.productId===plusProduct&&allowedBasePlans.includes(x.offerDetails?.basePlanId)&&(!basePlanId||x.offerDetails?.basePlanId===basePlanId));
+ const line=(sub.lineItems||[]).find(x=>x.productId===productId&&allowedBasePlans.includes(x.offerDetails?.basePlanId)&&(!basePlanId||x.offerDetails?.basePlanId===basePlanId));
  const active=["SUBSCRIPTION_STATE_ACTIVE","SUBSCRIPTION_STATE_IN_GRACE_PERIOD","SUBSCRIPTION_STATE_CANCELED"].includes(sub.subscriptionState),expiresAt=line?.expiryTime;
  if(!line||!active||!expiresAt||!Number.isFinite(Date.parse(expiresAt))||Date.parse(expiresAt)<=Date.now())return response({error:"A assinatura Plus não está ativa ou não corresponde ao plano selecionado."},409);
  const existing=await env.DB.prepare("SELECT user_id,product_id FROM google_play_purchases WHERE purchase_token_hash=?").bind(tokenHash).first();
- if(existing&&(existing.user_id!==me.id||existing.product_id!==plusProduct))return response({error:"Esta assinatura já está associada a outra conta."},409);
+ if(existing&&(existing.user_id!==me.id||existing.product_id!==productId))return response({error:"Esta assinatura já está associada a outra conta."},409);
  if(!existing){
-  try{await env.DB.prepare("INSERT INTO google_play_purchases(id,user_id,product_id,product_type,purchase_token_hash,order_id,purchase_state,coins_granted,expiry_time_ms,acknowledged,verification_json) VALUES(?,?,?,'subs',?,?,'purchased',0,?,0,?)").bind(crypto.randomUUID(),me.id,plusProduct,tokenHash,sub.latestOrderId||null,Date.parse(expiresAt),JSON.stringify(sub)).run()}catch{
+  try{await env.DB.prepare("INSERT INTO google_play_purchases(id,user_id,product_id,product_type,purchase_token_hash,order_id,purchase_state,coins_granted,expiry_time_ms,acknowledged,verification_json) VALUES(?,?,?,'subs',?,?,'purchased',0,?,0,?)").bind(crypto.randomUUID(),me.id,productId,tokenHash,sub.latestOrderId||null,Date.parse(expiresAt),JSON.stringify(sub)).run()}catch{
    const check=await env.DB.prepare("SELECT user_id FROM google_play_purchases WHERE purchase_token_hash=?").bind(tokenHash).first();if(check?.user_id!==me.id)return response({error:"Esta assinatura já está associada a outra conta."},409);
   }
  }
- await env.DB.prepare("INSERT INTO user_subscriptions(user_id,product_id,status,expires_at,updated_at) VALUES(?,?,'active',?,?) ON CONFLICT(user_id) DO UPDATE SET product_id=excluded.product_id,status='active',expires_at=excluded.expires_at,updated_at=excluded.updated_at").bind(me.id,plusProduct,expiresAt,now).run();
+ await env.DB.prepare("INSERT INTO user_subscriptions(user_id,product_id,status,expires_at,updated_at) VALUES(?,?,'active',?,?) ON CONFLICT(user_id) DO UPDATE SET product_id=excluded.product_id,status='active',expires_at=excluded.expires_at,updated_at=excluded.updated_at").bind(me.id,productId,expiresAt,now).run();
  if(sub.acknowledgementState!=="ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED"){
   try{await googleRequest(env,"/purchases/subscriptions/"+encodeURIComponent(plusProduct)+"/tokens/"+encodeURIComponent(purchaseToken)+":acknowledge","POST",{});await env.DB.prepare("UPDATE google_play_purchases SET acknowledged=1,updated_at=? WHERE purchase_token_hash=?").bind(now,tokenHash).run()}catch(e){console.error("Google Play subscription acknowledge pending",e.message)}
  }
