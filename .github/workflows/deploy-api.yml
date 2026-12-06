@@ -7,6 +7,7 @@ on:
     paths:
       - "backend/src/**"
       - "backend/migrations/**"
+      - "backend/migrations/**"
       - "backend/wrangler.jsonc"
       - ".github/workflows/deploy-api.yml"
 
@@ -23,6 +24,11 @@ jobs:
           node-version: 22
 
       - name: Apply idempotent D1 schema updates
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 d1 execute aquipay-db --remote --file backend/migrations/0021_portfolio_items.sql --config backend/wrangler.jsonc
+
+      - name: Apply idempotent D1 schema update
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx --yes wrangler@4 d1 execute aquipay-db --remote --file backend/migrations/0021_portfolio_items.sql --config backend/wrangler.jsonc
