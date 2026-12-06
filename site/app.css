@@ -585,3 +585,7 @@ html,body{overflow-x:hidden}
 .photo-step{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:2.65rem;height:2.65rem;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(20,20,20,.65);color:#fff}
 .photo-step.prev{left:.35rem}.photo-step.next{right:.35rem}
 .gift-empty{border:0;border-radius:0}
+
+/* Garantir que o símbolo da Play Store permanece visível em todos os botões de instalação partilhados. */
+.share-store-btn .play-store-icon{display:inline-block!important;visibility:visible!important;opacity:1!important;width:1.35rem;height:1.35rem;min-width:1.35rem;flex:0 0 1.35rem}
+.share-store-btn span{display:inline-block;line-height:1.2}
