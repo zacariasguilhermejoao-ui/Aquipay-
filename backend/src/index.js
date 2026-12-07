@@ -520,6 +520,7 @@ if(p==='/api/usage'&&m==='GET'){const plusActive=await plusIsActive(env,me.id),d
   if(!await verifyTotp(secret,b.code))return err('Código incorreto. Confere o relógio e tenta novamente.',401);
   const codes=makeRecoveryCodes(),hashes=await Promise.all(codes.map(x=>digest(x.replace(/-/g,''))));
   await env.DB.prepare('UPDATE users SET totp_secret=totp_pending_secret,totp_pending_secret=NULL,totp_pending_expires=NULL,totp_enabled=1,totp_recovery_hashes=? WHERE id=?').bind(JSON.stringify(hashes),me.id).run();
+  await ensureProfileInsights(env);await env.DB.prepare('INSERT INTO security_events(id,user_id,event_type,details,created_at) VALUES(?,?,?,?,?)').bind(uid(),me.id,'two_factor_enabled','Verificação em dois passos ativada',new Date().toISOString()).run();
   return out({ok:true,recoveryCodes:codes});
  }
  if(p==='/api/security/totp/disable'&&m==='POST'){
@@ -529,6 +530,7 @@ if(p==='/api/usage'&&m==='GET'){const plusActive=await plusIsActive(env,me.id),d
   const checked=await verifyAccountCode(u,b.code,env);if(!checked.ok)return err('Código de segurança incorreto.',403);
   const token=(req.headers.get('authorization')||'').slice(7),hash=await digest(token);
   await env.DB.batch([env.DB.prepare('UPDATE users SET totp_secret=NULL,totp_pending_secret=NULL,totp_pending_expires=NULL,totp_enabled=0,totp_recovery_hashes=? WHERE id=?').bind('[]',me.id),env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND token_hash<>?').bind(me.id,hash)]);
+  await ensureProfileInsights(env);await env.DB.prepare('INSERT INTO security_events(id,user_id,event_type,details,created_at) VALUES(?,?,?,?,?)').bind(uid(),me.id,'two_factor_disabled','Verificação em dois passos desativada; outras sessões terminadas',new Date().toISOString()).run();
   return out({ok:true});
  }
  if(p==='/api/security/totp/recovery/regenerate'&&m==='POST'){
@@ -551,7 +553,7 @@ if(p==='/api/usage'&&m==='GET'){const plusActive=await plusIsActive(env,me.id),d
  if(sessionMatch&&m==='DELETE'){
   const target=await env.DB.prepare('SELECT token_hash FROM sessions WHERE user_id=? AND substr(token_hash,1,32)=?').bind(me.id,sessionMatch[1]).first();
   if(!target)return err('Sessão não encontrada.',404);
-  await env.DB.prepare('DELETE FROM sessions WHERE token_hash=? AND user_id=?').bind(target.token_hash,me.id).run();return out({ok:true});
+  await env.DB.prepare('DELETE FROM sessions WHERE token_hash=? AND user_id=?').bind(target.token_hash,me.id).run();await ensureProfileInsights(env);await env.DB.prepare('INSERT INTO security_events(id,user_id,event_type,details,created_at) VALUES(?,?,?,?,?)').bind(uid(),me.id,'session_revoked','Uma sessão foi terminada manualmente',new Date().toISOString()).run();return out({ok:true});
  }
  if(p==='/api/push/subscribe'&&m==='POST')return pushSubscribe(req,env,me);
  if(p==='/api/push/fcm/register'&&m==='POST')return registerFcmToken(req,env,me);
@@ -584,7 +586,7 @@ if(p==='/api/usage'&&m==='GET'){const plusActive=await plusIsActive(env,me.id),d
  }
  if(p==='/api/profile/analytics'&&m==='GET'){
   await ensureProfileInsights(env);
-  const days=Math.max(7,Math.min(90,Number(u.searchParams.get('days')||30))),since=new Date(Date.now()-days*86400000).toISOString().slice(0,10);
+  const days=Math.max(7,Math.min(90,Number(u.searchParams.get('days')||30))),since=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Luanda',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()-days*86400000));
   const [totals,daily,network]=await Promise.all([
    env.DB.prepare('SELECT COUNT(*) views,COUNT(DISTINCT viewer_user_id) visitors FROM profile_views WHERE profile_user_id=? AND view_date>=?').bind(me.id,since).first(),
    env.DB.prepare('SELECT view_date,COUNT(*) views,COUNT(DISTINCT viewer_user_id) visitors FROM profile_views WHERE profile_user_id=? AND view_date>=? GROUP BY view_date ORDER BY view_date ASC').bind(me.id,since).all(),
