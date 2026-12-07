@@ -620,3 +620,33 @@ html,body{overflow-x:hidden}
 .portfolio-public-item>div>b{overflow-wrap:anywhere}
 .portfolio-public-item .mut{font-size:.8rem;overflow-wrap:anywhere}
 @media(max-width:360px){.portfolio-manage-item{grid-template-columns:5.25rem minmax(0,1fr)}.portfolio-gallery{gap:.5rem}}
+
+
+/* Páginas públicas partilhadas: conteúdo compacto e imagens controladas */
+.share-preview{width:100%;max-width:38rem;margin:0 auto;padding: .65rem .85rem calc(1.5rem + env(safe-area-inset-bottom))}
+.share-preview>.top{padding:.55rem .2rem .75rem}
+.share-preview .card{padding:.85rem;margin-bottom:.75rem;border-radius:1rem}
+.share-preview .pf{gap:.2rem;margin-bottom:.65rem}
+.share-preview .pf .av{width:4.25rem!important;height:4.25rem!important}
+.share-preview .pf h2{font-size:1.08rem;line-height:1.3;overflow-wrap:anywhere}
+.share-preview .post-title{font-size:1.05rem;line-height:1.35;margin:.1rem 0 .5rem}
+.share-preview .post-card .pr{font-size:1.02rem;margin:.4rem 0 .65rem}
+.share-preview .post-card .post-meta{display:flex;flex-wrap:wrap;gap:.35rem}
+.share-preview .post-card .ph{display:flex;justify-content:center;align-items:center;width:100%;max-width:100%;margin:.35rem 0 .65rem;overflow:hidden}
+.share-preview .post-card .post-photo{display:flex;justify-content:center;align-items:center;flex:0 0 100%;width:100%;min-width:0;max-width:100%;background:#f1f2f4}
+.share-preview .post-card .post-photo img,
+.share-preview .post-card .ph img{display:block;width:min(100%,18rem)!important;max-width:100%;height:min(82vw,18rem)!important;max-height:18rem!important;min-height:0!important;aspect-ratio:1/1;object-fit:contain!important;margin:0 auto;border-radius:.45rem!important;background:#f1f2f4}
+.share-preview .post-description{font-size:.9rem;line-height:1.5;margin:.5rem 0 .7rem;overflow-wrap:anywhere}
+.share-preview .post-author .av{width:2.65rem;height:2.65rem}
+.share-preview .post-author b{font-size:.9rem}
+.share-preview .share-cta{gap:.5rem;margin:.75rem 0}
+.share-preview .share-cta .btn{min-height:2.8rem;font-size:.9rem}
+.share-preview .share-store-btn{min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.share-preview .share-store-btn .google-play-badge{display:block;width:auto;height:48px;max-width:min(100%,190px);object-fit:contain}
+.share-preview .share-legal{gap:.55rem .85rem;margin:.8rem 0 1rem;font-size:.72rem}
+@media(max-width:360px){
+ .share-preview{padding-left:.65rem;padding-right:.65rem}
+ .share-preview .card{padding:.75rem}
+ .share-preview .post-card .post-photo img,.share-preview .post-card .ph img{height:min(78vw,16rem)!important;width:min(100%,16rem)!important}
+ .share-preview .share-store-btn .google-play-badge{height:44px;max-width:180px}
+}
