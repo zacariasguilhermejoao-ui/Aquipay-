@@ -199,7 +199,7 @@ async function deliverPush(env,userId,kind,title,body,data={}){
    const [account,tokens]=await Promise.all([firebaseCredentials(env),env.DB.prepare('SELECT token,prefs FROM fcm_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 5').bind(userId).all()]);
    const active=(tokens.results||[]).filter(row=>{let p={};try{p=JSON.parse(row.prefs||'{}')}catch{return false}return p[pref]!==false});
    const results=await Promise.allSettled(active.map(async row=>{const response=await sendFcm(env,account,row.token,payload);if(response.status===404||response.status===400){const d=await response.json().catch(()=>({}));if(JSON.stringify(d).includes('UNREGISTERED'))await env.DB.prepare('DELETE FROM fcm_tokens WHERE token=?').bind(row.token).run();}if(!response.ok)throw Error('fcm_'+response.status);return true}));
-   return results.some(x=>x.status==='fulfilled'&&x.value===true);
+   return active.length===0||results.some(x=>x.status==='fulfilled'&&x.value===true);
   })());
  }
  if(!jobs.length)return true;
@@ -671,7 +671,7 @@ async function broadcastPost(env,authorId,listingId,title,kind,country='AO',work
 }
 async function runGrowthNotifications(env,now=new Date()){
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Luanda',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',weekday:'short',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));
- if(parts.hour!=='09')return;
+ if(Number(parts.hour)<9)return;
  const localDate=parts.year+'-'+parts.month+'-'+parts.day;
  const shiftDate=(date,offset)=>{const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10)};
  const users=await env.DB.prepare("SELECT u.id,u.name,u.created_at,p.bio,p.city,p.professions_json,p.skills_json,p.portfolio_json,p.avatar_key FROM users u JOIN profiles p ON p.user_id=u.id WHERE u.status='active' AND u.deletion_requested_at IS NULL").all();
