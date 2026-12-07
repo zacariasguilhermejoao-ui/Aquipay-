@@ -210,11 +210,11 @@ function sharedView(d){if(S.sharedLoading)return `<main class="auth"><h1 class="
 function linkSheet(url){sheet(`<h3 style="margin-bottom:.8rem">Copiar link</h3><input class="linkbox" id="lk" value="${esc(url)}" readonly aria-label="Link"><button class="btn" style="margin-top:.8rem" data-a="close">Concluir</button>`);setTimeout(()=>{const i=$('lk');i&&(i.focus(),i.select())},50)}
 async function shareLink(url,title){if(navigator.share){try{await navigator.share({title:T(title),text:T('Vê no @Pay'),url});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(url);toast('Link copiado')}catch{linkSheet(url)}}
 function postShareData(v){const o=U(v.ownerId)||{};return{v:2,type:'post',title:String(v.titulo||'').slice(0,120),description:String(v.desc||'').slice(0,500),author:o.nome||'',city:o.cidade||'',location:String(v.local||'').slice(0,80),kind:v.tipo,price:v.preco||null,at:v.at}}
-function profileShareData(u=S.me){return{v:2,type:'profile',name:u.nome,city:u.cidade||'',phone:u.tel||'',bio:String(u.bio||'').slice(0,300),professions:(u.professions||[]).slice(0,8),skills:(u.skills||[]).slice(0,12),joined:u.at}}
+function profileShareData(u=S.me){const phoneVisible=u?.id===S.me?.id?!!S.profilePrefs?.showPhone:!!u?.showPhone;return{v:2,type:'profile',name:u.nome,city:u.cidade||'',phone:phoneVisible?(u.tel||''):'',bio:String(u.bio||'').slice(0,300),professions:(u.professions||[]).slice(0,8),skills:(u.skills||[]).slice(0,12),joined:u.at}}
 const appIntentUrl=(type,id)=>{const query=type+'='+encodeURIComponent(id),fallback=SHARE_ORIGIN+'/?'+query;return 'intent://aquipay.isabstudio.dev/?'+query+'#Intent;scheme=https;package=com.aquipay.isabstudio;S.browser_fallback_url='+encodeURIComponent(fallback)+';end'}
 function shareUrlForPost(v){return v.cloudListingId?SHARE_ORIGIN+'/?post='+encodeURIComponent(v.cloudListingId):makeShareUrl(postShareData(v))}
 function shareUrlForProfile(u=S.me){return u.cloudId?SHARE_ORIGIN+'/?profile='+encodeURIComponent(u.cloudId):makeShareUrl(profileShareData(u))}
-const profilePublic=u=>true;
+const profilePublic=u=>u?.publicProfile!==false;
 
 /* ações */
 const A={
