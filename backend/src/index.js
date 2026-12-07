@@ -58,6 +58,8 @@ async function ensureProfileInsights(env){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS growth_preferences (user_id TEXT PRIMARY KEY,weekly_reports INTEGER NOT NULL DEFAULT 1,daily_tips INTEGER NOT NULL DEFAULT 1,business_followups INTEGER NOT NULL DEFAULT 1,plan_offers INTEGER NOT NULL DEFAULT 1,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS growth_dispatches (dispatch_key TEXT PRIMARY KEY,user_id TEXT NOT NULL,kind TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
  await env.DB.prepare("CREATE INDEX IF NOT EXISTS growth_dispatches_user_date ON growth_dispatches(user_id,created_at)").run();
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS pending_pushes (notification_id TEXT PRIMARY KEY,user_id TEXT NOT NULL,kind TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,data_json TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,attempts INTEGER NOT NULL DEFAULT 0)").run();
+ await env.DB.prepare("CREATE INDEX IF NOT EXISTS pending_pushes_user_date ON pending_pushes(user_id,created_at)").run();
  profileInsightsReady=true;
 }
 function quietNow(pref){
@@ -68,7 +70,7 @@ function quietNow(pref){
  const start=toMin(pref.quiet_start),end=toMin(pref.quiet_end);
  return start===end?true:start<end?now>=start&&now<end:now>=start||now<end;
 }
-async function notice(env,userId,kind,title,body,data={},notificationId=null){const active=await env.DB.prepare("SELECT id FROM users WHERE id=? AND status='active' AND deletion_requested_at IS NULL").bind(userId).first();if(!active)return;const id=notificationId||uid(),inserted=await env.DB.prepare('INSERT OR IGNORE INTO notifications(id,user_id,kind,title,body,data_json) VALUES(?,?,?,?,?,?)').bind(id,userId,kind,title.slice(0,100),body.slice(0,500),JSON.stringify(data)).run();if(Number(inserted?.meta?.changes||0)===0)return;await pushTo(env,userId,kind,title,body,data)}
+async function notice(env,userId,kind,title,body,data={},notificationId=null){const active=await env.DB.prepare("SELECT id FROM users WHERE id=? AND status='active' AND deletion_requested_at IS NULL").bind(userId).first();if(!active)return;const id=notificationId||uid(),inserted=await env.DB.prepare('INSERT OR IGNORE INTO notifications(id,user_id,kind,title,body,data_json) VALUES(?,?,?,?,?,?)').bind(id,userId,kind,title.slice(0,100),body.slice(0,500),JSON.stringify(data)).run();if(Number(inserted?.meta?.changes||0)===0)return;await pushTo(env,userId,kind,title,body,data,id)}
 async function limited(req,env,name,max,sec){
   const ip=req.headers.get('cf-connecting-ip')||'unknown',now=Date.now(),k=name+':'+ip+':'+Math.floor(now/(sec*1000));
   const r=await env.DB.prepare('INSERT INTO rate_limits(k,n,exp) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n').bind(k,now+sec*2000).first();
@@ -181,42 +183,58 @@ async function registerFcmToken(req,env,me){
   await env.DB.prepare('DELETE FROM fcm_tokens WHERE user_id=? AND token NOT IN (SELECT token FROM fcm_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 5)').bind(me.id,me.id).run();
   return out({ok:true},201);
 }
-async function pushTo(env,userId,kind,title,body,data={}){
+async function deliverPush(env,userId,kind,title,body,data={}){
+ const pref=PUSH_PREF[kind]||'novidades',payload={title:title.slice(0,80),body:body.slice(0,200),url:String(data.url||'/'),kind,callId:String(data.callId||''),callType:String(data.callType||''),conversationId:String(data.conversationId||'')};
+ const jobs=[];
+ if(env.VAPID_PRIVATE_KEY&&env.VAPID_PUBLIC_KEY){
+  jobs.push((async()=>{
+   const subs=await env.DB.prepare('SELECT endpoint,p256dh,auth,prefs FROM push_subscriptions WHERE user_id=? ORDER BY created_at DESC LIMIT 5').bind(userId).all();
+   const active=(subs.results||[]).filter(row=>{let p={};try{p=JSON.parse(row.prefs||'{}')}catch{return false}return p[pref]!==false});
+   const results=await Promise.allSettled(active.map(async row=>{const response=await sendPush(env,row,JSON.stringify(payload));if(response.status===404||response.status===410)await env.DB.prepare('DELETE FROM push_subscriptions WHERE endpoint=?').bind(row.endpoint).run();if(!response.ok&&response.status!==404&&response.status!==410)throw Error('web_push_'+response.status);return response.ok}));
+   return results.some(x=>x.status==='fulfilled'&&x.value===true);
+  })());
+ }
+ if(env.FIREBASE_SERVICE_ACCOUNT_B64){
+  jobs.push((async()=>{
+   const [account,tokens]=await Promise.all([firebaseCredentials(env),env.DB.prepare('SELECT token,prefs FROM fcm_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 5').bind(userId).all()]);
+   const active=(tokens.results||[]).filter(row=>{let p={};try{p=JSON.parse(row.prefs||'{}')}catch{return false}return p[pref]!==false});
+   const results=await Promise.allSettled(active.map(async row=>{const response=await sendFcm(env,account,row.token,payload);if(response.status===404||response.status===400){const d=await response.json().catch(()=>({}));if(JSON.stringify(d).includes('UNREGISTERED'))await env.DB.prepare('DELETE FROM fcm_tokens WHERE token=?').bind(row.token).run();}if(!response.ok)throw Error('fcm_'+response.status);return true}));
+   return results.some(x=>x.status==='fulfilled'&&x.value===true);
+  })());
+ }
+ if(!jobs.length)return true;
+ const results=await Promise.allSettled(jobs);
+ return results.some(x=>x.status==='fulfilled'&&x.value===true);
+}
+async function pushTo(env,userId,kind,title,body,data={},notificationId=null,fromQueue=false){
+ await ensureProfileInsights(env);
+ let quietPref,growthPref;
+ try{
+  quietPref=await env.DB.prepare('SELECT quiet_enabled,quiet_start,quiet_end FROM user_preferences WHERE user_id=?').bind(userId).first();
+  const growthKey=({weekly_report:'weekly_reports',daily_tip:'daily_tips',business_followup:'business_followups',plan_offer:'plan_offers'})[kind];
+  if(growthKey){
+   growthPref=await env.DB.prepare('SELECT weekly_reports,daily_tips,business_followups,plan_offers FROM growth_preferences WHERE user_id=?').bind(userId).first();
+   if(growthPref&&growthPref[growthKey]===0)return true;
+  }
+ }catch(e){console.error('notification preferences lookup failed; push withheld',e);return false}
+ if(quietNow(quietPref)){
+  if(notificationId)await env.DB.prepare("INSERT OR IGNORE INTO pending_pushes(notification_id,user_id,kind,title,body,data_json) VALUES(?,?,?,?,?,?)").bind(notificationId,userId,kind,title.slice(0,100),body.slice(0,500),JSON.stringify(data)).run();
+  return true;
+ }
+ const sent=await deliverPush(env,userId,kind,title,body,data);
+ if(sent&&fromQueue&&notificationId)await env.DB.prepare('DELETE FROM pending_pushes WHERE notification_id=?').bind(notificationId).run();
+ return sent;
+}
+async function drainPendingPushes(env,limit=100){
+ const rows=await env.DB.prepare("SELECT q.notification_id,q.user_id,q.kind,q.title,q.body,q.data_json,p.quiet_enabled,p.quiet_start,p.quiet_end FROM pending_pushes q LEFT JOIN user_preferences p ON p.user_id=q.user_id ORDER BY q.created_at LIMIT ?").bind(limit).all();
+ for(const row of rows.results||[]){
+  if(quietNow(row))continue;
+  let data={};try{data=JSON.parse(row.data_json||'{}')}catch{}
   try{
-    await ensureProfileInsights(env);
-    const pref=await env.DB.prepare('SELECT quiet_enabled,quiet_start,quiet_end FROM user_preferences WHERE user_id=?').bind(userId).first();
-    if(quietNow(pref))return;
-    const growthKey=({weekly_report:'weekly_reports',daily_tip:'daily_tips',business_followup:'business_followups',plan_offer:'plan_offers'})[kind];
-    if(growthKey){const gp=await env.DB.prepare('SELECT weekly_reports,daily_tips,business_followups,plan_offers FROM growth_preferences WHERE user_id=?').bind(userId).first();if(gp&&gp[growthKey]===0)return;}
-  }catch(e){console.error('notification preferences',e)}
-  const pref=PUSH_PREF[kind]||'novidades',payload={title:title.slice(0,80),body:body.slice(0,200),url:String(data.url||'/'),kind,callId:String(data.callId||''),callType:String(data.callType||''),conversationId:String(data.conversationId||'')};
-  const jobs=[];
-  if(env.VAPID_PRIVATE_KEY&&env.VAPID_PUBLIC_KEY){
-    jobs.push((async()=>{
-      const subs=await env.DB.prepare('SELECT endpoint,p256dh,auth,prefs FROM push_subscriptions WHERE user_id=? ORDER BY created_at DESC LIMIT 5').bind(userId).all();
-      await Promise.allSettled(subs.results.map(async s=>{
-        let prefs={};try{prefs=JSON.parse(s.prefs||'{}')}catch{}
-        if(prefs[pref]===false)return;
-        const r=await sendPush(env,s,JSON.stringify(payload));
-        if(r.status===404||r.status===410)await env.DB.prepare('DELETE FROM push_subscriptions WHERE endpoint=?').bind(s.endpoint).run();
-      }));
-    })());
-  }
-  if(env.FIREBASE_SERVICE_ACCOUNT_B64){
-    jobs.push((async()=>{
-      const [account,tokens]=await Promise.all([firebaseCredentials(env),env.DB.prepare('SELECT token,prefs FROM fcm_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 5').bind(userId).all()]);
-      await Promise.allSettled(tokens.results.map(async row=>{
-        let prefs={};try{prefs=JSON.parse(row.prefs||'{}')}catch{}
-        if(prefs[pref]===false)return;
-        const r=await sendFcm(env,account,row.token,payload);
-        if(r.status===404||r.status===400){
-          const d=await r.json().catch(()=>({}));
-          if(JSON.stringify(d).includes('UNREGISTERED'))await env.DB.prepare('DELETE FROM fcm_tokens WHERE token=?').bind(row.token).run();
-        }
-      }));
-    })());
-  }
-  try{await Promise.allSettled(jobs)}catch(e){console.error('push',e)}
+   const sent=await pushTo(env,row.user_id,row.kind,row.title,row.body,data,row.notification_id,true);
+   if(!sent)await env.DB.prepare('UPDATE pending_pushes SET attempts=attempts+1 WHERE notification_id=?').bind(row.notification_id).run();
+  }catch(e){console.error('pending push delivery failed',row.notification_id,e);await env.DB.prepare('UPDATE pending_pushes SET attempts=attempts+1 WHERE notification_id=?').bind(row.notification_id).run()}
+ }
 }
 async function pushSubscribe(req,env,me){
   const b=await json(req,4000),s=b.subscription||{},ep=clean(s.endpoint,600),k=s.keys||{},p256=clean(k.p256dh,200),au=clean(k.auth,60),pr=b.prefs||{};
@@ -730,4 +748,4 @@ async function purgeExpiredAccounts(env){
   }catch(e){console.error('account purge failed',id,e)}
  }
 }
-export default {async fetch(req,env,ctx){const origin=req.headers.get('origin'),path=new URL(req.url).pathname,isMcp=path==='/mcp',isOAuth=path.startsWith('/oauth/')||path.startsWith('/.well-known/'),allowedList=[env.APP_ORIGIN,...String(env.EXTRA_ORIGINS||'').split(','),...((isMcp||isOAuth)?['https://chatgpt.com','https://claude.ai','https://claude.com','https://platform.openai.com']:[])].map(x=>x.trim()).filter(Boolean),allowed=allowedList.includes(origin)?origin:(env.APP_ORIGIN||''),cors=origin===allowed?{'access-control-allow-origin':origin,'access-control-allow-headers':'authorization,content-type,mcp-protocol-version,last-event-id','access-control-expose-headers':'WWW-Authenticate,MCP-Protocol-Version,Mcp-Session-Id','access-control-allow-methods':'GET,POST,PATCH,DELETE,OPTIONS','access-control-max-age':'86400','vary':'Origin'}:{};if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});if(origin&&origin!==allowed)return err('Origem não autorizada.',403);try{const oauthResponse=await handleOAuthRequest(req,env);if(oauthResponse){const oh=new Headers(oauthResponse.headers);for(const[k,v]of Object.entries(cors))oh.set(k,v);return new Response(oauthResponse.body,{status:oauthResponse.status,headers:oh})}if(new URL(req.url).pathname==="/mcp"){const mcpResponse=await handleAquiPayMcp(req,env),mcpHeaders=new Headers(mcpResponse.headers);for(const[k,v]of Object.entries(cors))mcpHeaders.set(k,v);return new Response(mcpResponse.body,{status:mcpResponse.status,headers:mcpHeaders});}const r=await api(req,env,ctx),h=new Headers(r.headers);for(const[k,v]of Object.entries(cors))h.set(k,v);h.set('x-content-type-options','nosniff');return r.webSocket?new Response(null,{status:101,webSocket:r.webSocket,headers:h}):new Response(r.body,{status:r.status,headers:h})}catch(e){console.error('Aquipay API',e);return err(e.message==='too_large'?'Pedido demasiado grande.':e instanceof SyntaxError?'JSON inválido.':'Erro interno. Tenta novamente.',e.message==='too_large'?413:500)}},async scheduled(controller,env){await ensureProfileInsights(env);const now=new Date().toISOString();await runGrowthNotifications(env,new Date(now));await env.DB.prepare("DELETE FROM profile_views WHERE view_date<date('now','-365 days')").run();await env.DB.prepare("DELETE FROM security_events WHERE created_at<datetime('now','-365 days')").run();await env.DB.prepare('DELETE FROM auth_challenges WHERE expires_at<?').bind(now).run();await env.DB.prepare('DELETE FROM call_tickets WHERE expires_at<?').bind(now).run();await env.DB.prepare('DELETE FROM oauth_codes WHERE expires_at<?').bind(now).run();await env.DB.prepare('DELETE FROM oauth_tokens WHERE refresh_expires_at<? OR (revoked_at IS NOT NULL AND revoked_at<?)').bind(now,new Date(Date.now()-60*86400000).toISOString()).run();await purgeExpiredAccounts(env)}};
+export default {async fetch(req,env,ctx){const origin=req.headers.get('origin'),path=new URL(req.url).pathname,isMcp=path==='/mcp',isOAuth=path.startsWith('/oauth/')||path.startsWith('/.well-known/'),allowedList=[env.APP_ORIGIN,...String(env.EXTRA_ORIGINS||'').split(','),...((isMcp||isOAuth)?['https://chatgpt.com','https://claude.ai','https://claude.com','https://platform.openai.com']:[])].map(x=>x.trim()).filter(Boolean),allowed=allowedList.includes(origin)?origin:(env.APP_ORIGIN||''),cors=origin===allowed?{'access-control-allow-origin':origin,'access-control-allow-headers':'authorization,content-type,mcp-protocol-version,last-event-id','access-control-expose-headers':'WWW-Authenticate,MCP-Protocol-Version,Mcp-Session-Id','access-control-allow-methods':'GET,POST,PATCH,DELETE,OPTIONS','access-control-max-age':'86400','vary':'Origin'}:{};if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});if(origin&&origin!==allowed)return err('Origem não autorizada.',403);try{const oauthResponse=await handleOAuthRequest(req,env);if(oauthResponse){const oh=new Headers(oauthResponse.headers);for(const[k,v]of Object.entries(cors))oh.set(k,v);return new Response(oauthResponse.body,{status:oauthResponse.status,headers:oh})}if(new URL(req.url).pathname==="/mcp"){const mcpResponse=await handleAquiPayMcp(req,env),mcpHeaders=new Headers(mcpResponse.headers);for(const[k,v]of Object.entries(cors))mcpHeaders.set(k,v);return new Response(mcpResponse.body,{status:mcpResponse.status,headers:mcpHeaders});}const r=await api(req,env,ctx),h=new Headers(r.headers);for(const[k,v]of Object.entries(cors))h.set(k,v);h.set('x-content-type-options','nosniff');return r.webSocket?new Response(null,{status:101,webSocket:r.webSocket,headers:h}):new Response(r.body,{status:r.status,headers:h})}catch(e){console.error('Aquipay API',e);return err(e.message==='too_large'?'Pedido demasiado grande.':e instanceof SyntaxError?'JSON inválido.':'Erro interno. Tenta novamente.',e.message==='too_large'?413:500)}},async scheduled(controller,env){await ensureProfileInsights(env);const now=new Date().toISOString();await drainPendingPushes(env,100);await runGrowthNotifications(env,new Date(now));await env.DB.prepare("DELETE FROM profile_views WHERE view_date<date('now','-365 days')").run();await env.DB.prepare("DELETE FROM security_events WHERE created_at<datetime('now','-365 days')").run();await env.DB.prepare('DELETE FROM auth_challenges WHERE expires_at<?').bind(now).run();await env.DB.prepare('DELETE FROM call_tickets WHERE expires_at<?').bind(now).run();await env.DB.prepare('DELETE FROM oauth_codes WHERE expires_at<?').bind(now).run();await env.DB.prepare('DELETE FROM oauth_tokens WHERE refresh_expires_at<? OR (revoked_at IS NOT NULL AND revoked_at<?)').bind(now,new Date(Date.now()-60*86400000).toISOString()).run();await purgeExpiredAccounts(env)}};
