@@ -505,7 +505,7 @@ jobs:
           gradle = Path("android/app/build.gradle")
           source = gradle.read_text(encoding="utf-8")
           patterns = [
-              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>27\g<2>", "versionCode"),
+              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>28\g<2>", "versionCode"),
               (r'(?m)^(\s*versionName\s*=?\s*).+$', r'\g<1>"1.0.28"', "versionName"),
           ]
           for pattern, replacement, label in patterns:
@@ -513,7 +513,7 @@ jobs:
               if count != 1:
                   raise SystemExit(f"Expected exactly one {label} setting in android/app/build.gradle; found {count}.")
           gradle.write_text(source, encoding="utf-8")
-          print("@Pay Android version set to versionCode 28 and versionName 1.0.27.")
+          print("@Pay Android version set to versionCode 28 and versionName 1.0.28.")
           PY
 
       - name: Resolve AndroidX Browser dependency conflict
