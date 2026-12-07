@@ -684,3 +684,8 @@ html,body{overflow-x:hidden}
 .app-promo-copy span{max-width:27rem}
 /* Entrada web e promoção da aplicação */
 .web-entry{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.1rem;padding:2rem 1.5rem;text-align:center;background:var(--bg)}.web-entry-logo{width:min(52vw,13rem);height:4rem;object-fit:contain}.web-entry h1{font-size:clamp(1.8rem,7vw,2.5rem);max-width:24rem;line-height:1.12}.web-entry p{max-width:25rem;color:var(--mu);font-size:1rem}.web-entry-actions{display:grid;gap:.7rem;width:100%;max-width:22rem;margin:.5rem 0}.web-entry>a{font-size:.88rem;text-decoration:underline}.app-promo{position:relative;display:flex;align-items:center;gap:.8rem;margin:.6rem .75rem .2rem;padding:.85rem 2.8rem .85rem .9rem;border:1px solid var(--in);border-radius:15px;background:var(--card);box-shadow:var(--sh)}.app-promo-copy{display:grid;gap:.2rem}.app-promo-copy b{font-size:.9rem}.app-promo-copy span{font-size:.78rem;color:var(--mu);line-height:1.35}.app-promo-copy a{font-size:.78rem;font-weight:700}.app-promo-close{position:absolute;right:.45rem;top:.4rem;width:2rem;height:2rem;border:0;border-radius:50%;background:var(--in);color:var(--tx);font-size:1.25rem;cursor:pointer}
+
+/* Links oficiais da aplicação: azul sublinhado para indicar navegação */
+.app-promo-copy a,.web-entry>a{color:#1769e0!important;text-decoration:underline!important;text-decoration-thickness:1.5px;text-underline-offset:3px;font-weight:650;cursor:pointer}
+.app-promo-copy a:hover,.web-entry>a:hover{color:#0b57c5!important;text-decoration-thickness:2px}
+.app-promo-copy a:focus-visible,.web-entry>a:focus-visible{outline:2px solid #1769e0;outline-offset:3px;border-radius:3px}
