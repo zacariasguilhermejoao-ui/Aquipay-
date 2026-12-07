@@ -112,7 +112,7 @@ async function googleAuth(req,env){
   return out({user:{id:u.id,name:u.name,email:u.email,deletionRequestedAt:u.deletion_requested_at||null,deletionDueAt:u.deletion_due_at||null},...await session(u.id,env)},created?201:200);
 }
 const PUSH_HOSTS=['googleapis.com','mozilla.com','push.apple.com','windows.com','samsung.com'];
-const PUSH_PREF={proposal:'candidaturas',proposal_status:'candidaturas',rating:'candidaturas',message:'mensagens',call:'mensagens',post:'novidades',weekly_report:'novidades',daily_tip:'novidades',business_followup:'novidades',plan_offer:'novidades'};
+const PUSH_PREF={proposal:'candidaturas',proposal_status:'candidaturas',rating:'candidaturas',message:'mensagens',call:'mensagens',payment:'pagamentos',payment_confirmed:'pagamentos',work_payment:'pagamentos',post:'novidades',weekly_report:'novidades',daily_tip:'novidades',business_followup:'novidades',plan_offer:'novidades'};
 const Z=new Uint8Array([0]);
 const cat=(...a)=>{const o=new Uint8Array(a.reduce((t,x)=>t+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
 async function hkdf(salt,ikm,info,len){const k=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},k,len*8))}
