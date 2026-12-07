@@ -223,6 +223,7 @@ async function pushTo(env,userId,kind,title,body,data={},notificationId=null,fro
  }
  const sent=await deliverPush(env,userId,kind,title,body,data);
  if(sent&&fromQueue&&notificationId)await env.DB.prepare('DELETE FROM pending_pushes WHERE notification_id=?').bind(notificationId).run();
+ if(!sent&&notificationId)await env.DB.prepare("INSERT OR IGNORE INTO pending_pushes(notification_id,user_id,kind,title,body,data_json) VALUES(?,?,?,?,?,?)").bind(notificationId,userId,kind,title.slice(0,100),body.slice(0,500),JSON.stringify(data)).run();
  return sent;
 }
 async function drainPendingPushes(env,limit=100){
