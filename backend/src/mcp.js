@@ -35,7 +35,7 @@ async function authenticatedUser(request, env) {
 const tools = [
   {
     name:"aquipay_search_listings",
-    description:"Pesquisa trabalhos, serviços e produtos publicados no AquiPay. Requer conta autenticada.",
+    description:"Pesquisa trabalhos, serviços e produtos publicados no @Pay. Requer conta autenticada.",
     inputSchema:{type:"object",properties:{
       query:{type:"string",description:"Palavras para pesquisar no título, descrição ou cidade."},
       kind:{type:"string",enum:["job","service","product"],description:"Tipo de anúncio."},
@@ -65,7 +65,7 @@ const tools = [
   },
   {
     name:"aquipay_create_listing",
-    description:"Publica um anúncio na conta AquiPay autenticada. Só publica quando confirm=true. Respeita os limites gratuitos e o plano Plus.",
+    description:"Publica um anúncio na conta @Pay autenticada. Só publica quando confirm=true. Respeita os limites gratuitos e o plano Plus.",
     inputSchema:{type:"object",required:["kind","title","description","confirm"],properties:{
       kind:{type:"string",enum:["job","service","product"]},title:{type:"string",minLength:3,maxLength:120},
       description:{type:"string",minLength:5,maxLength:5000},priceMinor:{type:["integer","null"],minimum:0},
@@ -97,7 +97,7 @@ const tools = [
   },
   {
     name:"aquipay_update_proposal_status",
-    description:"Aceita, recusa ou marca como concluída uma proposta conforme as regras de autorização do AquiPay. Exige confirm=true.",
+    description:"Aceita, recusa ou marca como concluída uma proposta conforme as regras de autorização do @Pay. Exige confirm=true.",
     inputSchema:{type:"object",required:["proposalId","status","confirm"],properties:{
       proposalId:{type:"string"},status:{type:"string",enum:["accepted","rejected","completed"]},confirm:{type:"boolean"}
     },additionalProperties:false}
@@ -139,7 +139,7 @@ const tools = [
   },
   {
     name:"aquipay_get_subscription",
-    description:"Consulta o plano atual e a data de validade da subscrição AquiPay.",
+    description:"Consulta o plano atual e a data de validade da subscrição @Pay.",
     inputSchema:{type:"object",properties:{},additionalProperties:false}
   },
   {
@@ -245,7 +245,7 @@ async function callTool(name,args,env,user) {
   }
   if (name==="aquipay_get_my_credits") {
     const row=await env.DB.prepare("SELECT available_coins,pending_coins,updated_at FROM wallets WHERE user_id=?").bind(user.id).first();
-    return {credits:Number(row?.available_coins||0),pendingCredits:Number(row?.pending_coins||0),updatedAt:row?.updated_at||null,note:"Créditos virtuais do AquiPay; não são dinheiro, não podem ser levantados nem transferidos."};
+    return {credits:Number(row?.available_coins||0),pendingCredits:Number(row?.pending_coins||0),updatedAt:row?.updated_at||null,note:"Créditos virtuais do @Pay; não são dinheiro, não podem ser levantados nem transferidos."};
   }
   if (name==="aquipay_list_my_listings") {
     const limit=Number.isInteger(args.limit)?Math.max(1,Math.min(50,args.limit)):25;
@@ -409,7 +409,7 @@ async function callTool(name,args,env,user) {
     const recipient=c.participant_a===user.id?c.participant_b:c.participant_a,now=new Date().toISOString(),messageId=crypto.randomUUID();
     await env.DB.batch([
       env.DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body) VALUES(?,?,?,?)").bind(messageId,id,user.id,body),
-      env.DB.prepare("INSERT INTO notifications(id,user_id,kind,title,body,data_json) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),recipient,"message","Nova mensagem","Recebeste uma nova mensagem no AquiPay.",JSON.stringify({conversationId:id,url:"/?conversation="+encodeURIComponent(id)}))
+      env.DB.prepare("INSERT INTO notifications(id,user_id,kind,title,body,data_json) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),recipient,"message","Nova mensagem","Recebeste uma nova mensagem no @Pay.",JSON.stringify({conversationId:id,url:"/?conversation="+encodeURIComponent(id)}))
     ]);
     return {ok:true,messageId,conversationId:id,message:"Mensagem enviada."};
   }
@@ -532,8 +532,8 @@ async function callTool(name,args,env,user) {
   throw new Error("Ferramenta não encontrada.");
 }
 
-export async function handleAquiPayMcp(request,env) {
-  if (request.method==="GET") return new Response("AquiPay MCP endpoint. Use Streamable HTTP POST.",{status:405,headers:{...headers,allow:"POST"}});
+export async function handle@PayMcp(request,env) {
+  if (request.method==="GET") return new Response("@Pay MCP endpoint. Use Streamable HTTP POST.",{status:405,headers:{...headers,allow:"POST"}});
   if (request.method!=="POST") return new Response("Method Not Allowed",{status:405,headers:{...headers,allow:"POST"}});
   const contentType=request.headers.get("content-type")||"";
   if (!contentType.toLowerCase().includes("application/json")) return rpcError(null,-32700,"Content-Type deve ser application/json.");
@@ -602,7 +602,7 @@ export async function handleAquiPayMcp(request,env) {
       aquipay_remove_favorite:"favorites:write",
     }[message.params.name];
     if(!requiredScope)return response({jsonrpc:"2.0",id:message.id,result:{...textResult({error:"Ferramenta não encontrada."}),isError:true}});
-    if(!user.scopes?.includes(requiredScope))return response({jsonrpc:"2.0",id:message.id,result:{...textResult({error:"Esta ligação não tem permissão para esta operação. Revê as permissões da ligação no AquiPay."}),isError:true}});
+    if(!user.scopes?.includes(requiredScope))return response({jsonrpc:"2.0",id:message.id,result:{...textResult({error:"Esta ligação não tem permissão para esta operação. Revê as permissões da ligação no @Pay."}),isError:true}});
     try {
       const result=await callTool(message.params.name,message.params.arguments||{},env,user);
       return response({jsonrpc:"2.0",id:message.id,result:textResult(result)});
