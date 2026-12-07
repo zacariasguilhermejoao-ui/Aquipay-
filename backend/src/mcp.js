@@ -532,7 +532,7 @@ async function callTool(name,args,env,user) {
   throw new Error("Ferramenta não encontrada.");
 }
 
-export async function handle@PayMcp(request,env) {
+export async function handleAquiPayMcp(request,env) {
   if (request.method==="GET") return new Response("@Pay MCP endpoint. Use Streamable HTTP POST.",{status:405,headers:{...headers,allow:"POST"}});
   if (request.method!=="POST") return new Response("Method Not Allowed",{status:405,headers:{...headers,allow:"POST"}});
   const contentType=request.headers.get("content-type")||"";
