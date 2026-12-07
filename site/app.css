@@ -664,3 +664,13 @@ html,body{overflow-x:hidden}
 .settings-accordion-content>.group{margin:0}
 .settings-accordion[open]>summary{border-bottom:1px solid #edf0f2;margin-bottom:.7rem}
 @media(prefers-reduced-motion:reduce){.settings-accordion>summary:after{transition:none}}
+
+/* Acessibilidade: preferências aplicadas globalmente à interface. */
+[data-contrast=high]{--bg:#fff;--tx:#000;--mu:#3d3d3d;--card:#fff;--in:#f1f1f1;--p:#000;--onp:#fff;--ok:#006b2e;--bad:#a40000;--sh:0 0 0 1px #333;--btn-sh:0 0 0 2px #000}
+[data-contrast=high] .settings-accordion,[data-contrast=high] .card,[data-contrast=high] .mi,[data-contrast=high] .fd input,[data-contrast=high] .fd select,[data-contrast=high] .fd textarea{border:1px solid #333}
+[data-link-underline=on] a,[data-link-underline=on] .link{text-decoration:underline!important;text-underline-offset:2px}
+[data-large-targets=on] .btn,[data-large-targets=on] .mi,[data-large-targets=on] .tab,[data-large-targets=on] .tg{min-height:3.25rem}
+[data-large-targets=on] .mi{padding-top:.8rem;padding-bottom:.8rem}
+[data-strong-focus=on] :focus-visible{outline:3px solid #005fcc!important;outline-offset:3px!important}
+[data-motion=reduzida] *,[data-motion=reduzida] *::before,[data-motion=reduzida] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+.accessibility-page .card{display:flex;flex-direction:column;gap:.65rem}
