@@ -552,11 +552,13 @@ export async function handleAquiPayMcp(request,env) {
   if (message.method==="notifications/initialized" || message.method==="notifications/cancelled") return new Response(null,{status:202,headers});
   if (message.method==="ping") return response({jsonrpc:"2.0",id:message.id??null,result:{}});
   if (message.method==="initialize") {
+    const requested=message.params?.protocolVersion;
+    const protocolVersion=["2025-06-18","2025-03-26"].includes(requested)?requested:"2025-06-18";
     return response({jsonrpc:"2.0",id:message.id,result:{
-      protocolVersion:"2025-06-18",
+      protocolVersion,
       capabilities:{tools:{listChanged:false}},
-      serverInfo:{name:"aquipay-mcp",version:"1.0.0"},
-      instructions:"Conector oficial do AquiPay. As ferramentas de escrita só executam ações da conta autenticada quando confirm=true. Nunca realize compras, gastos de créditos ou operações financeiras; os créditos são virtuais."
+      serverInfo:{name:"atpay-mcp",version:"1.0.1"},
+      instructions:"Servidor MCP oficial do @Pay. As ferramentas de escrita só executam ações da conta autenticada quando confirm=true. O utilizador deve aprovar as permissões OAuth e pode revogar o acesso nas Definições do @Pay. Nunca realize compras, gastos de créditos ou operações financeiras; os créditos são virtuais."
     }});
   }
   if (message.method==="tools/list") return response({jsonrpc:"2.0",id:message.id,result:{tools}});
