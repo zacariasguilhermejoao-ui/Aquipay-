@@ -21,6 +21,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Validate site JavaScript syntax
+        run: node --check site/app.js
+
       - name: Install dependencies
         run: npm install
 
