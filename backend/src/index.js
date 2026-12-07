@@ -572,11 +572,11 @@ if(p==='/api/usage'&&m==='GET'){const plusActive=await plusIsActive(env,me.id),d
  if(p==='/api/profile/preferences'&&(m==='GET'||m==='PATCH')){
   await ensureProfileInsights(env);
   if(m==='GET'){const row=await env.DB.prepare('SELECT minimum_payment_minor,minimum_payment_currency,show_phone,show_earnings,show_activity_stats,quiet_enabled,quiet_start,quiet_end FROM user_preferences WHERE user_id=?').bind(me.id).first();const profile=await env.DB.prepare('SELECT public_profile FROM profiles WHERE user_id=?').bind(me.id).first();return out({preferences:{minimumPaymentMinor:row?.minimum_payment_minor??null,minimumPaymentCurrency:row?.minimum_payment_currency||'AOA',showPhone:!!row?.show_phone,showEarnings:row?.show_earnings!==0,showActivityStats:!!row?.show_activity_stats,quietEnabled:!!row?.quiet_enabled,quietStart:row?.quiet_start||'22:00',quietEnd:row?.quiet_end||'07:00',publicProfile:profile?.public_profile!==0}})}
-  const b=await json(req,3000),minor=b.minimumPaymentMinor===null||b.minimumPaymentMinor===''?null:Number(b.minimumPaymentMinor),currency=clean(b.minimumPaymentCurrency,3).toUpperCase()||'AOA',time=v=>typeof v==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
-  if(minor!==null&&(!Number.isSafeInteger(minor)||minor<0||minor>100000000000))return err('O valor mínimo de pagamento é inválido.');
+  const b=await json(req,3000),old=await env.DB.prepare('SELECT * FROM user_preferences WHERE user_id=?').bind(me.id).first(),hasMinor=Object.prototype.hasOwnProperty.call(b,'minimumPaymentMinor'),minor=hasMinor?(b.minimumPaymentMinor===null||b.minimumPaymentMinor===''?null:Number(b.minimumPaymentMinor)):(old?.minimum_payment_minor??null),currency=Object.prototype.hasOwnProperty.call(b,'minimumPaymentCurrency')?clean(b.minimumPaymentCurrency,3).toUpperCase():(old?.minimum_payment_currency||'AOA'),time=v=>typeof v==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
+  if(hasMinor&&minor!==null&&(!Number.isSafeInteger(minor)||minor<0||minor>100000000000))return err('O valor mínimo de pagamento é inválido.');
   if(!/^[A-Z]{3}$/.test(currency))return err('Moeda inválida.');
   if(b.quietStart!=null&&!time(b.quietStart)||b.quietEnd!=null&&!time(b.quietEnd))return err('Indica horas válidas para o período silencioso.');
-  const old=await env.DB.prepare('SELECT * FROM user_preferences WHERE user_id=?').bind(me.id).first(),v=(key,def)=>typeof b[key]==='boolean'?(b[key]?1:0):(old?.[key]??def),now=new Date().toISOString();
+  const v=(key,def)=>typeof b[key]==='boolean'?(b[key]?1:0):(old?.[key]??def),now=new Date().toISOString();
   await env.DB.prepare("INSERT INTO user_preferences(user_id,minimum_payment_minor,minimum_payment_currency,show_phone,show_earnings,show_activity_stats,quiet_enabled,quiet_start,quiet_end,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET minimum_payment_minor=excluded.minimum_payment_minor,minimum_payment_currency=excluded.minimum_payment_currency,show_phone=excluded.show_phone,show_earnings=excluded.show_earnings,show_activity_stats=excluded.show_activity_stats,quiet_enabled=excluded.quiet_enabled,quiet_start=excluded.quiet_start,quiet_end=excluded.quiet_end,updated_at=excluded.updated_at")
    .bind(me.id,minor,currency,v('show_phone',0),v('show_earnings',1),v('show_activity_stats',0),v('quiet_enabled',0),time(b.quietStart)?b.quietStart:(old?.quiet_start||'22:00'),time(b.quietEnd)?b.quietEnd:(old?.quiet_end||'07:00'),now).run();
   if(typeof b.publicProfile==='boolean')await env.DB.prepare('UPDATE profiles SET public_profile=?,updated_at=? WHERE user_id=?').bind(b.publicProfile?1:0,now,me.id).run();
@@ -586,8 +586,8 @@ if(p==='/api/usage'&&m==='GET'){const plusActive=await plusIsActive(env,me.id),d
   await ensureProfileInsights(env);
   const days=Math.max(7,Math.min(90,Number(u.searchParams.get('days')||30))),since=new Date(Date.now()-days*86400000).toISOString().slice(0,10);
   const [totals,daily,network]=await Promise.all([
-   env.DB.prepare('SELECT COUNT(*) views,COUNT(DISTINCT COALESCE(viewer_user_id,id)) visitors FROM profile_views WHERE profile_user_id=? AND view_date>=?').bind(me.id,since).first(),
-   env.DB.prepare('SELECT view_date,COUNT(*) views,COUNT(DISTINCT COALESCE(viewer_user_id,id)) visitors FROM profile_views WHERE profile_user_id=? AND view_date>=? GROUP BY view_date ORDER BY view_date ASC').bind(me.id,since).all(),
+   env.DB.prepare('SELECT COUNT(*) views,COUNT(DISTINCT viewer_user_id) visitors FROM profile_views WHERE profile_user_id=? AND view_date>=?').bind(me.id,since).first(),
+   env.DB.prepare('SELECT view_date,COUNT(*) views,COUNT(DISTINCT viewer_user_id) visitors FROM profile_views WHERE profile_user_id=? AND view_date>=? GROUP BY view_date ORDER BY view_date ASC').bind(me.id,since).all(),
    env.DB.prepare('SELECT COUNT(*) followers FROM user_follows WHERE followed_id=?').bind(me.id).first()
   ]);
   return out({days,views:Number(totals?.views||0),visitors:Number(totals?.visitors||0),followers:Number(network?.followers||0),daily:daily.results||[]});
