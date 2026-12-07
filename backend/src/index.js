@@ -591,7 +591,7 @@ if(p==='/api/usage'&&m==='GET'){const plusActive=await plusIsActive(env,me.id),d
    env.DB.prepare('SELECT COUNT(*) views,COUNT(DISTINCT viewer_user_id) visitors FROM profile_views WHERE profile_user_id=? AND view_date>=?').bind(me.id,since).first(),
    env.DB.prepare('SELECT view_date,COUNT(*) views,COUNT(DISTINCT viewer_user_id) visitors FROM profile_views WHERE profile_user_id=? AND view_date>=? GROUP BY view_date ORDER BY view_date ASC').bind(me.id,since).all(),
    env.DB.prepare('SELECT COUNT(*) followers FROM user_follows WHERE followed_id=?').bind(me.id).first(),
-   env.DB.prepare("SELECT COUNT(DISTINCT CASE WHEN l.status='active' THEN l.id END) activeListings,COUNT(p.id) proposalsReceived,SUM(CASE WHEN p.status IN ('accepted','completed') THEN 1 ELSE 0 END) progressedProposals FROM listings l LEFT JOIN proposals p ON p.listing_id=l.id WHERE l.owner_id=?").bind(me.id).first()
+   env.DB.prepare("SELECT COUNT(DISTINCT CASE WHEN l.status='active' THEN l.id END) activeListings,COUNT(p.id) proposalsReceived,SUM(CASE WHEN p.status IN ('accepted','completed') THEN 1 ELSE 0 END) progressedProposals FROM listings l LEFT JOIN proposals p ON p.listing_id=l.id AND p.created_at>=? WHERE l.owner_id=?").bind(since,me.id).first()
   ]);
   return out({days,views:Number(totals?.views||0),visitors:Number(totals?.visitors||0),followers:Number(network?.followers||0),activity:{activeListings:Number(activity?.activeListings||0),proposalsReceived:Number(activity?.proposalsReceived||0),progressedProposals:Number(activity?.progressedProposals||0)},daily:daily.results||[]});
  }
