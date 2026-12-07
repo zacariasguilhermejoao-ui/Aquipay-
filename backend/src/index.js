@@ -694,7 +694,7 @@ async function runGrowthNotifications(env,now=new Date()){
    const recent=await env.DB.prepare("SELECT 1 ok FROM notifications WHERE user_id=? AND kind='plan_offer' AND created_at>=datetime('now','-14 days') LIMIT 1").bind(user.id).first();
    if(!recent){kind='plan_offer';tip={title:'Conhece as vantagens do @Pay Plus',body:'O plano gratuito tem limites de 10 anúncios por mês e 5 propostas por dia. O Plus remove esses limites. Consulta os detalhes e o preço antes de decidir.',url:'/'};}
   }
-  if(tip){await env.DB.prepare('INSERT OR IGNORE INTO growth_dispatches(dispatch_key,user_id,kind,created_at) VALUES(?,?,?,?)').bind(tipKey,user.id,kind,now.toISOString()).run();await notice(env,user.id,kind,tip.title,tip.body,{url:tip.url},await digest(tipKey));}
+  if(tip){const cooldownDays=kind==='plan_offer'?14:7,recentTip=await env.DB.prepare("SELECT 1 ok FROM growth_dispatches WHERE user_id=? AND kind=? AND created_at>=datetime('now',?) LIMIT 1").bind(user.id,kind,'-'+cooldownDays+' days').first();if(!recentTip){await env.DB.prepare('INSERT OR IGNORE INTO growth_dispatches(dispatch_key,user_id,kind,created_at) VALUES(?,?,?,?)').bind(tipKey,user.id,kind,now.toISOString()).run();await notice(env,user.id,kind,tip.title,tip.body,{url:tip.url},await digest(tipKey));}}
  }
 }
 async function purgeExpiredAccounts(env){
