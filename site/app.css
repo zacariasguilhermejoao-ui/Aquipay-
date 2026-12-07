@@ -740,3 +740,7 @@ html,body{overflow-x:hidden}
 :root[data-theme=dark] .report-page{--report-bg:#151a21;--report-card:#202731;--report-line:#3a4653;--report-head:#29333f;--report-zebra:#242e39;--report-text:#edf2f7;--report-muted:#aab6c3;--report-track:#3a4653}
 :root[data-theme=dark] .report-page .report-kpi{background:var(--report-zebra)}
 :root[data-theme=dark] .report-page .report-legend-row.is-selected td{background:#34445a!important}
+
+/* Acessibilidade: área de conteúdo realmente rolável em WebView Android */
+.app>.accessibility-page{flex:1 1 0%;min-height:0;max-height:none;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:calc(2rem + env(safe-area-inset-bottom));}
+.app>.accessibility-page>*{flex-shrink:0}
