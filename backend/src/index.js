@@ -674,7 +674,7 @@ async function runGrowthNotifications(env,now=new Date()){
    const key='weekly-report:'+user.id+':'+weekStart,id=await digest(key),already=await env.DB.prepare('SELECT 1 ok FROM growth_dispatches WHERE dispatch_key=?').bind(key).first();
    if(!already){await env.DB.prepare('INSERT OR IGNORE INTO growth_dispatches(dispatch_key,user_id,kind,created_at) VALUES(?,?,?,?)').bind(key,user.id,'weekly_report',now.toISOString()).run();await notice(env,user.id,'weekly_report','O teu relatório semanal',body,{url:'/',periodStart:weekStart,periodEnd:weekEnd,metrics:{views,visitors,proposalsReceived:received,proposalsSent:sentCount,advanced,followers:Number(followers?.n||0),previousViews:prevViews,previousProposals:prevReceived}},id);}
   }
-  if(!enabled('daily_tips'))continue;
+  const tipsEnabled=enabled('daily_tips');if(!tipsEnabled&&!enabled('plan_offers'))continue;
   const tipKey='daily-tip:'+user.id+':'+localDate,tipSent=await env.DB.prepare('SELECT 1 ok FROM growth_dispatches WHERE dispatch_key=?').bind(tipKey).first();if(tipSent)continue;
   let tip=null,kind='daily_tip';
   const professions=(()=>{try{return JSON.parse(user.professions_json||'[]')}catch{return[]}})(),skills=(()=>{try{return JSON.parse(user.skills_json||'[]')}catch{return[]}})(),portfolio=(()=>{try{return JSON.parse(user.portfolio_json||'[]')}catch{return[]}})();
@@ -685,11 +685,11 @@ async function runGrowthNotifications(env,now=new Date()){
    env.DB.prepare("SELECT COUNT(*) n FROM profile_views WHERE profile_user_id=? AND view_date>=?").bind(user.id,shiftDate(localDate,-30)).first(),
    plusIsActive(env,user.id)
   ]);
-  if(!String(user.bio||'').trim()||!professions.length||!skills.length){tip={title:'Completa o teu perfil profissional',body:'Uma biografia clara, profissões e competências ajudam os clientes a perceber o que sabes fazer. Atualiza estas secções no teu perfil.',url:'/'};}
-  else if(Number(inbound?.n||0)>0&&enabled('business_followups')){kind='business_followup';tip={title:'Tens propostas por responder',body:'Há propostas à tua espera. Analisa o preço, o prazo e as condições e responde, mesmo que decidas recusar.',url:'/'};}
-  else if(Number(outbound?.n||0)>0&&enabled('business_followups')){kind='business_followup';tip={title:'Acompanha as tuas propostas',body:'Algumas propostas que enviaste continuam sem resposta. Consulta a conversa e envia um seguimento educado, sem insistir em excesso.',url:'/'};}
-  else if(Number(activeListings?.n||0)===0){tip={title:'Mostra o teu trabalho no @Pay',body:'Ainda não tens anúncios ativos. Publica um serviço, projeto ou oportunidade com descrição, preço e condições bem definidos.',url:'/'};}
-  else if(Number(views?.n||0)>=5&&Number(inbound?.n||0)===0){tip={title:'Transforma visitas em contactos',body:'O teu perfil está a receber visitas. Revê os títulos, exemplos do portefólio, preços e chamadas para ação dos teus anúncios.',url:'/'};}
+  if(tipsEnabled&&(!String(user.bio||'').trim()||!professions.length||!skills.length)){tip={title:'Completa o teu perfil profissional',body:'Uma biografia clara, profissões e competências ajudam os clientes a perceber o que sabes fazer. Atualiza estas secções no teu perfil.',url:'/'};}
+  else if(tipsEnabled&&Number(inbound?.n||0)>0&&enabled('business_followups')){kind='business_followup';tip={title:'Tens propostas por responder',body:'Há propostas à tua espera. Analisa o preço, o prazo e as condições e responde, mesmo que decidas recusar.',url:'/'};}
+  else if(tipsEnabled&&Number(outbound?.n||0)>0&&enabled('business_followups')){kind='business_followup';tip={title:'Acompanha as tuas propostas',body:'Algumas propostas que enviaste continuam sem resposta. Consulta a conversa e envia um seguimento educado, sem insistir em excesso.',url:'/'};}
+  else if(tipsEnabled&&Number(activeListings?.n||0)===0){tip={title:'Mostra o teu trabalho no @Pay',body:'Ainda não tens anúncios ativos. Publica um serviço, projeto ou oportunidade com descrição, preço e condições bem definidos.',url:'/'};}
+  else if(tipsEnabled&&Number(views?.n||0)>=5&&Number(inbound?.n||0)===0){tip={title:'Transforma visitas em contactos',body:'O teu perfil está a receber visitas. Revê os títulos, exemplos do portefólio, preços e chamadas para ação dos teus anúncios.',url:'/'};}
   else if(!plus&&enabled('plan_offers')){
    const recent=await env.DB.prepare("SELECT 1 ok FROM notifications WHERE user_id=? AND kind='plan_offer' AND created_at>=datetime('now','-14 days') LIMIT 1").bind(user.id).first();
    if(!recent){kind='plan_offer';tip={title:'Conhece as vantagens do @Pay Plus',body:'O plano gratuito tem limites de 10 anúncios por mês e 5 propostas por dia. O Plus remove esses limites. Consulta os detalhes e o preço antes de decidir.',url:'/'};}
