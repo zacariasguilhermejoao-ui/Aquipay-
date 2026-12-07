@@ -587,12 +587,13 @@ if(p==='/api/usage'&&m==='GET'){const plusActive=await plusIsActive(env,me.id),d
  if(p==='/api/profile/analytics'&&m==='GET'){
   await ensureProfileInsights(env);
   const requestedDays=Number(u.searchParams.get('days')||30),days=Number.isFinite(requestedDays)?Math.max(7,Math.min(90,Math.floor(requestedDays))):30,since=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Luanda',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()-days*86400000));
-  const [totals,daily,network]=await Promise.all([
+  const [totals,daily,network,activity]=await Promise.all([
    env.DB.prepare('SELECT COUNT(*) views,COUNT(DISTINCT viewer_user_id) visitors FROM profile_views WHERE profile_user_id=? AND view_date>=?').bind(me.id,since).first(),
    env.DB.prepare('SELECT view_date,COUNT(*) views,COUNT(DISTINCT viewer_user_id) visitors FROM profile_views WHERE profile_user_id=? AND view_date>=? GROUP BY view_date ORDER BY view_date ASC').bind(me.id,since).all(),
-   env.DB.prepare('SELECT COUNT(*) followers FROM user_follows WHERE followed_id=?').bind(me.id).first()
+   env.DB.prepare('SELECT COUNT(*) followers FROM user_follows WHERE followed_id=?').bind(me.id).first(),
+   env.DB.prepare("SELECT COUNT(DISTINCT CASE WHEN l.status='active' THEN l.id END) activeListings,COUNT(p.id) proposalsReceived,SUM(CASE WHEN p.status IN ('accepted','completed') THEN 1 ELSE 0 END) progressedProposals FROM listings l LEFT JOIN proposals p ON p.listing_id=l.id WHERE l.owner_id=?").bind(me.id).first()
   ]);
-  return out({days,views:Number(totals?.views||0),visitors:Number(totals?.visitors||0),followers:Number(network?.followers||0),daily:daily.results||[]});
+  return out({days,views:Number(totals?.views||0),visitors:Number(totals?.visitors||0),followers:Number(network?.followers||0),activity:{activeListings:Number(activity?.activeListings||0),proposalsReceived:Number(activity?.proposalsReceived||0),progressedProposals:Number(activity?.progressedProposals||0)},daily:daily.results||[]});
  }
  if(p==='/api/profile'&&m==='PATCH'){const b=await json(req),arr=(v,n)=>JSON.stringify(Array.isArray(v)?v.slice(0,n):[]),country=clean(b.country,2).toUpperCase(),currency=clean(b.currency,3).toUpperCase();if((b.country!=null&&!/^[A-Z]{2}$/.test(country))||(b.currency!=null&&!/^[A-Z]{3}$/.test(currency)))return err('País ou moeda inválidos.');await env.DB.batch([env.DB.prepare('UPDATE users SET name=? WHERE id=?').bind(clean(b.name,80)||me.name,me.id),env.DB.prepare('UPDATE profiles SET city=?,phone=?,bio=?,professions_json=?,skills_json=?,portfolio_json=?,experience_json=?,education_json=?,public_profile=COALESCE(?,public_profile),country=COALESCE(?,country),currency=COALESCE(?,currency),updated_at=? WHERE user_id=?').bind(clean(b.city,100),clean(b.phone,40),clean(b.bio,2000),arr(b.professions,20),arr(b.skills,40),arr(b.portfolio,30),arr(b.experience,30),arr(b.education,30),typeof b.publicProfile==='boolean'?(b.publicProfile?1:0):null,b.country==null?null:country,b.currency==null?null:currency,new Date().toISOString(),me.id)]);return out({ok:true})}
  // Gestão do portefólio profissional: apenas o proprietário pode carregar, consultar ou eliminar os seus ficheiros.
