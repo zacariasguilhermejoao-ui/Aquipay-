@@ -1,4 +1,5 @@
 name: Deploy Aquipay site to Cloudflare
+# @Pay release 1.0.28: validated reports, accessibility and app-install flow
 
 on:
   workflow_dispatch:
