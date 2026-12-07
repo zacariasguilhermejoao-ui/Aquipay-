@@ -674,3 +674,6 @@ html,body{overflow-x:hidden}
 [data-strong-focus=on] :focus-visible{outline:3px solid #005fcc!important;outline-offset:3px!important}
 [data-motion=reduzida] *,[data-motion=reduzida] *::before,[data-motion=reduzida] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 .accessibility-page .card{display:flex;flex-direction:column;gap:.65rem}
+
+/* @Pay profile insights and payment reference */
+.profile-min-payment{gap:.55rem}.profile-reach-chart{display:flex;flex-direction:column;gap:.55rem;margin-top:.8rem}.profile-reach-row{display:grid;grid-template-columns:88px minmax(40px,1fr) 28px;align-items:center;gap:.55rem}.profile-reach-row>span{height:9px;background:var(--in);border-radius:99px;overflow:hidden}.profile-reach-row>span>i{display:block;height:100%;background:var(--p);border-radius:99px}.profile-reach-row>b{text-align:right;font-variant-numeric:tabular-nums;font-size:.85rem}
