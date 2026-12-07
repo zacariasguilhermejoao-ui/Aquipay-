@@ -1,5 +1,5 @@
 name: Deploy Aquipay site to Cloudflare
-# @Pay release 1.0.29: corporate performance report and interactive activity donut
+# @Pay release 1.0.30: restore scrolling on accessibility screen
 
 on:
   workflow_dispatch:
