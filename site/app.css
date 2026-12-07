@@ -650,3 +650,17 @@ html,body{overflow-x:hidden}
  .share-preview .post-card .post-photo img,.share-preview .post-card .ph img{height:min(78vw,16rem)!important;width:min(100%,16rem)!important}
  .share-preview .share-store-btn .google-play-badge{height:44px;max-width:180px}
 }
+
+/* Definições: secções expansíveis, acessíveis e consistentes. */
+.settings-accordion{display:block;margin:.35rem 0;border:1px solid #e7e9ec;border-radius:.9rem;background:#fff;overflow:hidden}
+.settings-accordion>summary{position:relative;display:flex;flex-direction:column;gap:.22rem;min-height:3.8rem;justify-content:center;padding:.75rem 2.8rem .75rem 1rem;list-style:none;cursor:pointer;color:#202327;font-weight:650}
+.settings-accordion>summary::-webkit-details-marker{display:none}
+.settings-accordion>summary:after{content:'';position:absolute;right:1.15rem;top:50%;width:.55rem;height:.55rem;border-right:2px solid #737b84;border-bottom:2px solid #737b84;transform:translateY(-68%) rotate(45deg);transition:transform .18s ease}
+.settings-accordion[open]>summary:after{transform:translateY(-25%) rotate(225deg)}
+.settings-accordion>summary small{color:#737b84;font-size:.78rem;font-weight:450}
+.settings-accordion>summary:focus-visible{outline:2px solid var(--p);outline-offset:-3px}
+.settings-accordion-content{display:flex;flex-direction:column;gap:.65rem;padding:0 .75rem .8rem}
+.settings-accordion-content>.menu,.settings-accordion-content>.group{width:100%}
+.settings-accordion-content>.group{margin:0}
+.settings-accordion[open]>summary{border-bottom:1px solid #edf0f2;margin-bottom:.7rem}
+@media(prefers-reduced-motion:reduce){.settings-accordion>summary:after{transition:none}}
