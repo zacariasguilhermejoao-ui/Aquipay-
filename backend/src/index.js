@@ -214,7 +214,7 @@ async function pushTo(env,userId,kind,title,body,data={},notificationId=null,fro
   const growthKey=({weekly_report:'weekly_reports',daily_tip:'daily_tips',business_followup:'business_followups',plan_offer:'plan_offers'})[kind];
   if(growthKey){
    growthPref=await env.DB.prepare('SELECT weekly_reports,daily_tips,business_followups,plan_offers FROM growth_preferences WHERE user_id=?').bind(userId).first();
-   if(growthPref&&growthPref[growthKey]===0)return true;
+   if(growthPref&&growthPref[growthKey]===0){if(fromQueue&&notificationId)await env.DB.prepare('DELETE FROM pending_pushes WHERE notification_id=?').bind(notificationId).run();return true;}
   }
  }catch(e){console.error('notification preferences lookup failed; push withheld',e);return false}
  if(quietNow(quietPref)){
@@ -229,6 +229,9 @@ async function drainPendingPushes(env,limit=100){
  const rows=await env.DB.prepare("SELECT q.notification_id,q.user_id,q.kind,q.title,q.body,q.data_json,p.quiet_enabled,p.quiet_start,p.quiet_end FROM pending_pushes q LEFT JOIN user_preferences p ON p.user_id=q.user_id ORDER BY q.created_at LIMIT ?").bind(limit).all();
  for(const row of rows.results||[]){
   if(quietNow(row))continue;
+  const active=await env.DB.prepare("SELECT id FROM users WHERE id=? AND status='active' AND deletion_requested_at IS NULL").bind(row.user_id).first();
+  if(!active){await env.DB.prepare('DELETE FROM pending_pushes WHERE notification_id=?').bind(row.notification_id).run();continue;}
+  if(Date.now()-Date.parse(row.created_at)>7*86400000){await env.DB.prepare('DELETE FROM pending_pushes WHERE notification_id=?').bind(row.notification_id).run();continue;}
   let data={};try{data=JSON.parse(row.data_json||'{}')}catch{}
   try{
    const sent=await pushTo(env,row.user_id,row.kind,row.title,row.body,data,row.notification_id,true);
@@ -692,7 +695,7 @@ async function runGrowthNotifications(env,now=new Date()){
    const key='weekly-report:'+user.id+':'+weekStart,id=await digest(key),already=await env.DB.prepare('SELECT 1 ok FROM growth_dispatches WHERE dispatch_key=?').bind(key).first();
    if(!already){await env.DB.prepare('INSERT OR IGNORE INTO growth_dispatches(dispatch_key,user_id,kind,created_at) VALUES(?,?,?,?)').bind(key,user.id,'weekly_report',now.toISOString()).run();await notice(env,user.id,'weekly_report','O teu relatório semanal',body,{url:'/',periodStart:weekStart,periodEnd:weekEnd,metrics:{views,visitors,proposalsReceived:received,proposalsSent:sentCount,advanced,followers:Number(followers?.n||0),previousViews:prevViews,previousProposals:prevReceived}},id);}
   }
-  const tipsEnabled=enabled('daily_tips');if(!tipsEnabled&&!enabled('plan_offers'))continue;
+  const tipsEnabled=enabled('daily_tips'),followupsEnabled=enabled('business_followups'),plansEnabled=enabled('plan_offers');if(!tipsEnabled&&!followupsEnabled&&!plansEnabled)continue;
   const tipKey='daily-tip:'+user.id+':'+localDate,tipSent=await env.DB.prepare('SELECT 1 ok FROM growth_dispatches WHERE dispatch_key=?').bind(tipKey).first();if(tipSent)continue;
   let tip=null,kind='daily_tip';
   const professions=(()=>{try{return JSON.parse(user.professions_json||'[]')}catch{return[]}})(),skills=(()=>{try{return JSON.parse(user.skills_json||'[]')}catch{return[]}})(),portfolio=(()=>{try{return JSON.parse(user.portfolio_json||'[]')}catch{return[]}})();
@@ -704,8 +707,8 @@ async function runGrowthNotifications(env,now=new Date()){
    plusIsActive(env,user.id)
   ]);
   if(tipsEnabled&&(!String(user.bio||'').trim()||!String(user.city||'').trim()||!professions.length||!skills.length)){tip={title:'Completa o teu perfil profissional',body:'Uma biografia clara, profissões e competências ajudam os clientes a perceber o que sabes fazer. Atualiza estas secções no teu perfil.',url:'/'};}
-  else if(tipsEnabled&&Number(inbound?.n||0)>0&&enabled('business_followups')){kind='business_followup';tip={title:'Tens propostas por responder',body:'Há propostas à tua espera. Analisa o preço, o prazo e as condições e responde, mesmo que decidas recusar.',url:'/'};}
-  else if(tipsEnabled&&Number(outbound?.n||0)>0&&enabled('business_followups')){kind='business_followup';tip={title:'Acompanha as tuas propostas',body:'Algumas propostas que enviaste continuam sem resposta. Consulta a conversa e envia um seguimento educado, sem insistir em excesso.',url:'/'};}
+  else if(followupsEnabled&&Number(inbound?.n||0)>0){kind='business_followup';tip={title:'Tens propostas por responder',body:'Há propostas à tua espera. Analisa o preço, o prazo e as condições e responde, mesmo que decidas recusar.',url:'/'};}
+  else if(followupsEnabled&&Number(outbound?.n||0)>0){kind='business_followup';tip={title:'Acompanha as tuas propostas',body:'Algumas propostas que enviaste continuam sem resposta. Consulta a conversa e envia um seguimento educado, sem insistir em excesso.',url:'/'};}
   else if(tipsEnabled&&Number(activeListings?.n||0)===0){tip={title:'Mostra o teu trabalho no @Pay',body:'Ainda não tens anúncios ativos. Publica um serviço, projeto ou oportunidade com descrição, preço e condições bem definidos.',url:'/'};}
   else if(tipsEnabled&&!portfolio.length){tip={title:'Dá provas do teu trabalho',body:'Adiciona exemplos reais ao teu portefólio. Fotografias, projectos e resultados ajudam os clientes a avaliar a tua experiência.',url:'/'};}
   else if(tipsEnabled&&Number(views?.n||0)>=5&&Number(inbound?.n||0)===0){tip={title:'Transforma visitas em contactos',body:'O teu perfil está a receber visitas. Revê os títulos, exemplos do portefólio, preços e chamadas para ação dos teus anúncios.',url:'/'};}
