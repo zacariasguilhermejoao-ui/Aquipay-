@@ -21,6 +21,17 @@ jobs:
         with:
           node-version: 22
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate Worker JavaScript syntax
+        run: |
+          node --input-type=module --check < backend/src/index.js
+          node --input-type=module --check < backend/src/mcp.js
+          node --input-type=module --check < backend/src/oauth.js
+
       - name: Deploy AquiPay API Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
