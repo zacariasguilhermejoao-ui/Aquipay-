@@ -685,10 +685,11 @@ async function runGrowthNotifications(env,now=new Date()){
    env.DB.prepare("SELECT COUNT(*) n FROM profile_views WHERE profile_user_id=? AND view_date>=?").bind(user.id,shiftDate(localDate,-30)).first(),
    plusIsActive(env,user.id)
   ]);
-  if(tipsEnabled&&(!String(user.bio||'').trim()||!professions.length||!skills.length)){tip={title:'Completa o teu perfil profissional',body:'Uma biografia clara, profissões e competências ajudam os clientes a perceber o que sabes fazer. Atualiza estas secções no teu perfil.',url:'/'};}
+  if(tipsEnabled&&(!String(user.bio||'').trim()||!String(user.city||'').trim()||!professions.length||!skills.length)){tip={title:'Completa o teu perfil profissional',body:'Uma biografia clara, profissões e competências ajudam os clientes a perceber o que sabes fazer. Atualiza estas secções no teu perfil.',url:'/'};}
   else if(tipsEnabled&&Number(inbound?.n||0)>0&&enabled('business_followups')){kind='business_followup';tip={title:'Tens propostas por responder',body:'Há propostas à tua espera. Analisa o preço, o prazo e as condições e responde, mesmo que decidas recusar.',url:'/'};}
   else if(tipsEnabled&&Number(outbound?.n||0)>0&&enabled('business_followups')){kind='business_followup';tip={title:'Acompanha as tuas propostas',body:'Algumas propostas que enviaste continuam sem resposta. Consulta a conversa e envia um seguimento educado, sem insistir em excesso.',url:'/'};}
   else if(tipsEnabled&&Number(activeListings?.n||0)===0){tip={title:'Mostra o teu trabalho no @Pay',body:'Ainda não tens anúncios ativos. Publica um serviço, projeto ou oportunidade com descrição, preço e condições bem definidos.',url:'/'};}
+  else if(tipsEnabled&&!portfolio.length){tip={title:'Dá provas do teu trabalho',body:'Adiciona exemplos reais ao teu portefólio. Fotografias, projectos e resultados ajudam os clientes a avaliar a tua experiência.',url:'/'};}
   else if(tipsEnabled&&Number(views?.n||0)>=5&&Number(inbound?.n||0)===0){tip={title:'Transforma visitas em contactos',body:'O teu perfil está a receber visitas. Revê os títulos, exemplos do portefólio, preços e chamadas para ação dos teus anúncios.',url:'/'};}
   else if(!plus&&enabled('plan_offers')){
    const recent=await env.DB.prepare("SELECT 1 ok FROM notifications WHERE user_id=? AND kind='plan_offer' AND created_at>=datetime('now','-14 days') LIMIT 1").bind(user.id).first();
