@@ -38,6 +38,8 @@ jobs:
         run: |
           node --check site/app.js
           node --input-type=module --check < backend/src/index.js
+          node --input-type=module --check < backend/src/mcp.js
+          node --input-type=module --check < backend/src/oauth.js
 
       - name: Setup Java
         uses: actions/setup-java@v5
