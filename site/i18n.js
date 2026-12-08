@@ -10,6 +10,13 @@ const GOOGLE_LOCALES = { pt: 'pt-PT', en: 'en', fr: 'fr', zh: 'zh-CN' };
 let LANG = 'pt';
 
 const DICT = [
+  ['Propostas', 'Proposals', 'Propositions', '提案'],
+  ['Contratos', 'Contracts', 'Contrats', '合同'],
+  ['Anúncios', 'Listings', 'Annonces', '发布'],
+  ['Ainda sem propostas', 'No proposals yet', 'Aucune proposition', '暂无提案'],
+  ['Ainda sem contratos', 'No contracts yet', 'Aucun contrat', '暂无合同'],
+  ['As propostas aceites aparecem aqui.', 'Accepted proposals appear here.', 'Les propositions acceptées apparaissent ici.', '已接受的提案会显示在这里。'],
+  ['Contrato de um anúncio teu.', 'Contract from your listing.', 'Contrat issu de votre annonce.', '来自您发布的合同。'],
   /* ——— autenticação ——— */
   ['Cria a tua conta', 'Create your account', 'Créez votre compte', '创建你的账户'],
   ['Nome', 'Name', 'Nom', '姓名'],
@@ -454,7 +461,13 @@ const DICT = [
   /* ——— identidade verbal @Pay ——— */
   ['Junta-te ao @Pay', 'Join @Pay', 'Rejoignez @Pay', '加入 @Pay'],
   ['Acede à tua conta', 'Access your account', 'Accédez à votre compte', '登录你的账户'],
+  ['Pesquisar oportunidades', 'Search opportunities', 'Rechercher des opportunités', '搜索机会'],
   ['Pesquisar oportunidades, serviços e profissionais', 'Search opportunities, services and professionals', 'Rechercher des opportunités, des services et des professionnels', '搜索机会、服务和专业人士'],
+  ['Hoje', 'Today', 'Aujourd’hui', '今天'],
+  ['Ontem', 'Yesterday', 'Hier', '昨天'],
+  ['Anteriores', 'Earlier', 'Plus tôt', '更早'],
+  ['Ver e editar perfil', 'View and edit profile', 'Voir et modifier le profil', '查看并编辑资料'],
+  ['O meu perfil', 'My profile', 'Mon profil', '我的资料'],
   ['Oportunidades', 'Opportunities', 'Opportunités', '机会'],
   ['Os meus anúncios', 'My listings', 'Mes annonces', '我的发布'],
   ['Sem anúncios por enquanto', 'No listings yet', 'Aucune annonce pour le moment', '目前还没有发布'],
