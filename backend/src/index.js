@@ -185,26 +185,38 @@ async function registerFcmToken(req,env,me){
 }
 async function deliverPush(env,userId,kind,title,body,data={}){
  const pref=PUSH_PREF[kind]||'novidades',payload={title:title.slice(0,80),body:body.slice(0,200),url:String(data.url||'/'),kind,callId:String(data.callId||''),callType:String(data.callType||''),conversationId:String(data.conversationId||'')};
- const jobs=[];
+ const outcomes=[];
  if(env.VAPID_PRIVATE_KEY&&env.VAPID_PUBLIC_KEY){
-  jobs.push((async()=>{
+  try{
    const subs=await env.DB.prepare('SELECT endpoint,p256dh,auth,prefs FROM push_subscriptions WHERE user_id=? ORDER BY created_at DESC LIMIT 5').bind(userId).all();
-   const active=(subs.results||[]).filter(row=>{let p={};try{p=JSON.parse(row.prefs||'{}')}catch{return false}return p[pref]!==false});
-   const results=await Promise.allSettled(active.map(async row=>{const response=await sendPush(env,row,JSON.stringify(payload));if(response.status===404||response.status===410)await env.DB.prepare('DELETE FROM push_subscriptions WHERE endpoint=?').bind(row.endpoint).run();if(!response.ok&&response.status!==404&&response.status!==410)throw Error('web_push_'+response.status);return response.ok}));
-   return active.length===0||results.some(x=>x.status==='fulfilled'&&x.value===true);
-  })());
+   const rows=subs.results||[];
+   if(rows.length){
+    const active=rows.filter(row=>{let p={};try{p=JSON.parse(row.prefs||'{}')}catch{return false}return p[pref]!==false});
+    if(!active.length)outcomes.push(true);
+    else{
+     const results=await Promise.allSettled(active.map(async row=>{const response=await sendPush(env,row,JSON.stringify(payload));if(response.status===404||response.status===410)await env.DB.prepare('DELETE FROM push_subscriptions WHERE endpoint=?').bind(row.endpoint).run();if(!response.ok&&response.status!==404&&response.status!==410)throw Error('web_push_'+response.status);return response.ok}));
+     for(const result of results)if(result.status==='rejected')console.error('Web Push delivery failed',String(result.reason?.message||result.reason).slice(0,120));
+     outcomes.push(results.some(x=>x.status==='fulfilled'&&x.value===true));
+    }
+   }
+  }catch(e){console.error('Web Push channel failed',String(e?.message||e).slice(0,120));outcomes.push(false)}
  }
  if(env.FIREBASE_SERVICE_ACCOUNT_B64){
-  jobs.push((async()=>{
+  try{
    const [account,tokens]=await Promise.all([firebaseCredentials(env),env.DB.prepare('SELECT token,prefs FROM fcm_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 5').bind(userId).all()]);
-   const active=(tokens.results||[]).filter(row=>{let p={};try{p=JSON.parse(row.prefs||'{}')}catch{return false}return p[pref]!==false});
-   const results=await Promise.allSettled(active.map(async row=>{const response=await sendFcm(env,account,row.token,payload);if(response.status===404||response.status===400){const d=await response.json().catch(()=>({}));if(JSON.stringify(d).includes('UNREGISTERED'))await env.DB.prepare('DELETE FROM fcm_tokens WHERE token=?').bind(row.token).run();}if(!response.ok)throw Error('fcm_'+response.status);return true}));
-   return active.length===0||results.some(x=>x.status==='fulfilled'&&x.value===true);
-  })());
- }
- if(!jobs.length)return true;
- const results=await Promise.allSettled(jobs);
- return results.some(x=>x.status==='fulfilled'&&x.value===true);
+   const rows=tokens.results||[];
+   if(rows.length){
+    const active=rows.filter(row=>{let p={};try{p=JSON.parse(row.prefs||'{}')}catch{return false}return p[pref]!==false});
+    if(!active.length)outcomes.push(true);
+    else{
+     const results=await Promise.allSettled(active.map(async row=>{const response=await sendFcm(env,account,row.token,payload);if(!response.ok){const detail=await response.json().catch(()=>({}));const code=String(detail?.error?.status||'UNKNOWN').slice(0,50);if(code==='UNREGISTERED'||JSON.stringify(detail).includes('UNREGISTERED'))await env.DB.prepare('DELETE FROM fcm_tokens WHERE token=?').bind(row.token).run();throw Error('fcm_'+response.status+'_'+code)}return true}));
+     for(const result of results)if(result.status==='rejected')console.error('FCM delivery failed',String(result.reason?.message||result.reason).slice(0,120));
+     outcomes.push(results.some(x=>x.status==='fulfilled'&&x.value===true));
+    }
+   }else outcomes.push(false);
+  }catch(e){console.error('FCM channel failed',String(e?.message||e).slice(0,120));outcomes.push(false)}
+ }else{console.error('FCM channel unavailable: FIREBASE_SERVICE_ACCOUNT_B64 is not configured');outcomes.push(false)}
+ return outcomes.some(Boolean);
 }
 async function pushTo(env,userId,kind,title,body,data={},notificationId=null,fromQueue=false){
  await ensureProfileInsights(env);
@@ -588,6 +600,18 @@ if(p==='/api/usage'&&m==='GET'){const plusActive=await plusIsActive(env,me.id),d
  }
  if(p==='/api/push/subscribe'&&m==='POST')return pushSubscribe(req,env,me);
  if(p==='/api/push/fcm/register'&&m==='POST')return registerFcmToken(req,env,me);
+ if(p==='/api/push/fcm/test'&&m==='POST'){
+  const rows=await env.DB.prepare('SELECT token FROM fcm_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 5').bind(me.id).all(),tokens=rows.results||[];
+  if(!tokens.length)return err('Este dispositivo ainda não está registado para notificações push. Ativa as notificações e tenta novamente.',409);
+  if(!env.FIREBASE_SERVICE_ACCOUNT_B64)return err('O serviço Firebase Cloud Messaging não está configurado no servidor.',503);
+  try{
+   const account=await firebaseCredentials(env),payload={title:'@Pay — teste de notificações',body:'As notificações push estão ligadas neste dispositivo.',url:'/',kind:'message',callId:'',callType:'',conversationId:''};
+   const results=await Promise.all(tokens.map(async row=>{const response=await sendFcm(env,account,row.token,payload);if(response.ok)return {ok:true};const detail=await response.json().catch(()=>({})),code=String(detail?.error?.status||'UNKNOWN').slice(0,50);if(code==='UNREGISTERED'||JSON.stringify(detail).includes('UNREGISTERED'))await env.DB.prepare('DELETE FROM fcm_tokens WHERE token=?').bind(row.token).run();return {ok:false,status:response.status,code}}));
+   if(results.some(x=>x.ok))return out({ok:true,devicesSent:results.filter(x=>x.ok).length});
+   const failure=results[0]||{status:502,code:'UNKNOWN'};console.error('FCM test delivery failed',failure.status,failure.code);
+   return out({error:'O Firebase rejeitou o envio da notificação de teste.',code:failure.code,httpStatus:failure.status},502);
+  }catch(e){console.error('FCM test failed',String(e?.message||e).slice(0,120));return err('Não foi possível testar o Firebase Cloud Messaging. Verifica a configuração do servidor.',503)}
+ }
  if(p==='/api/push/fcm/unregister'&&m==='POST'){const b=await json(req,3000),token=clean(b.token,4096);await env.DB.prepare('DELETE FROM fcm_tokens WHERE token=? AND user_id=?').bind(token,me.id).run();return out({ok:true})}
  if(p==='/api/push/unsubscribe'&&m==='POST'){const b=await json(req,2000);await env.DB.prepare('DELETE FROM push_subscriptions WHERE endpoint=? AND user_id=?').bind(clean(b.endpoint,600),me.id).run();return out({ok:true})}
  if(p==='/api/account/email/request'&&m==='POST'){const rl=await limited(req,env,'emailchange',5,3600);if(rl)return rl;const b=await json(req,2000),newEmail=clean(b.newEmail,254).toLowerCase(),password=typeof b.currentPassword==='string'?b.currentPassword:'';if(!emailOk(newEmail))return err('Indica um endereço de e-mail válido.');const x=await env.DB.prepare('SELECT id,name,email,password_hash,password_salt,google_sub,totp_enabled,totp_secret,totp_recovery_hashes FROM users WHERE id=?').bind(me.id).first();if(!x)return err('Conta indisponível.',404);if(x.google_sub)return err('Esta conta utiliza o Google. Altera o endereço diretamente na tua conta Google.');if(newEmail===x.email)return err('Este já é o endereço associado à tua conta.');const exists=await env.DB.prepare('SELECT id FROM users WHERE email=? AND id<>?').bind(newEmail,me.id).first();if(exists)return err('Este endereço já está associado a outra conta.',409);if(!password||await passHash(password,x.password_salt)!==x.password_hash)return err('Palavra-passe atual incorreta.',403);if(x.totp_enabled){const checked=await verifyAccountCode(x,b.totpCode,env);if(!checked.ok)return err('Código do autenticador obrigatório ou incorreto.',403)}const domain=await emailDomainCanReceive(newEmail);if(domain===null)return err('Não foi possível verificar o domínio do e-mail neste momento.',503);if(!domain)return err('Este e-mail não parece receber mensagens ou pertence a um serviço temporário.',422);try{const result=await createEmailActionCode(env,me.id,newEmail,'email_change');return out({ok:true,...result})}catch(e){return err(e.message==='email_code_cooldown'?'Aguarda 60 segundos antes de pedir outro código.':'Não foi possível enviar o código. Tenta novamente mais tarde.',e.message==='email_code_cooldown'?429:503)}}
