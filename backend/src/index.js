@@ -609,7 +609,7 @@ if(p==='/api/usage'&&m==='GET'){const plusActive=await plusIsActive(env,me.id),d
    const results=await Promise.all(tokens.map(async row=>{const response=await sendFcm(env,account,row.token,payload);if(response.ok)return {ok:true};const detail=await response.json().catch(()=>({})),code=String(detail?.error?.status||'UNKNOWN').slice(0,50);if(code==='UNREGISTERED'||JSON.stringify(detail).includes('UNREGISTERED'))await env.DB.prepare('DELETE FROM fcm_tokens WHERE token=?').bind(row.token).run();return {ok:false,status:response.status,code}}));
    if(results.some(x=>x.ok))return out({ok:true,devicesSent:results.filter(x=>x.ok).length});
    const failure=results[0]||{status:502,code:'UNKNOWN'};console.error('FCM test delivery failed',failure.status,failure.code);
-   return out({error:'O Firebase rejeitou o envio da notificação de teste.',code:failure.code,httpStatus:failure.status},502);
+   return out({error:'O Firebase rejeitou o envio da notificação de teste. Código: '+failure.code+' (HTTP '+failure.status+').',code:failure.code,httpStatus:failure.status},502);
   }catch(e){console.error('FCM test failed',String(e?.message||e).slice(0,120));return err('Não foi possível testar o Firebase Cloud Messaging. Verifica a configuração do servidor.',503)}
  }
  if(p==='/api/push/fcm/unregister'&&m==='POST'){const b=await json(req,3000),token=clean(b.token,4096);await env.DB.prepare('DELETE FROM fcm_tokens WHERE token=? AND user_id=?').bind(token,me.id).run();return out({ok:true})}
