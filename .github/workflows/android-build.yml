@@ -496,7 +496,7 @@ jobs:
           print("Configured minSdkVersion=24, compileSdkVersion=36, targetSdkVersion=36, Android Gradle Plugin 8.9.1 and Gradle 8.11.1.")
           PY
 
-      - name: Set @Pay release version (31 / 1.0.31)
+      - name: Set @Pay release version (32 / 1.0.32)
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -513,7 +513,7 @@ jobs:
               if count != 1:
                   raise SystemExit(f"Expected exactly one {label} setting in android/app/build.gradle; found {count}.")
           gradle.write_text(source, encoding="utf-8")
-          print("@Pay Android version set to versionCode 31 and versionName 1.0.31.")
+          print("@Pay Android version set to versionCode 32 and versionName 1.0.31.")
           PY
 
       - name: Resolve AndroidX Browser dependency conflict
