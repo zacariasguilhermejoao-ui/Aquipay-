@@ -496,7 +496,7 @@ jobs:
           print("Configured minSdkVersion=24, compileSdkVersion=36, targetSdkVersion=36, Android Gradle Plugin 8.9.1 and Gradle 8.11.1.")
           PY
 
-      - name: Set @Pay release version (32 / 1.0.33)
+      - name: Set @Pay release version (33 / 1.0.33)
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -505,7 +505,7 @@ jobs:
           gradle = Path("android/app/build.gradle")
           source = gradle.read_text(encoding="utf-8")
           patterns = [
-              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>32\g<2>", "versionCode"),
+              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>33\g<2>", "versionCode"),
               (r'(?m)^(\s*versionName\s*=?\s*).+$', r'\g<1>"1.0.33"', "versionName"),
           ]
           for pattern, replacement, label in patterns:
