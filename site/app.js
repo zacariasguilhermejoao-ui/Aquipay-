@@ -201,6 +201,16 @@ function renderNovaRecovery(root){
 }
 
 
+
+function renderNovaProposal(root){
+ const p=S.activeProposal||{},listing=S.vagas.find(x=>x.id===p.id)||{};
+ root.innerHTML='<iframe id="novaProposalFrame" title="Enviar proposta @Pay" src="nova-interface-enviar-proposta.html" style="display:block;width:100%;height:100dvh;min-height:100vh;border:0;background:#F6F8FB"></iframe><textarea id="proposalMessage" hidden></textarea><input id="proposalPrice" type="hidden">';
+}
+function novaProposalData(){
+ const p=S.activeProposal||{},v=S.vagas.find(x=>x.id===p.id)||{},used=Number(S.usage?.applicationsToday??localApplicationsToday()),plus=hasPlus(S.me),remaining=Math.max(0,5-used);
+ const meta=[v.workMode==='remote'?'Remoto':v.workMode==='hybrid'?'Híbrido':'Presencial',v.local,v.province].filter(Boolean).join(' · ');
+ return {listingId:p.id,title:p.title||v.titulo||'Oportunidade',category:TIPO[v.tipo]||'Oportunidade',meta,currency:p.currency||v.currency||'AOA',defaultMessage:'Tenho interesse nesta oportunidade e gostaria de apresentar a minha proposta.',freeRemaining:plus?null:remaining,freeLimit:5,isPlus:plus,coinCost:0};
+}
 function renderNovaAccessibility(root){
  root.innerHTML='<iframe id="novaAccessibilityFrame" title="Acessibilidade @Pay" src="nova-interface-acessibilidade.html" style="display:block;width:100%;height:100dvh;min-height:100vh;border:0;background:#F5F7FA"></iframe>';
 }
@@ -227,7 +237,7 @@ async function loadNovaNetwork(mode='discover',query=''){
   return users;
  }catch(error){frame?.contentWindow?.postMessage({source:'atpay-app',type:'network-error',message:error.message||'Não foi possível carregar a rede.'},location.origin);toast(error.message||'Não foi possível carregar a rede profissional.');return[]}
 }
-function render(){const a=$('app');if(!S.ready){a.innerHTML=`<main class="boot-screen" role="status" aria-label="A preparar o @Pay"><img src="brand-mark.svg?v=2" alt="@Pay" class="boot-logo"><span class="boot-indicator" aria-hidden="true"></span></main>`;return}if(!isNativeApp()&&!S.webEntryDone){try{S.webEntryDone=sessionStorage.getItem('atpay.web-entry')==='1'}catch{S.webEntryDone=false}if(!S.webEntryDone){a.innerHTML=`<main class="web-entry"><img src="brand-mark.svg?v=2" alt="@Pay" class="web-entry-logo"><h1>O teu próximo passo começa aqui.</h1><p>Descobre oportunidades, apresenta propostas e liga-te a profissionais numa só plataforma.</p><div class="web-entry-actions"><button class="btn" data-a="openInstalledApp">Usar a aplicação</button><button class="btn secondary" data-a="continueOnWeb">Continuar na web</button></div><a href="https://play.google.com/store/apps/details?id=com.aquipay.isabstudio" target="_blank" rel="noopener noreferrer">Ainda não tens a aplicação? Instala pela Google Play.</a></main>`;return}}const L=langbar();if(S.biometricLocked){a.innerHTML=L+biometricLockView();return}if(S.shared){a.innerHTML=L+sharedView(S.shared);return}if(S.me&&S.onboarding){a.innerHTML=L+views.onboarding();return}if(S.me?.deletionRequestedAt){a.innerHTML=L+deletionView();return}if(S.me?.accountDeactivated){a.innerHTML=L+deactivatedView();return}if(!S.me||S.v==='reset'){if(S.authChallenge){a.innerHTML=L+twoFactorLoginView();return}if(['home','reg','explore'].includes(S.v)){renderNovaAuth(a,S.v==='reg'?'viewRegister':S.v==='explore'?'viewExplore':'viewLogin');return}if(S.v==='reset'){renderNovaRecovery(a);return}const pub=['doc','notfound'].includes(S.v);a.innerHTML=L+(pub?views[S.v]():auth(false));return}if(S.v==='network'){renderNovaNetwork(a);return}if(S.v==='accountMenu'){renderNovaAccountMenu(a);return}if(S.v==='accessibility'){renderNovaAccessibility(a);return}a.innerHTML=L+(views[S.v]||home)();if(S.v==='pub'){restoreListingDraft();thumbs();loadListingProvinces().then(()=>{updateListingProvinceSelect(S.listingDraft?.province||'');updateListingLocationUI()})}}
+function render(){const a=$('app');if(!S.ready){a.innerHTML=`<main class="boot-screen" role="status" aria-label="A preparar o @Pay"><img src="brand-mark.svg?v=2" alt="@Pay" class="boot-logo"><span class="boot-indicator" aria-hidden="true"></span></main>`;return}if(!isNativeApp()&&!S.webEntryDone){try{S.webEntryDone=sessionStorage.getItem('atpay.web-entry')==='1'}catch{S.webEntryDone=false}if(!S.webEntryDone){a.innerHTML=`<main class="web-entry"><img src="brand-mark.svg?v=2" alt="@Pay" class="web-entry-logo"><h1>O teu próximo passo começa aqui.</h1><p>Descobre oportunidades, apresenta propostas e liga-te a profissionais numa só plataforma.</p><div class="web-entry-actions"><button class="btn" data-a="openInstalledApp">Usar a aplicação</button><button class="btn secondary" data-a="continueOnWeb">Continuar na web</button></div><a href="https://play.google.com/store/apps/details?id=com.aquipay.isabstudio" target="_blank" rel="noopener noreferrer">Ainda não tens a aplicação? Instala pela Google Play.</a></main>`;return}}const L=langbar();if(S.biometricLocked){a.innerHTML=L+biometricLockView();return}if(S.shared){a.innerHTML=L+sharedView(S.shared);return}if(S.me&&S.onboarding){a.innerHTML=L+views.onboarding();return}if(S.me?.deletionRequestedAt){a.innerHTML=L+deletionView();return}if(S.me?.accountDeactivated){a.innerHTML=L+deactivatedView();return}if(!S.me||S.v==='reset'){if(S.authChallenge){a.innerHTML=L+twoFactorLoginView();return}if(['home','reg','explore'].includes(S.v)){renderNovaAuth(a,S.v==='reg'?'viewRegister':S.v==='explore'?'viewExplore':'viewLogin');return}if(S.v==='reset'){renderNovaRecovery(a);return}const pub=['doc','notfound'].includes(S.v);a.innerHTML=L+(pub?views[S.v]():auth(false));return}if(S.v==='network'){renderNovaNetwork(a);return}if(S.v==='proposal'){renderNovaProposal(a);return}if(S.v==='accountMenu'){renderNovaAccountMenu(a);return}if(S.v==='accessibility'){renderNovaAccessibility(a);return}a.innerHTML=L+(views[S.v]||home)();if(S.v==='pub'){restoreListingDraft();thumbs();loadListingProvinces().then(()=>{updateListingProvinceSelect(S.listingDraft?.province||'');updateListingLocationUI()})}}
 const go=v=>{if(v!==S.v){S.navStack=S.navStack||[];S.navStack.push(S.v);if(S.navStack.length>30)S.navStack.shift()}S.v=v;render()};
 function restoreListingDraft(){const d=S.listingDraft||{};for(const [id,key] of [['pt','title'],['pp','price'],['pl','city'],['pd','description']]){const el=$(id);if(el&&d[key]!=null)el.value=d[key]}for(const [id,key] of [['ptipo','kind'],['pcountry','country'],['pmode','workMode'],['preach','reach']]){const el=$(id);if(el&&d[key])el.value=d[key]}}
 let listingProvinceIndex=null;
@@ -533,6 +543,19 @@ window.addEventListener('message',async event=>{
    if(event.data.name==='sync-contacts'){const users=await A.findContacts();if(Array.isArray(users))iframe.contentWindow.postMessage({source:'atpay-app',type:'network-data',users:users.map(u=>({...u,avatarUrl:u.avatar_url?(u.avatar_url.startsWith('http')?u.avatar_url:CFG.apiBase+u.avatar_url):'',professions:(()=>{try{return JSON.parse(u.professions_json||'[]')}catch{return[]}})(),skills:(()=>{try{return JSON.parse(u.skills_json||'[]')}catch{return[]}})()})),tab:S.networkMode||'discover',query:''},location.origin);return}
    if(event.data.name==='close'){A.back();return}
   }catch(error){toast(error.message||'Não foi possível concluir a ação.')}
+ }
+
+
+ if(event.data.source==='atpay-proposal-ui'){
+  const iframe=document.getElementById('novaProposalFrame');if(S.v!=='proposal'||!iframe||frame!==iframe.contentWindow)return;
+  if(event.data.name==='ready'){iframe.contentWindow.postMessage({source:'atpay-app',type:'proposal-data',proposal:novaProposalData()},location.origin);return}
+  if(event.data.name==='close'){A.back();return}
+  if(event.data.name==='submit'){
+   const message=String(d.message||'').trim(),amount=d.amount==null?'':String(d.amount);
+   const msg=$('proposalMessage'),price=$('proposalPrice');if(msg)msg.value=message;if(price)price.value=amount;
+   await A.send({dataset:{id:String(d.listingId||S.activeProposal?.id||'')}});
+   return;
+  }
  }
 
  if(event.data.source==='atpay-accessibility-ui'){
