@@ -1101,3 +1101,7 @@ html,body{overflow-x:hidden}
 .onboard-copy h1{font-weight:700;line-height:1.18;letter-spacing:-.025em}
 .onboard-copy p{font-weight:400;line-height:1.6}
 button,input,textarea,select{font-family:var(--ff)}
+
+/* Ilustrações dos estados vazios de anúncios, propostas e contratos */
+.empty-illustration{display:block;width:min(100%,18rem);height:auto;max-height:14rem;object-fit:contain;margin:0 auto 1.15rem}
+.verified-seal-plus{margin-left:.05rem}
