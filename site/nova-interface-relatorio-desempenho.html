@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>@Pay — Relatório de desempenho (Modelo Oficial UI)</title>
+  <style>
+    /* ==========================================================================
+       AQUIPAY (@PAY) — DESIGN SYSTEM & MODELO DE INTERFACE NATIVA (PRODUÇÃO)
+       --------------------------------------------------------------------------
+       INSTRUÇÕES PARA INTEGRAÇÃO NO REPOSITÓRIO (site/app.css & site/app.js):
+       1. Fonte 100% nativa de cada sistema operacional (zero fontes externas).
+       2. Tema Light Clean unificado (#F5F7FA fundo / #FFFFFF superfícies / #0052FF marca).
+       3. Proibido usar tabelas horizontais largas em mobile (causa corte lateral).
+          Usar sempre o padrão `.metric-list-row` para indicadores comerciais e diários.
+       4. Estado inicial 100% zerado (produção). Alimentar via `window.renderRelatorioDesempenho(data)`.
+       ========================================================================== */
+
+    :root {
+      --bg-app: #F5F7FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EEF2F6;
+      --bg-hover: #F8FAFC;
+
+      --brand-primary: #0052FF;
+      --brand-primary-soft: rgba(0, 82, 255, 0.08);
+      --brand-primary-border: rgba(0, 82, 255, 0.22);
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --border-light: #E2E8F0;
+      --border-subtle: #EDF2F7;
+
+      /* Cores semânticas para distribuição de atividade */
+      --chart-views: #0052FF;
+      --chart-visitors: #0EA5E9;
+      --chart-followers: #10B981;
+      --chart-listings: #F59E0B;
+      --chart-empty: #E2E8F0;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+      --font-native: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-native);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Container mobile-first */
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    /* ==========================================================================
+       1. CABEÇALHO NATIVO UNIFICADO
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      background: var(--bg-subtle);
+      transform: scale(0.96);
+    }
+
+    .topbar-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .refresh-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-native);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .refresh-btn:active {
+      background: var(--bg-subtle);
+      transform: scale(0.97);
+    }
+
+    .refresh-btn.is-loading svg {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ==========================================================================
+       2. CONTEÚDO E FILTRO DE PERÍODO (SEGMENTED CONTROL COMPACTO)
+       ========================================================================== */
+    .content {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .period-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .period-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .segmented-pills {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+    }
+
+    .period-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-native);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .period-pill.active {
+      background: var(--bg-surface);
+      color: var(--brand-primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ==========================================================================
+       3. CABEÇALHOS DE SEÇÃO
+       ========================================================================== */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       4. RESUMO EXECUTIVO — GRADE 2x2 ESTILO UPWORK STATS
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .kpi-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       5. CARD BASE E DISTRIBUIÇÃO DA ATIVIDADE (DONUT + LEGENDA LIMPA)
+       ========================================================================== */
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .distribution-layout {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      flex-shrink: 0;
+    }
+
+    .donut-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .donut-total {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .donut-caption {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    .legend-list {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .legend-label {
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .legend-metrics {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-count {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .legend-pct {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      min-width: 32px;
+      text-align: right;
+    }
+
+    /* ==========================================================================
+       6. DESEMPENHO COMERCIAL — LISTA NATIVA (SUBSTITUI TABELA CORTADA)
+       ========================================================================== */
+    .metric-list-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .metric-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .metric-list-row:last-child {
+      border-bottom: none;
+    }
+
+    .metric-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .metric-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .metric-reading {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .metric-badge-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      min-width: 42px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       7. EVOLUÇÃO DIÁRIA — LISTA NATIVA + ESTADO VAZIO REAL
+       ========================================================================== */
+    .empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 260px;
+    }
+
+    .daily-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .daily-row:last-child {
+      border-bottom: none;
+    }
+
+    .daily-date {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .daily-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .daily-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .daily-bar-track {
+      width: 64px;
+      height: 6px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .daily-bar-fill {
+      height: 100%;
+      background: var(--brand-primary);
+      border-radius: var(--radius-pill);
+    }
+
+    .daily-count {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      min-width: 24px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       8. NOTA METODOLÓGICA DISCRETA (ACORDEÃO NATIVO)
+       ========================================================================== */
+    .footnote-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .footnote-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .footnote-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .footnote-text {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell" id="relatorio-desempenho-view">
+    <!-- Cabeçalho Nativo -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn" id="btn-fechar-relatorio" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <h1 class="topbar-title">Relatório de desempenho</h1>
+      </div>
+
+      <button type="button" class="refresh-btn" id="btn-atualizar-relatorio">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+        <span>Atualizar</span>
+      </button>
+    </header>
+
+    <main class="content">
+      <!-- Filtro de Período Compacto -->
+      <div class="period-bar">
+        <span class="period-label">Período</span>
+        <div class="segmented-pills" role="tablist" aria-label="Selecionar período">
+          <button type="button" class="period-pill active" data-days="7">7 dias</button>
+          <button type="button" class="period-pill" data-days="30">30 dias</button>
+          <button type="button" class="period-pill" data-days="90">90 dias</button>
+        </div>
+      </div>
+
+      <!-- 1. Resumo Executivo -->
+      <section class="section-block" aria-labelledby="sec-resumo">
+        <div class="section-header">
+          <h2 class="section-title" id="sec-resumo">Resumo executivo</h2>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-name">Visualizações</span>
+              <span class="kpi-dot" style="background: var(--chart-views);"></span>
+            </div>
+            <div class="kpi-value" id="kpi-visualizacoes">0</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-name">Visitantes identificados</span>
+              <span class="kpi-dot" style="background: var(--chart-visitors);"></span>
+            </div>
+            <div class="kpi-value" id="kpi-visitantes">0</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-name">Seguidores</span>
+              <span class="kpi-dot" style="background: var(--chart-followers);"></span>
+            </div>
+            <div class="kpi-value" id="kpi-seguidores">0</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-name">Anúncios ativos</span>
+              <span class="kpi-dot" style="background: var(--chart-listings);"></span>
+            </div>
+            <div class="kpi-value" id="kpi-anuncios">0</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. Distribuição da Atividade -->
+      <section class="section-block" aria-labelledby="sec-distribuicao">
+        <div class="section-header">
+          <h2 class="section-title" id="sec-distribuicao">Distribuição da atividade</h2>
+        </div>
+
+        <div class="surface-card">
+          <div class="distribution-layout">
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <!-- Trilha base quando sem dados -->
+                <circle cx="50" cy="50" r="38" fill="none" stroke="var(--chart-empty)" stroke-width="11"></circle>
+                <!-- Segmentos dinâmicos -->
+                <circle id="seg-views" cx="50" cy="50" r="38" fill="none" stroke="var(--chart-views)" stroke-width="11" stroke-dasharray="0 238.76" stroke-linecap="butt"></circle>
+                <circle id="seg-visitors" cx="50" cy="50" r="38" fill="none" stroke="var(--chart-visitors)" stroke-width="11" stroke-dasharray="0 238.76" stroke-linecap="butt"></circle>
+                <circle id="seg-followers" cx="50" cy="50" r="38" fill="none" stroke="var(--chart-followers)" stroke-width="11" stroke-dasharray="0 238.76" stroke-linecap="butt"></circle>
+                <circle id="seg-listings" cx="50" cy="50" r="38" fill="none" stroke="var(--chart-listings)" stroke-width="11" stroke-dasharray="0 238.76" stroke-linecap="butt"></circle>
+              </svg>
+              <div class="donut-center">
+                <span class="donut-total" id="dist-total">0</span>
+                <span class="donut-caption" id="dist-caption">Sem dados neste período</span>
+              </div>
+            </div>
+
+            <div class="legend-list">
+              <div class="legend-row">
+                <div class="legend-left">
+                  <span class="legend-swatch" style="background: var(--chart-views);"></span>
+                  <span class="legend-label">Visualizações</span>
+                </div>
+                <div class="legend-metrics">
+                  <span class="legend-count" id="dist-views-val">0</span>
+                  <span class="legend-pct" id="dist-views-pct">0%</span>
+                </div>
+              </div>
+
+              <div class="legend-row">
+                <div class="legend-left">
+                  <span class="legend-swatch" style="background: var(--chart-visitors);"></span>
+                  <span class="legend-label">Visitantes identif.</span>
+                </div>
+                <div class="legend-metrics">
+                  <span class="legend-count" id="dist-visitors-val">0</span>
+                  <span class="legend-pct" id="dist-visitors-pct">0%</span>
+                </div>
+              </div>
+
+              <div class="legend-row">
+                <div class="legend-left">
+                  <span class="legend-swatch" style="background: var(--chart-followers);"></span>
+                  <span class="legend-label">Seguidores</span>
+                </div>
+                <div class="legend-metrics">
+                  <span class="legend-count" id="dist-followers-val">0</span>
+                  <span class="legend-pct" id="dist-followers-pct">0%</span>
+                </div>
+              </div>
+
+              <div class="legend-row">
+                <div class="legend-left">
+                  <span class="legend-swatch" style="background: var(--chart-listings);"></span>
+                  <span class="legend-label">Anúncios ativos</span>
+                </div>
+                <div class="legend-metrics">
+                  <span class="legend-count" id="dist-listings-val">0</span>
+                  <span class="legend-pct" id="dist-listings-pct">0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Desempenho Comercial (Lista Mobile-First sem corte lateral) -->
+      <section class="section-block" aria-labelledby="sec-comercial">
+        <div class="section-header">
+          <h2 class="section-title" id="sec-comercial">Desempenho comercial</h2>
+        </div>
+
+        <div class="metric-list-card">
+          <div class="metric-list-row">
+            <div class="metric-info">
+              <div class="metric-title">Propostas recebidas</div>
+              <div class="metric-reading">Interesse direto nos teus anúncios</div>
+            </div>
+            <span class="metric-badge-value" id="com-propostas-recebidas">0</span>
+          </div>
+
+          <div class="metric-list-row">
+            <div class="metric-info">
+              <div class="metric-title">Propostas em andamento ou concluídas</div>
+              <div class="metric-reading">Oportunidades convertidas em serviço</div>
+            </div>
+            <span class="metric-badge-value" id="com-propostas-ativas">0</span>
+          </div>
+
+          <div class="metric-list-row">
+            <div class="metric-info">
+              <div class="metric-title">Anúncios ativos</div>
+              <div class="metric-reading">Ofertas atualmente visíveis no @Pay</div>
+            </div>
+            <span class="metric-badge-value" id="com-anuncios-ativos">0</span>
+          </div>
+
+          <div class="metric-list-row">
+            <div class="metric-info">
+              <div class="metric-title">Visitantes identificados</div>
+              <div class="metric-reading">Contas distintas a consultar o teu perfil</div>
+            </div>
+            <span class="metric-badge-value" id="com-visitantes-identificados">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Evolução Diária -->
+      <section class="section-block" aria-labelledby="sec-evolucao">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="sec-evolucao">Evolução diária</h2>
+            <p class="section-subtitle">Visitantes únicos identificados por dia.</p>
+          </div>
+        </div>
+
+        <div class="metric-list-card" id="evolucao-container">
+          <!-- Estado inicial real (sem registos) -->
+          <div class="empty-state" id="evolucao-empty">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+            </div>
+            <p class="empty-text">Ainda não existem registos neste período.</p>
+          </div>
+
+          <!-- Lista preenchida dinamicamente via renderRelatorioDesempenho() -->
+          <div id="evolucao-lista" hidden></div>
+        </div>
+      </section>
+
+      <!-- 5. Nota Metodológica Original (Preservada integralmente em formato limpo) -->
+      <details class="footnote-box" open>
+        <summary class="footnote-summary">
+          <span>Como os indicadores são calculados</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </summary>
+        <p class="footnote-text">
+          O alcance considera contas autenticadas distintas. As visualizações podem incluir visitantes sem sessão iniciada. As tuas próprias visitas não entram nas estatísticas. Indicadores sem histórico histórico temporal refletem o estado atual da conta.
+        </p>
+      </details>
+    </main>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONTRATO DE INTEGRAÇÃO PARA PRODUÇÃO (site/app.js)
+       --------------------------------------------------------------------------
+       Chame `window.renderRelatorioDesempenho(dadosReaisDaApi)` sempre que os
+       dados reais chegarem do endpoint de desempenho do backend.
+
+       Estrutura esperada de `dadosReaisDaApi`:
+       {
+         visualizacoes: Number,
+         visitantesIdentificados: Number,
+         seguidores: Number,
+         anunciosAtivos: Number,
+         propostasRecebidas: Number,
+         propostasEmAndamentoOuConcluidas: Number,
+         evolucaoDiaria: [
+           { data: "08/12", visitantesUnicos: 4 }
+         ]
+       }
+       ========================================================================== */
+
+    (function () {
+      const CIRCUMFERENCE = 2 * Math.PI * 38; // r = 38 => ~238.76
+
+      function formatInt(val) {
+        const n = Number(val);
+        return Number.isFinite(n) && n >= 0 ? Math.round(n).toLocaleString("pt-PT") : "0";
+      }
+
+      function updateDonut(views, visitors, followers, listings) {
+        const total = views + visitors + followers + listings;
+        document.getElementById("dist-total").textContent = formatInt(total);
+        document.getElementById("dist-caption").textContent =
+          total > 0 ? "Total no período" : "Sem dados neste período";
+
+        const items = [
+          { el: "seg-views", valEl: "dist-views-val", pctEl: "dist-views-pct", value: views },
+          { el: "seg-visitors", valEl: "dist-visitors-val", pctEl: "dist-visitors-pct", value: visitors },
+          { el: "seg-followers", valEl: "dist-followers-val", pctEl: "dist-followers-pct", value: followers },
+          { el: "seg-listings", valEl: "dist-listings-val", pctEl: "dist-listings-pct", value: listings }
+        ];
+
+        let accumulatedOffset = 0;
+
+        items.forEach((item) => {
+          const pct = total > 0 ? Math.round((item.value / total) * 100) : 0;
+          const arcLength = total > 0 ? (item.value / total) * CIRCUMFERENCE : 0;
+
+          document.getElementById(item.valEl).textContent = formatInt(item.value);
+          document.getElementById(item.pctEl).textContent = pct + "%";
+
+          const circle = document.getElementById(item.el);
+          circle.setAttribute("stroke-dasharray", `${arcLength} ${CIRCUMFERENCE}`);
+          circle.setAttribute("stroke-dashoffset", `${-accumulatedOffset}`);
+
+          accumulatedOffset += arcLength;
+        });
+      }
+
+      window.renderRelatorioDesempenho = function (data) {
+        const d = data || {};
+        const visualizacoes = Number(d.visualizacoes) || 0;
+        const visitantes = Number(d.visitantesIdentificados) || 0;
+        const seguidores = Number(d.seguidores) || 0;
+        const anuncios = Number(d.anunciosAtivos) || 0;
+        const propostasRecebidas = Number(d.propostasRecebidas) || 0;
+        const propostasAtivas = Number(d.propostasEmAndamentoOuConcluidas) || 0;
+
+        // 1. Resumo Executivo
+        document.getElementById("kpi-visualizacoes").textContent = formatInt(visualizacoes);
+        document.getElementById("kpi-visitantes").textContent = formatInt(visitantes);
+        document.getElementById("kpi-seguidores").textContent = formatInt(seguidores);
+        document.getElementById("kpi-anuncios").textContent = formatInt(anuncios);
+
+        // 2. Distribuição da Atividade
+        updateDonut(visualizacoes, visitantes, seguidores, anuncios);
+
+        // 3. Desempenho Comercial
+        document.getElementById("com-propostas-recebidas").textContent = formatInt(propostasRecebidas);
+        document.getElementById("com-propostas-ativas").textContent = formatInt(propostasAtivas);
+        document.getElementById("com-anuncios-ativos").textContent = formatInt(anuncios);
+        document.getElementById("com-visitantes-identificados").textContent = formatInt(visitantes);
+
+        // 4. Evolução Diária
+        const lista = Array.isArray(d.evolucaoDiaria) ? d.evolucaoDiaria : [];
+        const emptyBox = document.getElementById("evolucao-empty");
+        const listBox = document.getElementById("evolucao-lista");
+
+        if (lista.length === 0) {
+          emptyBox.hidden = false;
+          listBox.hidden = true;
+          listBox.innerHTML = "";
+          return;
+        }
+
+        const maxDay = Math.max(...lista.map((r) => Number(r.visitantesUnicos) || 0), 1);
+        emptyBox.hidden = true;
+        listBox.hidden = false;
+        listBox.innerHTML = lista
+          .map((item) => {
+            const count = Number(item.visitantesUnicos) || 0;
+            const widthPct = Math.round((count / maxDay) * 100);
+            const labelData = String(item.data || "").replace(/[&<>"\']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[ch]));
+            return `
+              <div class="daily-row">
+                <div>
+                  <div class="daily-date">${labelData}</div>
+                  <div class="daily-sub">Visitantes únicos</div>
+                </div>
+                <div class="daily-right">
+                  <div class="daily-bar-track">
+                    <div class="daily-bar-fill" style="width: ${widthPct}%"></div>
+                  </div>
+                  <span class="daily-count">${formatInt(count)}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      };
+
+      // Controle visual das abas de período (dispara evento customizado para o app.js real)
+      document.getElementById('btn-fechar-relatorio')?.addEventListener('click',function(){window.dispatchEvent(new CustomEvent('aquipay:relatorio-close'))});
+      document.querySelectorAll(".period-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".period-pill").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const days = Number(btn.dataset.days) || 7;
+          window.dispatchEvent(new CustomEvent("aquipay:relatorio-periodo", { detail: { days } }));
+        });
+      });
+
+      document.getElementById("btn-atualizar-relatorio").addEventListener("click", function () {
+        const activeBtn = document.querySelector(".period-pill.active");
+        const days = activeBtn ? Number(activeBtn.dataset.days) || 7 : 7;
+        window.dispatchEvent(new CustomEvent("aquipay:relatorio-atualizar", { detail: { days } }));
+      });
+    })();
+  </script>
+
+<script>(function(){const events=["aquipay:relatorio-periodo","aquipay:relatorio-atualizar","aquipay:relatorio-close"];events.forEach(name=>window.addEventListener(name,e=>parent.postMessage({source:'atpay-model',event:name,detail:e.detail||{}},location.origin)));window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.source!=='atpay-app')return;const d=e.data;if(d.type==='render-data'&&typeof window.renderRelatorioDesempenho==='function')window.renderRelatorioDesempenho(d.data);})})();</script>
+</body>
+</html>
