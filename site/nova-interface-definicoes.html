@@ -376,7 +376,22 @@
       pointer-events: none;
       color: var(--text-muted);
     }
-  </style>
+  
+    .accordion-item[hidden] { display: none !important; }
+    .settings-action-list { display: grid; gap: .55rem; padding: .75rem 0 .25rem; }
+    .settings-account-summary { display: grid; gap: .2rem; margin: 0 0 .25rem; padding: .75rem .85rem; border-radius: 12px; background: var(--surface-soft, #f4f6f8); }
+    .settings-account-summary strong { color: var(--text-primary, #20242a); font-size: .94rem; }
+    .settings-account-summary span { color: var(--text-secondary, #68717d); font-size: .8rem; overflow-wrap: anywhere; }
+    .settings-action-row { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3.6rem; padding: .65rem .75rem; border: 1px solid var(--border, #e5e8ec); border-radius: 12px; background: var(--surface, #fff); color: var(--text-primary, #20242a); text-align: left; text-decoration: none; font: inherit; cursor: pointer; }
+    .settings-action-row > span:nth-child(2) { display: grid; flex: 1; min-width: 0; gap: .16rem; }
+    .settings-action-row strong { font-size: .88rem; font-weight: 650; }
+    .settings-action-row small { color: var(--text-secondary, #737c87); font-size: .74rem; line-height: 1.35; }
+    .settings-action-symbol { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; flex: 0 0 2.2rem; border-radius: 10px; background: #eef3ff; color: #2463d8; font-size: 1rem; }
+    .settings-review-icon { background: #fff4d8; color: #b77908; }
+    .settings-review-icon svg { display: block; }
+    .settings-action-row.is-danger { color: #b42318; border-color: #f1d5d2; }
+    .settings-action-row:focus-visible { outline: 3px solid rgba(36,99,216,.3); outline-offset: 2px; }
+</style>
 </head>
 <body>
   <div class="app-screen" id="aquipay-settings-screen">
@@ -675,6 +690,8 @@
         if (data.fontFamily) document.getElementById('select-font-family').value = data.fontFamily;
         if (data.fontSize) document.getElementById('select-font-size').value = data.fontSize;
         if (data.animations) document.getElementById('select-animations').value = data.animations;
+        var googlePlayItem = document.querySelector('[data-accordion="google-play"]');
+        if (googlePlayItem) googlePlayItem.hidden = data.nativeApp !== true;
 
         if (data.panels) {
           if (data.panels.conta != null) document.getElementById('panel-conta').innerHTML = data.panels.conta;
