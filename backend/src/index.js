@@ -140,15 +140,24 @@ async function sendPush(env,sub,payload){
 }
 let fcmAccessToken='',fcmAccessTokenExp=0;
 function decodeB64(value){
-  const s=String(value||'').replace(/-/g,'+').replace(/_/g,'/');
+  const s=String(value||'').replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/');
   return Uint8Array.from(atob(s+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
 }
 async function firebaseCredentials(env){
-  if(!env.FIREBASE_SERVICE_ACCOUNT_B64)throw Error('firebase_secret_missing');
-  const raw=atob(String(env.FIREBASE_SERVICE_ACCOUNT_B64).replace(/\s/g,''));
-  const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
-  const account=JSON.parse(new TextDecoder().decode(bytes));
+  const configured=String(env.FIREBASE_SERVICE_ACCOUNT_B64||'').trim();
+  if(!configured)throw Error('firebase_secret_missing');
+  let jsonText=configured;
+  if(!configured.startsWith('{')){
+    const encoded=configured.replace(/^data:application\/json;base64,/i,'').replace(/^base64:/i,'').replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/');
+    try{
+      const raw=atob(encoded+'='.repeat((4-encoded.length%4)%4));
+      jsonText=new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0)));
+    }catch{throw Error('firebase_secret_encoding_invalid')}
+  }
+  let account;
+  try{account=JSON.parse(jsonText)}catch{throw Error('firebase_credentials_invalid')}
   if(account.type!=='service_account'||!account.project_id||!account.client_email||!account.private_key)throw Error('firebase_credentials_invalid');
+  account.private_key=String(account.private_key).replace(/\\\\n/g,'\n');
   return account;
 }
 async function firebaseAccessToken(account){
