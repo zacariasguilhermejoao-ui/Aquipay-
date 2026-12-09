@@ -157,7 +157,7 @@ async function firebaseCredentials(env){
   let account;
   try{account=JSON.parse(jsonText)}catch{throw Error('firebase_credentials_invalid')}
   if(account.type!=='service_account'||!account.project_id||!account.client_email||!account.private_key)throw Error('firebase_credentials_invalid');
-  account.private_key=String(account.private_key).replace(/\\\\n/g,'\n');
+  account.private_key=String(account.private_key).replace(/\\n/g,'\n');
   return account;
 }
 async function firebaseAccessToken(account){
