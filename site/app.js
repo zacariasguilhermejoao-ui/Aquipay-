@@ -470,6 +470,7 @@ window.addEventListener('message',async event=>{
  if(event.origin!==location.origin||!event.data||event.data.source!=='atpay-auth-ui')return;
  const frame=document.getElementById(S.v==='reset'?'novaRecoveryFrame':'novaAuthFrame');if(!frame||event.source!==frame.contentWindow)return;
  const d=event.data.detail||{},name=event.data.name;
+ if(name==='aquipay:language-change'){setLang(d.lang);return}
  const set=(id,value)=>{const el=$(id);if(el)el.value=value??''};
  try{
   if(name==='aquipay:auth-login'){set('le',d.email);set('lp',d.password);await A.login();return}
