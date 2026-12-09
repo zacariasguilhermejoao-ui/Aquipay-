@@ -685,7 +685,20 @@ html,body{overflow-x:hidden}
 /* Ajuste final de legibilidade da promoção web */
 .app-promo-copy span{max-width:27rem}
 /* Entrada web e promoção da aplicação */
-.web-entry{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.1rem;padding:2rem 1.5rem;text-align:center;background:var(--bg)}.web-entry-logo{width:min(52vw,13rem);height:4rem;object-fit:contain}.web-entry h1{font-size:clamp(1.8rem,7vw,2.5rem);max-width:24rem;line-height:1.12}.web-entry p{max-width:25rem;color:var(--mu);font-size:1rem}.web-entry-actions{display:grid;gap:.7rem;width:100%;max-width:22rem;margin:.5rem 0}.web-entry>a{font-size:.88rem;text-decoration:underline}.app-promo{position:relative;display:flex;align-items:center;gap:.8rem;margin:.6rem .75rem .2rem;padding:.85rem 2.8rem .85rem .9rem;border:1px solid var(--in);border-radius:15px;background:var(--card);box-shadow:var(--sh)}.app-promo-copy{display:grid;gap:.2rem}.app-promo-copy b{font-size:.9rem}.app-promo-copy span{font-size:.78rem;color:var(--mu);line-height:1.35}.app-promo-copy a{font-size:.78rem;font-weight:700}.app-promo-close{position:absolute;right:.45rem;top:.4rem;width:2rem;height:2rem;border:0;border-radius:50%;background:var(--in);color:var(--tx);font-size:1.25rem;cursor:pointer}
+/* Entrada pública @Pay — alinhada ao sistema visual da aplicação */
+.web-entry{width:100%;max-width:30rem;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.35rem;padding:clamp(1.5rem,5vh,3.25rem) 1.5rem calc(2rem + env(safe-area-inset-bottom));text-align:center;background:var(--bg);color:var(--tx);font-family:var(--ff)}
+.web-entry-brand{display:flex;align-items:center;justify-content:center;margin-bottom:.35rem}
+.web-entry-logo{display:block;width:4.75rem;height:4.75rem;object-fit:contain}
+.web-entry-content{display:grid;justify-items:center;gap:.85rem;width:100%}
+.web-entry h1{max-width:23rem;font-family:var(--ff);font-size:clamp(1.8rem,7vw,2.25rem);font-weight:750;letter-spacing:-.045em;line-height:1.12;color:var(--tx)}
+.web-entry p{max-width:24rem;color:var(--mu);font-family:var(--ff);font-size:1rem;font-weight:400;line-height:1.6}
+.web-entry-actions{display:grid;gap:.7rem;width:100%;max-width:22rem;margin:.35rem 0 .15rem}
+.web-entry-actions .btn{min-height:3.25rem;border-radius:.82rem;font-family:var(--ff);font-size:1rem;font-weight:650;letter-spacing:-.01em}
+.web-entry-actions .btn.secondary{min-height:3.1rem;border:1px solid var(--button-neutral-border,#dfe3e7);border-radius:.82rem;background:var(--button-neutral,#f0f2f4);color:var(--button-neutral-text,#30343a);box-shadow:none}
+.web-entry-store{display:inline-flex;align-items:center;justify-content:center;margin-top:.4rem;border-radius:8px;line-height:0;transition:opacity .15s ease}
+.web-entry-store img{display:block;width:180px;height:54px;max-width:100%;object-fit:contain}
+.web-entry-store:active{opacity:.78}
+@media(max-height:700px){.web-entry{gap:1rem;padding-top:1.25rem;padding-bottom:calc(1.25rem + env(safe-area-inset-bottom))}.web-entry-logo{width:3.8rem;height:3.8rem}.web-entry h1{font-size:1.75rem}.web-entry-content{gap:.55rem}}.app-promo{position:relative;display:flex;align-items:center;gap:.8rem;margin:.6rem .75rem .2rem;padding:.85rem 2.8rem .85rem .9rem;border:1px solid var(--in);border-radius:15px;background:var(--card);box-shadow:var(--sh)}.app-promo-copy{display:grid;gap:.2rem}.app-promo-copy b{font-size:.9rem}.app-promo-copy span{font-size:.78rem;color:var(--mu);line-height:1.35}.app-promo-copy a{font-size:.78rem;font-weight:700}.app-promo-close{position:absolute;right:.45rem;top:.4rem;width:2rem;height:2rem;border:0;border-radius:50%;background:var(--in);color:var(--tx);font-size:1.25rem;cursor:pointer}
 
 /* Links oficiais da aplicação: azul sublinhado para indicar navegação */
 .app-promo-copy a,.web-entry>a{color:#1769e0!important;text-decoration:underline!important;text-decoration-thickness:1.5px;text-underline-offset:3px;font-weight:650;cursor:pointer}
