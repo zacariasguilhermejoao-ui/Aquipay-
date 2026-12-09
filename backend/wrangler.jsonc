@@ -40,7 +40,7 @@
   ],
   "triggers": {
     "crons": [
-      "0 * * * *"
+      "*/5 * * * *"
     ]
   },
   "durable_objects": {
