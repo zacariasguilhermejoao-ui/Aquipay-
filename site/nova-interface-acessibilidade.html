@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>@Pay — Acessibilidade (Modelo UI Oficial)</title>
+  <style>
+    /* ==========================================================================
+       AQUIPAY (@Pay) — DESIGN SYSTEM OFICIAL (PADRÃO NATIVO / PRODUÇÃO)
+       --------------------------------------------------------------------------
+       INSTRUÇÕES PARA REPLICAR ESTE MODELO NO REPOSITÓRIO (site/app.css & app.js):
+       1. Tipografia: Usar EXCLUSIVAMENTE a fonte nativa de cada sistema operacional.
+       2. Sem dados simulados: Os valores refletem apenas as preferências reais do
+          dispositivo/utilizador injetadas via window.renderAcessibilidade(prefs).
+       3. Cabeçalho Nativo: Botão '×' à esquerda, título central/alinhado e sem
+          barra redundante de idiomas no topo.
+       4. Switches & Controles: Usar sempre o azul oficial (#0052FF) para estados
+          ativos, evitando botões ou interruptores pretos.
+       ========================================================================== */
+
+    :root {
+      --aq-bg: #F5F7FA;
+      --aq-surface: #FFFFFF;
+      --aq-surface-subtle: #F0F3F8;
+      --aq-border: #E4E8F0;
+      --aq-text-primary: #111827;
+      --aq-text-secondary: #4B5563;
+      --aq-text-muted: #6B7280;
+      --aq-brand: #0052FF;
+      --aq-brand-hover: #0043D1;
+      --aq-brand-soft: #EEF4FF;
+      --aq-switch-off: #D1D5DB;
+      --aq-radius-card: 16px;
+      --aq-radius-control: 10px;
+      --aq-shadow-card: 0 1px 3px rgba(16, 24, 40, 0.04), 0 1px 2px rgba(16, 24, 40, 0.02);
+      --aq-font-native: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--aq-bg);
+      color: var(--aq-text-primary);
+      font-family: var(--aq-font-native);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Container Mobile-First */
+    .aq-screen {
+      min-height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--aq-bg);
+    }
+
+    /* Cabeçalho Nativo Fixo */
+    .aq-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: calc(env(safe-area-inset-top, 0px) + 6px) 16px 6px;
+      background-color: rgba(245, 247, 250, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--aq-border);
+    }
+
+    .aq-icon-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--aq-text-primary);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .aq-icon-btn:active {
+      background-color: var(--aq-surface-subtle);
+    }
+
+    .aq-topbar-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--aq-text-primary);
+    }
+
+    .aq-topbar-spacer {
+      width: 38px;
+      height: 38px;
+    }
+
+    /* Corpo da Tela */
+    .aq-content {
+      flex: 1;
+      padding: 16px 16px calc(env(safe-area-inset-bottom, 16px) + 24px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .aq-intro {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--aq-text-secondary);
+      padding: 0 2px;
+    }
+
+    /* Rótulo de Secção */
+    .aq-section-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .aq-section-label {
+      margin: 0;
+      padding: 0 4px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--aq-text-muted);
+    }
+
+    /* Cartão Agrupado Nativo */
+    .aq-card {
+      background-color: var(--aq-surface);
+      border: 1px solid var(--aq-border);
+      border-radius: var(--aq-radius-card);
+      box-shadow: var(--aq-shadow-card);
+      overflow: hidden;
+    }
+
+    /* Linha com Seletor Alinhado à Direita */
+    .aq-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      min-height: 56px;
+    }
+
+    .aq-row + .aq-row {
+      border-top: 1px solid var(--aq-border);
+    }
+
+    .aq-row-lead {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .aq-row-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--aq-brand-soft);
+      color: var(--aq-brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .aq-row-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .aq-row-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--aq-text-primary);
+      line-height: 1.3;
+    }
+
+    .aq-row-desc {
+      font-size: 13px;
+      color: var(--aq-text-muted);
+      line-height: 1.38;
+    }
+
+    /* Seletor Compacto Estilo Nativo */
+    .aq-select-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .aq-select {
+      appearance: none;
+      -webkit-appearance: none;
+      font-family: var(--aq-font-native);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--aq-text-primary);
+      background-color: var(--aq-surface-subtle);
+      border: 1px solid var(--aq-border);
+      border-radius: var(--aq-radius-control);
+      padding: 8px 32px 8px 12px;
+      min-width: 132px;
+      max-width: 168px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .aq-select:focus {
+      border-color: var(--aq-brand);
+      background-color: var(--aq-surface);
+    }
+
+    .aq-select-chevron {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--aq-text-muted);
+      display: inline-flex;
+    }
+
+    /* Interruptor (Switch) Nativo Azul @Pay */
+    .aq-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .aq-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .aq-switch-track {
+      position: absolute;
+      inset: 0;
+      background-color: var(--aq-switch-off);
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .aq-switch-thumb {
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .aq-switch input:checked + .aq-switch-track {
+      background-color: var(--aq-brand);
+    }
+
+    .aq-switch input:checked ~ .aq-switch-thumb {
+      transform: translateX(20px);
+    }
+
+    .aq-switch input:focus-visible + .aq-switch-track {
+      outline: 2px solid var(--aq-brand);
+      outline-offset: 2px;
+    }
+
+    /* Cartão Informativo de Leitores de Ecrã */
+    .aq-info-card {
+      background-color: var(--aq-surface);
+      border: 1px solid var(--aq-border);
+      border-radius: var(--aq-radius-card);
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: var(--aq-shadow-card);
+    }
+
+    .aq-info-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .aq-info-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--aq-text-primary);
+    }
+
+    .aq-info-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--aq-text-secondary);
+    }
+
+    /* Modo Controlos Maiores (quando ativado pelo utilizador) */
+    .aq-screen[data-large-controls="true"] .aq-row {
+      min-height: 66px;
+      padding-top: 16px;
+      padding-bottom: 16px;
+    }
+
+    .aq-screen[data-large-controls="true"] .aq-select {
+      padding-top: 11px;
+      padding-bottom: 11px;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <main class="aq-screen" id="aq-accessibility-screen" data-large-controls="false">
+    <!-- Cabeçalho Nativo Fixo -->
+    <header class="aq-topbar">
+      <button type="button" class="aq-icon-btn" id="btn-close-accessibility" aria-label="Fechar acessibilidade">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <h1 class="aq-topbar-title">Acessibilidade</h1>
+      <span class="aq-topbar-spacer" aria-hidden="true"></span>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <div class="aq-content">
+      <p class="aq-intro">
+        Adapta a leitura e os controlos do @Pay às tuas necessidades. As escolhas são guardadas neste dispositivo e aplicadas à interface.
+      </p>
+
+      <!-- Secção 1: Visão e Movimento -->
+      <section class="aq-section-group" aria-labelledby="sec-visao-movimento">
+        <h2 class="aq-section-label" id="sec-visao-movimento">Visão e movimento</h2>
+        <div class="aq-card">
+          <!-- Tamanho do texto -->
+          <div class="aq-row">
+            <div class="aq-row-lead">
+              <span class="aq-row-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="4 7 4 4 20 4 20 7"></polyline>
+                  <line x1="9" y1="20" x2="15" y2="20"></line>
+                  <line x1="12" y1="4" x2="12" y2="20"></line>
+                </svg>
+              </span>
+              <div class="aq-row-text">
+                <label class="aq-row-title" for="select-text-size">Tamanho do texto</label>
+              </div>
+            </div>
+            <div class="aq-select-wrap">
+              <select class="aq-select" id="select-text-size" data-pref="textSize">
+                <option value="small">Pequeno</option>
+                <option value="normal" selected>Normal</option>
+                <option value="large">Grande</option>
+                <option value="xlarge">Muito grande</option>
+              </select>
+              <span class="aq-select-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Contraste -->
+          <div class="aq-row">
+            <div class="aq-row-lead">
+              <span class="aq-row-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+                </svg>
+              </span>
+              <div class="aq-row-text">
+                <label class="aq-row-title" for="select-contrast">Contraste</label>
+              </div>
+            </div>
+            <div class="aq-select-wrap">
+              <select class="aq-select" id="select-contrast" data-pref="contrast">
+                <option value="default" selected>Padrão</option>
+                <option value="high">Alto contraste</option>
+              </select>
+              <span class="aq-select-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Movimento e animações -->
+          <div class="aq-row">
+            <div class="aq-row-lead">
+              <span class="aq-row-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </span>
+              <div class="aq-row-text">
+                <label class="aq-row-title" for="select-motion">Movimento e animações</label>
+              </div>
+            </div>
+            <div class="aq-select-wrap">
+              <select class="aq-select" id="select-motion" data-pref="motion">
+                <option value="normal" selected>Animações normais</option>
+                <option value="reduced">Reduzir movimento</option>
+              </select>
+              <span class="aq-select-chevron" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Secção 2: Interação e Foco -->
+      <section class="aq-section-group" aria-labelledby="sec-interacao-foco">
+        <h2 class="aq-section-label" id="sec-interacao-foco">Interação e navegação</h2>
+        <div class="aq-card">
+          <!-- Sublinhar ligações -->
+          <div class="aq-row">
+            <div class="aq-row-lead">
+              <span class="aq-row-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 4v6a6 6 0 0 0 12 0V4"></path>
+                  <line x1="4" y1="20" x2="20" y2="20"></line>
+                </svg>
+              </span>
+              <div class="aq-row-text">
+                <span class="aq-row-title" id="lbl-underline-links">Sublinhar ligações</span>
+                <span class="aq-row-desc">Ajuda a distinguir ligações do texto normal</span>
+              </div>
+            </div>
+            <label class="aq-switch" aria-labelledby="lbl-underline-links">
+              <input type="checkbox" id="toggle-underline-links" data-pref="underlineLinks" />
+              <span class="aq-switch-track"></span>
+              <span class="aq-switch-thumb"></span>
+            </label>
+          </div>
+
+          <!-- Controlos maiores -->
+          <div class="aq-row">
+            <div class="aq-row-lead">
+              <span class="aq-row-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                  <line x1="12" y1="8" x2="12" y2="16"></line>
+                  <line x1="8" y1="12" x2="16" y2="12"></line>
+                </svg>
+              </span>
+              <div class="aq-row-text">
+                <span class="aq-row-title" id="lbl-large-controls">Controlos maiores</span>
+                <span class="aq-row-desc">Aumenta a área de toque dos botões e separadores</span>
+              </div>
+            </div>
+            <label class="aq-switch" aria-labelledby="lbl-large-controls">
+              <input type="checkbox" id="toggle-large-controls" data-pref="largeControls" />
+              <span class="aq-switch-track"></span>
+              <span class="aq-switch-thumb"></span>
+            </label>
+          </div>
+
+          <!-- Realçar elemento selecionado -->
+          <div class="aq-row">
+            <div class="aq-row-lead">
+              <span class="aq-row-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 2"></rect>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </span>
+              <div class="aq-row-text">
+                <span class="aq-row-title" id="lbl-focus-highlight">Realçar elemento selecionado</span>
+                <span class="aq-row-desc">Mostra um contorno mais visível ao navegar com teclado ou tecnologia de apoio</span>
+              </div>
+            </div>
+            <label class="aq-switch" aria-labelledby="lbl-focus-highlight">
+              <input type="checkbox" id="toggle-focus-highlight" data-pref="focusHighlight" />
+              <span class="aq-switch-track"></span>
+              <span class="aq-switch-thumb"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Secção 3: Leitores de Ecrã -->
+      <section class="aq-info-card" aria-labelledby="sec-screen-reader">
+        <span class="aq-row-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="2"></circle>
+            <path d="m5 8 7 2 7-2"></path>
+            <path d="M12 10v5l-3 5"></path>
+            <path d="m12 15 3 5"></path>
+          </svg>
+        </span>
+        <div class="aq-info-body">
+          <h2 class="aq-info-title" id="sec-screen-reader">Compatibilidade com leitores de ecrã</h2>
+          <p class="aq-info-text">
+            O @Pay respeita os recursos de acessibilidade do sistema. No Android, ativa o TalkBack nas definições do dispositivo para navegação e leitura assistida.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       CONTRATO DE INTEGRAÇÃO PARA PRODUÇÃO (site/app.js)
+       --------------------------------------------------------------------------
+       1. Preencher estado guardado no dispositivo:
+          window.renderAcessibilidade({
+            textSize: 'normal',        // 'small' | 'normal' | 'large' | 'xlarge'
+            contrast: 'default',       // 'default' | 'high'
+            motion: 'normal',          // 'normal' | 'reduced'
+            underlineLinks: false,     // boolean
+            largeControls: false,      // boolean
+            focusHighlight: false      // boolean
+          });
+       2. Ouvir alterações feitas pelo utilizador:
+          window.addEventListener('aquipay:accessibility-change', (e) => {
+            console.log(e.detail); // { key, value, state }
+          });
+       3. Ouvir fecho da tela:
+          window.addEventListener('aquipay:accessibility-close', () => { ... });
+       ========================================================================== */
+
+    (function () {
+      const screen = document.getElementById('aq-accessibility-screen');
+      const closeBtn = document.getElementById('btn-close-accessibility');
+
+      const controls = {
+        textSize: document.getElementById('select-text-size'),
+        contrast: document.getElementById('select-contrast'),
+        motion: document.getElementById('select-motion'),
+        underlineLinks: document.getElementById('toggle-underline-links'),
+        largeControls: document.getElementById('toggle-large-controls'),
+        focusHighlight: document.getElementById('toggle-focus-highlight')
+      };
+
+      function getCurrentState() {
+        return {
+          textSize: controls.textSize.value,
+          contrast: controls.contrast.value,
+          motion: controls.motion.value,
+          underlineLinks: controls.underlineLinks.checked,
+          largeControls: controls.largeControls.checked,
+          focusHighlight: controls.focusHighlight.checked
+        };
+      }
+
+      function syncVisualAttributes(state) {
+        screen.dataset.largeControls = state.largeControls ? 'true' : 'false';
+      }
+
+      window.renderAcessibilidade = function (prefs) {
+        if (!prefs || typeof prefs !== 'object') return;
+        if (prefs.textSize && controls.textSize) controls.textSize.value = prefs.textSize;
+        if (prefs.contrast && controls.contrast) controls.contrast.value = prefs.contrast;
+        if (prefs.motion && controls.motion) controls.motion.value = prefs.motion;
+        if (typeof prefs.underlineLinks === 'boolean') controls.underlineLinks.checked = prefs.underlineLinks;
+        if (typeof prefs.largeControls === 'boolean') controls.largeControls.checked = prefs.largeControls;
+        if (typeof prefs.focusHighlight === 'boolean') controls.focusHighlight.checked = prefs.focusHighlight;
+        syncVisualAttributes(getCurrentState());
+      };
+
+      Object.keys(controls).forEach((key) => {
+        const el = controls[key];
+        if (!el) return;
+        el.addEventListener('change', () => {
+          const state = getCurrentState();
+          syncVisualAttributes(state);
+          window.dispatchEvent(new CustomEvent('aquipay:accessibility-change', {
+            detail: {
+              key,
+              value: el.type === 'checkbox' ? el.checked : el.value,
+              state
+            }
+          }));
+        });
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          window.dispatchEvent(new CustomEvent('aquipay:accessibility-close'));
+        });
+      }
+    })();
+  
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.data?.source!=='atpay-app'||event.data.type!=='accessibility-data')return;
+ if(typeof window.renderAcessibilidade==='function')window.renderAcessibilidade(event.data.prefs||{});
+});
+window.addEventListener('aquipay:accessibility-change',event=>parent.postMessage({source:'atpay-accessibility-ui',name:'change',detail:event.detail||{}},location.origin));
+window.addEventListener('aquipay:accessibility-close',()=>parent.postMessage({source:'atpay-accessibility-ui',name:'close'},location.origin));
+parent.postMessage({source:'atpay-accessibility-ui',name:'ready'},location.origin);
+</script>
+</body>
+</html>
