@@ -694,7 +694,7 @@ html,body{overflow-x:hidden}
 .web-entry p{max-width:24rem;color:var(--mu);font-family:var(--ff);font-size:1rem;font-weight:400;line-height:1.6}
 .web-entry-actions{display:grid;gap:.7rem;width:100%;max-width:22rem;margin:.35rem 0 .15rem}
 .web-entry-verification{display:grid;justify-items:center;gap:.45rem;width:100%;max-width:22rem;margin:.15rem 0}
-.web-entry-verification #atpay-turnstile{min-height:65px;display:flex;justify-content:center;align-items:center;width:100%}
+.web-entry-verification #atpay-turnstile{display:flex;flex:0 0 65px;justify-content:center;align-items:center;width:min(100%,300px);max-width:100%;min-width:0;min-height:65px;overflow:visible}.web-entry-verification #atpay-turnstile iframe{display:block;width:100%;max-width:100%;min-height:65px;border:0}
 .web-entry-verification p{min-height:1.2rem;margin:0;color:var(--mu);font-size:.78rem;line-height:1.4;text-align:center}
 .web-entry-actions .btn:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.6)}
 
