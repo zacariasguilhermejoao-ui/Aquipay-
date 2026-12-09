@@ -916,6 +916,8 @@
         window.dispatchEvent(new CustomEvent("aquipay:admin-save-start-plan", { detail: { visible, promoText } }));
       });
 
+      const escapeCampaignText = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
       // API pública para o app.js preencher os dados reais
       window.renderCaixaPresentes = function (data = {}) {
         const isAdmin = Boolean(data.isAdmin);
@@ -956,9 +958,9 @@
           listEl.hidden = false;
           listEl.innerHTML = campaigns.map((c) => `
             <article class="campaign-item">
-              ${c.tag ? `<span class="campaign-badge">${c.tag}</span>` : ""}
-              <strong style="font-size:15px;">${c.title || ""}</strong>
-              <p style="font-size:13px; color:var(--text-secondary);">${c.description || ""}</p>
+              ${c.tag ? `<span class="campaign-badge">${escapeCampaignText(c.tag)}</span>` : ""}
+              <strong style="font-size:15px;">${escapeCampaignText(c.title || "") }</strong>
+              <p style="font-size:13px; color:var(--text-secondary);">${escapeCampaignText(c.description || "") }</p>
             </article>
           `).join("");
         }
