@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AquiPay (@Pay) — Modelo: Modal de Ações da Publicação</title>
+  <style>
+    /* ==========================================================================
+       AQUIPAY (@PAY) — DESIGN SYSTEM OFICIAL (COMPONENTE MODAL ISOLADO)
+       ==========================================================================
+       REGRAS OBRIGATÓRIAS PARA REPLICAÇÃO (ChatGPT / Repositório):
+       1. COMPONENTE ISOLADO: Este modal sobrepõe qualquer tela existente do app
+          sem alterar o layout ou estilos do feed por trás.
+       2. TIPOGRAFIA: Exclusivamente fonte nativa de cada dispositivo/SO.
+       3. HIERARQUIA DE AÇÕES:
+          - Grupo Principal: Ver perfil, Partilhar publicação, Copiar link.
+          - Grupo de Segurança: Denunciar anúncio, Bloquear utilizador (destaque sutil em vermelho).
+       4. ZERO DADOS SIMULADOS: Inicia vazio e recebe o contexto da publicação
+          via window.openAcoesPublicacaoModal({ listingId, userId, title }).
+       ========================================================================== */
+
+    :root {
+      --aq-primary: #0052FF;
+      --aq-primary-soft: rgba(0, 82, 255, 0.08);
+      --aq-surface: #FFFFFF;
+      --aq-surface-subtle: #F6F8FB;
+      --aq-border: #E5E9F0;
+      --aq-border-subtle: #EEF2F6;
+      --aq-text-main: #0F172A;
+      --aq-text-secondary: #475569;
+      --aq-text-muted: #94A3B8;
+      --aq-danger: #DC2626;
+      --aq-danger-soft: rgba(220, 38, 38, 0.08);
+      --aq-backdrop: rgba(15, 23, 42, 0.48);
+
+      --aq-radius-sheet: 22px;
+      --aq-radius-group: 14px;
+      --aq-radius-icon: 10px;
+      --aq-shadow-sheet: 0 -10px 30px rgba(15, 23, 42, 0.14);
+
+      --aq-font-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--aq-font-system);
+      color: var(--aq-text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Overlay do Modal (sobrepõe o app sem alterar o feed) */
+    .aq-sheet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background-color: var(--aq-backdrop);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .aq-sheet-overlay[hidden] {
+      display: none;
+    }
+
+    /* Contentor do Bottom Sheet */
+    .aq-bottom-sheet {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: var(--aq-surface);
+      border-top-left-radius: var(--aq-radius-sheet);
+      border-top-right-radius: var(--aq-radius-sheet);
+      box-shadow: var(--aq-shadow-sheet);
+      padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      animation: aqSheetSlideUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes aqSheetSlideUp {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    /* Alça superior nativa (Drag Handle) */
+    .aq-sheet-handle-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 2px 0 10px;
+    }
+
+    .aq-sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background-color: #CBD5E1;
+    }
+
+    /* Cabeçalho compacto do modal */
+    .aq-sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 2px 12px;
+    }
+
+    .aq-sheet-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .aq-sheet-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--aq-text-main);
+    }
+
+    .aq-sheet-subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--aq-text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .aq-sheet-subtitle:empty {
+      display: none;
+    }
+
+    .aq-sheet-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--aq-border);
+      background-color: var(--aq-surface-subtle);
+      color: var(--aq-text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .aq-sheet-close:active {
+      transform: scale(0.94);
+      background-color: var(--aq-border);
+    }
+
+    /* Grupos de Ações */
+    .aq-action-group {
+      background-color: var(--aq-surface-subtle);
+      border: 1px solid var(--aq-border-subtle);
+      border-radius: var(--aq-radius-group);
+      overflow: hidden;
+    }
+
+    .aq-action-group + .aq-action-group {
+      margin-top: 10px;
+    }
+
+    .aq-action-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--aq-text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .aq-action-item + .aq-action-item {
+      border-top: 1px solid var(--aq-border-subtle);
+    }
+
+    .aq-action-item:active {
+      background-color: rgba(15, 23, 42, 0.05);
+    }
+
+    /* Badge dos Ícones */
+    .aq-action-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--aq-radius-icon);
+      background-color: var(--aq-surface);
+      border: 1px solid var(--aq-border);
+      color: var(--aq-text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .aq-action-icon--primary {
+      background-color: var(--aq-primary-soft);
+      border-color: rgba(0, 82, 255, 0.14);
+      color: var(--aq-primary);
+    }
+
+    .aq-action-label {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .aq-action-chevron {
+      color: var(--aq-text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Ações de Segurança / Moderação */
+    .aq-action-item--danger {
+      color: var(--aq-danger);
+    }
+
+    .aq-action-item--danger .aq-action-icon {
+      background-color: var(--aq-danger-soft);
+      border-color: rgba(220, 38, 38, 0.14);
+      color: var(--aq-danger);
+    }
+
+    .aq-action-item--danger:active {
+      background-color: rgba(220, 38, 38, 0.06);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       MODAL ISOLADO DE AÇÕES DA PUBLICAÇÃO
+       Para integrar no app: renderizar este bloco no <body> e controlar via
+       window.openAcoesPublicacaoModal(contexto) / window.closeAcoesPublicacaoModal().
+       ====================================================================== -->
+  <div id="aqListingActionsOverlay" class="aq-sheet-overlay" role="dialog" aria-modal="true" aria-labelledby="aqListingActionsTitle">
+    <div class="aq-bottom-sheet">
+      <div class="aq-sheet-handle-wrap" aria-hidden="true">
+        <span class="aq-sheet-handle"></span>
+      </div>
+
+      <div class="aq-sheet-header">
+        <div class="aq-sheet-title-wrap">
+          <h2 id="aqListingActionsTitle" class="aq-sheet-title">Opções da publicação</h2>
+          <p id="aqListingActionsSubtitle" class="aq-sheet-subtitle"></p>
+        </div>
+        <button type="button" id="aqListingActionsCloseBtn" class="aq-sheet-close" aria-label="Fechar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Grupo Principal -->
+      <div class="aq-action-group" role="group" aria-label="Ações principais">
+        <button type="button" class="aq-action-item" data-action="view-profile">
+          <span class="aq-action-icon aq-action-icon--primary" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <span class="aq-action-label">Ver perfil</span>
+          <svg class="aq-action-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <button type="button" class="aq-action-item" data-action="share-listing">
+          <span class="aq-action-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+          </span>
+          <span class="aq-action-label">Partilhar publicação</span>
+        </button>
+
+        <button type="button" class="aq-action-item" data-action="copy-link">
+          <span class="aq-action-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+          </span>
+          <span class="aq-action-label">Copiar link</span>
+        </button>
+      </div>
+
+      <!-- Grupo de Segurança -->
+      <div class="aq-action-group" role="group" aria-label="Segurança e moderação">
+        <button type="button" class="aq-action-item aq-action-item--danger" data-action="report-listing">
+          <span class="aq-action-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </span>
+          <span class="aq-action-label">Denunciar anúncio</span>
+        </button>
+
+        <button type="button" class="aq-action-item aq-action-item--danger" data-action="block-user">
+          <span class="aq-action-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </span>
+          <span class="aq-action-label">Bloquear utilizador</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Contrato de integração do Modal de Ações da Publicação (site/app.js)
+     * - Zero dados simulados.
+     * - Mantém o estado da publicação selecionada e emite eventos customizados.
+     */
+    (function () {
+      const overlay = document.getElementById("aqListingActionsOverlay");
+      const subtitleEl = document.getElementById("aqListingActionsSubtitle");
+      const closeBtn = document.getElementById("aqListingActionsCloseBtn");
+      let currentContext = {};
+
+      window.openAcoesPublicacaoModal = function (context = {}) {
+        currentContext = { ...context };
+        subtitleEl.textContent = context.title ? String(context.title) : "";
+        overlay.hidden = false;
+      };
+
+      window.closeAcoesPublicacaoModal = function () {
+        overlay.hidden = true;
+        window.dispatchEvent(new CustomEvent("aquipay:listing-actions-close", {
+          detail: { ...currentContext }
+        }));
+      };
+
+      closeBtn.addEventListener("click", window.closeAcoesPublicacaoModal);
+
+      overlay.addEventListener("click", function (event) {
+        if (event.target === overlay) {
+          window.closeAcoesPublicacaoModal();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !overlay.hidden) {
+          window.closeAcoesPublicacaoModal();
+        }
+      });
+
+      overlay.querySelectorAll(".aq-action-item").forEach(function (button) {
+        button.addEventListener("click", function () {
+          const action = button.getAttribute("data-action");
+          window.dispatchEvent(new CustomEvent("aquipay:listing-action", {
+            detail: {
+              action: action,
+              ...currentContext
+            }
+          }));
+          window.closeAcoesPublicacaoModal();
+        });
+      });
+    })();
+  </script>
+
+<script>(function(){const events=["aquipay:listing-actions-close","aquipay:listing-action"];events.forEach(name=>window.addEventListener(name,e=>parent.postMessage({source:'atpay-model',event:name,detail:e.detail||{}},location.origin)));window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.source!=='atpay-app')return;const d=e.data;if(d.type==='render-data'&&typeof window.openAcoesPublicacaoModal==='function')window.openAcoesPublicacaoModal(d.data);})})();</script>
+</body>
+</html>
