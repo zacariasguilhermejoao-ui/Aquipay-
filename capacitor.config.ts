@@ -23,11 +23,18 @@ const config: CapacitorConfig = {
     },
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert']
+    },
+    StatusBar: {
+      overlaysWebView: false,
+      backgroundColor: '#F5F6F7',
+      style: 'LIGHT'
     }
   },
   android: {
     allowMixedContent: false,
     captureInput: true,
+    // Android 15+ desenha a app por baixo da barra de estado: a margem nativa evita cortes no topo e no teclado.
+    adjustMarginsForEdgeToEdge: 'auto',
     backgroundColor: '#F5F6F7',
     webContentsDebuggingEnabled: false
   }
