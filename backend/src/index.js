@@ -112,7 +112,7 @@ async function googleAuth(req,env){
   return out({user:{id:u.id,name:u.name,email:u.email,deletionRequestedAt:u.deletion_requested_at||null,deletionDueAt:u.deletion_due_at||null},...await session(u.id,env)},created?201:200);
 }
 const PUSH_HOSTS=['googleapis.com','mozilla.com','push.apple.com','windows.com','samsung.com'];
-const PUSH_PREF={proposal:'candidaturas',proposal_status:'candidaturas',rating:'candidaturas',message:'mensagens',call:'mensagens',payment:'pagamentos',payment_confirmed:'pagamentos',work_payment:'pagamentos',post:'novidades',weekly_report:'novidades',daily_tip:'novidades',business_followup:'novidades',plan_offer:'novidades'};
+const PUSH_PREF={proposal:'candidaturas',proposal_status:'candidaturas',rating:'candidaturas',message:'mensagens',call:'mensagens',payment:'pagamentos',payment_confirmed:'pagamentos',work_payment:'pagamentos',plan:'pagamentos',post:'novidades',weekly_report:'novidades',daily_tip:'novidades',business_followup:'novidades',plan_offer:'novidades'};
 const Z=new Uint8Array([0]);
 const cat=(...a)=>{const o=new Uint8Array(a.reduce((t,x)=>t+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
 async function hkdf(salt,ikm,info,len){const k=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},k,len*8))}
@@ -460,7 +460,23 @@ if(p==='/api/calls/ice'&&m==='GET'){
  if(!response.ok||!Array.isArray(data.iceServers))return err('Não foi possível preparar a ligação de voz/vídeo.',503);
  return out({iceServers:data.iceServers});
 }
-if(p==='/api/billing/google/verify'&&m==='POST')return handleGooglePlayBilling(req,env,me);
+if(p==='/api/billing/google/verify'&&m==='POST'){
+ const input=await req.clone().json().catch(()=>({}));
+ const previous=['plus','start'].includes(input.type)?await env.DB.prepare('SELECT product_id,expires_at FROM user_subscriptions WHERE user_id=?').bind(me.id).first():null;
+ const billingResponse=await handleGooglePlayBilling(req,env,me);
+ if(billingResponse.ok){
+  try{
+   const result=await billingResponse.clone().json().catch(()=>({}));
+   if(input.type==='coins'&&result.credited===true){
+    await notice(env,me.id,'payment','Compra confirmada','A tua compra foi confirmada e as moedas foram adicionadas à tua carteira.',{url:'/'});
+   }else if(['plus','start'].includes(input.type)&&result.plusActive===true&&(!previous||previous.product_id!==input.productId||previous.expires_at!==result.expiresAt)){
+    const planName=input.type==='start'?'Start':'Plus',expiry=new Date(result.expiresAt).toLocaleDateString('pt-AO',{timeZone:'Africa/Luanda'});
+    await notice(env,me.id,'plan',`Plano ${planName} ativado`,`A tua subscrição foi confirmada e está ativa até ${expiry}.`,{url:'/'});
+   }
+  }catch(e){console.error('billing notification failed',e)}
+ }
+ return billingResponse;
+}
 
  if(p==='/api/calls/realtime-ticket'&&m==='POST'){
   const ticket=b64(crypto.getRandomValues(new Uint8Array(32)));
@@ -760,6 +776,31 @@ async function runGrowthNotifications(env,now=new Date()){
   if(tip){const cooldownDays=kind==='plan_offer'?14:7,recentTip=await env.DB.prepare("SELECT 1 ok FROM growth_dispatches WHERE user_id=? AND kind=? AND created_at>=datetime('now',?) LIMIT 1").bind(user.id,kind,'-'+cooldownDays+' days').first();if(!recentTip){await env.DB.prepare('INSERT OR IGNORE INTO growth_dispatches(dispatch_key,user_id,kind,created_at) VALUES(?,?,?,?)').bind(tipKey,user.id,kind,now.toISOString()).run();await notice(env,user.id,kind,tip.title,tip.body,{url:tip.url},await digest(tipKey));}}
  }
 }
+async function runSubscriptionNotifications(env,now=new Date()){
+ const nowMs=now.getTime(),nowIso=now.toISOString();
+ const rows=await env.DB.prepare("SELECT user_id,product_id,expires_at FROM user_subscriptions WHERE status='active'").all();
+ for(const row of rows.results||[]){
+  const expiryMs=Date.parse(row.expires_at);
+  if(!Number.isFinite(expiryMs))continue;
+  const planName=row.product_id==='apay_start'?'Start':'Plus';
+  const baseKey='subscription:'+row.user_id+':'+row.expires_at;
+  let suffix='',title='',body='';
+  if(expiryMs<=nowMs){
+   suffix='expired';title=`O teu plano ${planName} terminou`;body='O período da tua subscrição terminou. Consulta os planos disponíveis para voltar a utilizar as vantagens.';
+  }else if(expiryMs-nowMs<=86400000){
+   suffix='expires-1d';title=`O teu plano ${planName} termina em breve`;body='A tua subscrição termina nas próximas 24 horas. Consulta o estado do plano para evitar interrupções.';
+  }else if(expiryMs-nowMs<=259200000){
+   suffix='expires-3d';title=`O teu plano ${planName} está quase a terminar`;body='A tua subscrição termina nos próximos 3 dias. Consulta as opções disponíveis para manter as vantagens.';
+  }else continue;
+  const dispatchKey=baseKey+':'+suffix;
+  const sent=await env.DB.prepare('SELECT 1 ok FROM growth_dispatches WHERE dispatch_key=?').bind(dispatchKey).first();
+  if(!sent){
+   await notice(env,row.user_id,'plan',title,body,{url:'/'},await digest(dispatchKey));
+   await env.DB.prepare('INSERT OR IGNORE INTO growth_dispatches(dispatch_key,user_id,kind,created_at) VALUES(?,?,?,?)').bind(dispatchKey,row.user_id,'plan',nowIso).run();
+  }
+  if(suffix==='expired')await env.DB.prepare("UPDATE user_subscriptions SET status='expired',updated_at=? WHERE user_id=? AND status='active' AND expires_at=?").bind(nowIso,row.user_id,row.expires_at).run();
+ }
+}
 async function purgeExpiredAccounts(env){
  const now=new Date().toISOString(),due=await env.DB.prepare("SELECT id FROM users WHERE status='active' AND deletion_due_at IS NOT NULL AND deletion_due_at<=? ORDER BY deletion_due_at LIMIT 25").bind(now).all();
  for(const row of due.results||[]){
@@ -792,4 +833,4 @@ async function purgeExpiredAccounts(env){
   }catch(e){console.error('account purge failed',id,e)}
  }
 }
-export default {async fetch(req,env,ctx){const origin=req.headers.get('origin'),path=new URL(req.url).pathname,isMcp=path==='/mcp',isOAuth=path.startsWith('/oauth/')||path.startsWith('/.well-known/'),allowedList=[env.APP_ORIGIN,...String(env.EXTRA_ORIGINS||'').split(','),...((isMcp||isOAuth)?['https://chatgpt.com','https://claude.ai','https://claude.com','https://platform.openai.com']:[])].map(x=>x.trim()).filter(Boolean),allowed=allowedList.includes(origin)?origin:(env.APP_ORIGIN||''),cors=origin===allowed?{'access-control-allow-origin':origin,'access-control-allow-headers':'authorization,content-type,mcp-protocol-version,last-event-id','access-control-expose-headers':'WWW-Authenticate,MCP-Protocol-Version,Mcp-Session-Id','access-control-allow-methods':'GET,POST,PATCH,DELETE,OPTIONS','access-control-max-age':'86400','vary':'Origin'}:{};if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});if(origin&&origin!==allowed)return err('Origem não autorizada.',403);try{const oauthResponse=await handleOAuthRequest(req,env);if(oauthResponse){const oh=new Headers(oauthResponse.headers);for(const[k,v]of Object.entries(cors))oh.set(k,v);return new Response(oauthResponse.body,{status:oauthResponse.status,headers:oh})}if(new URL(req.url).pathname==="/mcp"){const mcpResponse=await handleAquiPayMcp(req,env),mcpHeaders=new Headers(mcpResponse.headers);for(const[k,v]of Object.entries(cors))mcpHeaders.set(k,v);return new Response(mcpResponse.body,{status:mcpResponse.status,headers:mcpHeaders});}const r=await api(req,env,ctx),h=new Headers(r.headers);for(const[k,v]of Object.entries(cors))h.set(k,v);h.set('x-content-type-options','nosniff');return r.webSocket?new Response(null,{status:101,webSocket:r.webSocket,headers:h}):new Response(r.body,{status:r.status,headers:h})}catch(e){console.error('Aquipay API',e);return err(e.message==='too_large'?'Pedido demasiado grande.':e instanceof SyntaxError?'JSON inválido.':'Erro interno. Tenta novamente.',e.message==='too_large'?413:500)}},async scheduled(controller,env){await ensureProfileInsights(env);const now=new Date().toISOString();await drainPendingPushes(env,100);if(new Date(now).getUTCMinutes()===0)await runGrowthNotifications(env,new Date(now));await env.DB.prepare("DELETE FROM profile_views WHERE view_date<date('now','-365 days')").run();await env.DB.prepare("DELETE FROM security_events WHERE created_at<datetime('now','-365 days')").run();await env.DB.prepare('DELETE FROM auth_challenges WHERE expires_at<?').bind(now).run();await env.DB.prepare('DELETE FROM call_tickets WHERE expires_at<?').bind(now).run();await env.DB.prepare('DELETE FROM oauth_codes WHERE expires_at<?').bind(now).run();await env.DB.prepare('DELETE FROM oauth_tokens WHERE refresh_expires_at<? OR (revoked_at IS NOT NULL AND revoked_at<?)').bind(now,new Date(Date.now()-60*86400000).toISOString()).run();await purgeExpiredAccounts(env)}};
+export default {async fetch(req,env,ctx){const origin=req.headers.get('origin'),path=new URL(req.url).pathname,isMcp=path==='/mcp',isOAuth=path.startsWith('/oauth/')||path.startsWith('/.well-known/'),allowedList=[env.APP_ORIGIN,...String(env.EXTRA_ORIGINS||'').split(','),...((isMcp||isOAuth)?['https://chatgpt.com','https://claude.ai','https://claude.com','https://platform.openai.com']:[])].map(x=>x.trim()).filter(Boolean),allowed=allowedList.includes(origin)?origin:(env.APP_ORIGIN||''),cors=origin===allowed?{'access-control-allow-origin':origin,'access-control-allow-headers':'authorization,content-type,mcp-protocol-version,last-event-id','access-control-expose-headers':'WWW-Authenticate,MCP-Protocol-Version,Mcp-Session-Id','access-control-allow-methods':'GET,POST,PATCH,DELETE,OPTIONS','access-control-max-age':'86400','vary':'Origin'}:{};if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});if(origin&&origin!==allowed)return err('Origem não autorizada.',403);try{const oauthResponse=await handleOAuthRequest(req,env);if(oauthResponse){const oh=new Headers(oauthResponse.headers);for(const[k,v]of Object.entries(cors))oh.set(k,v);return new Response(oauthResponse.body,{status:oauthResponse.status,headers:oh})}if(new URL(req.url).pathname==="/mcp"){const mcpResponse=await handleAquiPayMcp(req,env),mcpHeaders=new Headers(mcpResponse.headers);for(const[k,v]of Object.entries(cors))mcpHeaders.set(k,v);return new Response(mcpResponse.body,{status:mcpResponse.status,headers:mcpHeaders});}const r=await api(req,env,ctx),h=new Headers(r.headers);for(const[k,v]of Object.entries(cors))h.set(k,v);h.set('x-content-type-options','nosniff');return r.webSocket?new Response(null,{status:101,webSocket:r.webSocket,headers:h}):new Response(r.body,{status:r.status,headers:h})}catch(e){console.error('Aquipay API',e);return err(e.message==='too_large'?'Pedido demasiado grande.':e instanceof SyntaxError?'JSON inválido.':'Erro interno. Tenta novamente.',e.message==='too_large'?413:500)}},async scheduled(controller,env){await ensureProfileInsights(env);const now=new Date().toISOString();await drainPendingPushes(env,100);if(new Date(now).getUTCMinutes()===0){await runGrowthNotifications(env,new Date(now));await runSubscriptionNotifications(env,new Date(now));}await env.DB.prepare("DELETE FROM profile_views WHERE view_date<date('now','-365 days')").run();await env.DB.prepare("DELETE FROM security_events WHERE created_at<datetime('now','-365 days')").run();await env.DB.prepare('DELETE FROM auth_challenges WHERE expires_at<?').bind(now).run();await env.DB.prepare('DELETE FROM call_tickets WHERE expires_at<?').bind(now).run();await env.DB.prepare('DELETE FROM oauth_codes WHERE expires_at<?').bind(now).run();await env.DB.prepare('DELETE FROM oauth_tokens WHERE refresh_expires_at<? OR (revoked_at IS NOT NULL AND revoked_at<?)').bind(now,new Date(Date.now()-60*86400000).toISOString()).run();await purgeExpiredAccounts(env)}};
