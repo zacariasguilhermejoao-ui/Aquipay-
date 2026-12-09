@@ -1071,3 +1071,149 @@ html,body{overflow-x:hidden}
 .pf-name .verified-seal{flex:none;margin-top:.25rem}
 .pf-name .pf-edit{margin-top:-.05rem}
 [data-theme] .form-pro .fd input:focus-visible,[data-theme] .form-pro .fd select:focus-visible,[data-theme] .form-pro .fd textarea:focus-visible{outline:none}
+
+
+/* ===== Design System & Refinamento Visual @Pay ===== */
+:root {
+  --action-blue: #0160FC;
+  --action-blue-hover: #0a54d4;
+  --action-blue-soft: #e8f1ff;
+}
+
+.job-card {
+  padding: 1.1rem 1rem 1.2rem;
+  background: var(--card);
+  border-bottom: 1px solid #e6e9ed;
+}
+.job-client-top {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+  flex: 1;
+}
+.job-client-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.job-client-meta b {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--tx);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.job-client-meta small {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .78rem;
+  color: var(--mu);
+}
+.job-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin: .35rem 0 .65rem;
+}
+.job-price {
+  font-size: 1.22rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  color: #17191c;
+}
+.job-prop-badge {
+  padding: .25rem .6rem;
+  border-radius: 999px;
+  background: var(--action-blue-soft);
+  color: var(--action-blue);
+  font-size: .75rem;
+  font-weight: 700;
+}
+.post-meta .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .3rem .65rem;
+  border-radius: .55rem;
+  background: #f0f2f5;
+  color: #374151;
+  font-size: .76rem;
+  font-weight: 600;
+}
+.post-meta .pill-kind {
+  background: #eef4ff;
+  color: var(--action-blue);
+}
+.post-card .post-proposal {
+  width: 100% !important;
+  min-height: 2.95rem !important;
+  margin-top: .55rem;
+  border-radius: .85rem !important;
+  background: var(--action-blue) !important;
+  color: #fff !important;
+  font-size: .95rem !important;
+  font-weight: 700 !important;
+  box-shadow: 0 3px 10px rgba(1, 96, 252, .2) !important;
+  transition: background .15s ease, transform .1s ease;
+}
+.post-card .post-proposal:hover:not(:disabled) {
+  background: var(--action-blue-hover) !important;
+}
+.post-card .post-proposal:disabled {
+  background: #e5e7eb !important;
+  color: #6b7280 !important;
+  box-shadow: none !important;
+}
+.pill-neg {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+}
+
+/* Carteira, Presentes & Acordeão de Definições */
+.wallet-plus-button,
+.coin-buy-btn,
+.gift-offer-buy {
+  background: var(--action-blue) !important;
+  color: #fff !important;
+}
+.coin-pack.featured {
+  border: 1.5px solid var(--action-blue) !important;
+}
+.settings-accordion {
+  margin-top: .8rem;
+  background: var(--card);
+  border: 1px solid #e6e9ed;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.settings-accordion summary {
+  list-style: none;
+  padding: .9rem 1rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  font-weight: 700;
+  color: var(--tx);
+}
+.settings-accordion summary::-webkit-details-marker {
+  display: none;
+}
+.settings-accordion summary small {
+  font-weight: 400;
+  font-size: .8rem;
+  color: var(--mu);
+}
+.settings-accordion-content {
+  padding: 0 .8rem .8rem;
+  border-top: 1px solid #eef0f2;
+}
+.job-desc input[type="checkbox"]{position:absolute;opacity:0;pointer-events:none}
+.job-desc label{display:inline-block;margin-top:.2rem;color:var(--action-blue);font-weight:650;cursor:pointer}
+.job-desc input[type="checkbox"]:checked~label{display:none}
+.job-desc input[type="checkbox"]:checked~p.post-description{-webkit-line-clamp:unset;display:block}
+.job-desc p.post-description{-webkit-line-clamp:3;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
