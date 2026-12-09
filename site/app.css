@@ -1108,5 +1108,8 @@ button,input,textarea,select{font-family:var(--ff)}
 
 /* Ícones personalizados e contadores de notificações/mensagens */
 .top .top-icon-action{position:relative;overflow:visible;flex:none;color:var(--tx);background:transparent;box-shadow:none}
-.top .top-action-icon{display:block;width:1.5rem;height:1.5rem;object-fit:contain;pointer-events:none}
+.top .top-action-icon{display:block;width:1.8rem;height:1.8rem;object-fit:contain;pointer-events:none}
+.top .top-icon-action{width:2.85rem;min-width:2.85rem;height:2.85rem;min-height:2.85rem;padding:0}
+.chat-peer-av{display:grid;place-items:center;overflow:hidden}
+.chat-peer-av img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .top .notification-badge.badge{position:absolute;top:-.22rem;right:-.28rem;z-index:2;display:flex;align-items:center;justify-content:center;min-width:1.12rem;height:1.12rem;padding:0 .27rem;border:2px solid var(--bg);border-radius:999px;background:#e87982;color:#fff;font-size:.64rem;font-weight:750;line-height:1;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 1px 3px rgba(110,35,43,.16);pointer-events:none}
