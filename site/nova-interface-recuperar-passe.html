@@ -581,6 +581,11 @@
         });
       });
 
+
+      window.addEventListener("message", (event) => {
+        if (event.origin !== window.location.origin || event.data?.source !== "atpay-app" || event.data.type !== "recovery-state") return;
+        if (typeof window.renderRecuperarPasse === "function") window.renderRecuperarPasse(event.data.state || {});
+      });
     })();
   </script>
 </body>
