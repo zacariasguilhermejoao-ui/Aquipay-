@@ -805,7 +805,7 @@
             const unread = Number(t.unreadCount) || 0;
             const avatarInner = t.peerAvatarUrl
               ? `<img src="${escapeHtml(t.peerAvatarUrl)}" alt="" />`
-              : `<span>${escapeHtml(getInitials(t.peerName))}</span>`;
+              : `<img src="avatar-padrao.svg" alt="Avatar padrão" />`;
             const onlineDot = t.online ? `<span class="aq-online-dot"></span>` : '';
             const contextHtml = t.listingTitle
               ? `<div class="aq-thread-context">${escapeHtml(t.listingTitle)}</div>`
@@ -850,7 +850,7 @@
         const avatarEl = document.getElementById('aqChatPeerAvatar');
         avatarEl.innerHTML = conversation.peerAvatarUrl
           ? `<img src="${escapeHtml(conversation.peerAvatarUrl)}" alt="" /><span class="aq-online-dot" ${conversation.online ? '' : 'hidden'}></span>`
-          : `<span>${escapeHtml(getInitials(conversation.peerName))}</span><span class="aq-online-dot" ${conversation.online ? '' : 'hidden'}></span>`;
+          : `<img src="avatar-padrao.svg" alt="Avatar padrão" /><span class="aq-online-dot" ${conversation.online ? '' : 'hidden'}></span>`;
 
         document.getElementById('aqChatPeerName').textContent = conversation.peerName || '';
         const statusEl = document.getElementById('aqChatPeerStatus');
