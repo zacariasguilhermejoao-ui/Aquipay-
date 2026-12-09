@@ -394,7 +394,7 @@
 
     <main class="screen-body">
       <!-- Secção 1: Conta e Subscrições -->
-      <section class="section-group">
+      <section class="section-group" id="account-subscriptions-section">
         <h2 class="section-label">Conta e Subscrições</h2>
         <div class="card">
           <div class="accordion-item" data-accordion="conta">
@@ -612,9 +612,20 @@
       document.querySelectorAll('.accordion-trigger').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var item = btn.closest('.accordion-item');
+          if (!item) return;
           var isOpen = item.classList.toggle('is-open');
           btn.setAttribute('aria-expanded', String(isOpen));
         });
+      });
+
+      // Ações dos painéis dinâmicos são delegadas para continuarem clicáveis após render-data.
+      document.addEventListener('click', function (event) {
+        var action = event.target.closest('[data-settings-action]');
+        if (!action || action.disabled) return;
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent('aquipay:settings-action', {
+          detail: { action: action.getAttribute('data-settings-action') }
+        }));
       });
 
       document.getElementById('btn-close-settings').addEventListener('click', function () {
@@ -677,7 +688,7 @@
 
 <script>
 (function(){
- const events=["aquipay:settings-close","aquipay:use-country-currency","aquipay:save-currency","aquipay:setting-change"];
+ const events=["aquipay:settings-close","aquipay:use-country-currency","aquipay:save-currency","aquipay:setting-change","aquipay:settings-action"];
  events.forEach(function(name){window.addEventListener(name,function(e){parent.postMessage({source:'atpay-model',event:name,detail:e.detail||{}},location.origin);});});
  window.addEventListener('message',function(e){if(e.origin!==location.origin||e.data?.source!=='atpay-app')return;const d=e.data;
  if(d.type==='render-data'&&typeof window.renderDefinicoes==='function')window.renderDefinicoes(d.data);
