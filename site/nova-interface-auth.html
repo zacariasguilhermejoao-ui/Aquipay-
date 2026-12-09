@@ -414,16 +414,25 @@
     }
 
     .aq-legal-note {
+      position: relative;
+      z-index: 5;
       margin: 6px 0 0;
       font-size: 12px;
       line-height: 1.5;
       color: var(--aq-text-secondary);
       max-width: 340px;
+      pointer-events: auto;
     }
 
     .aq-legal-note a {
+      position: relative;
+      z-index: 6;
+      display: inline-block;
       color: var(--aq-primary);
       text-decoration: underline;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
     }
 
     /* Ecrã Explorar / Conhecer Profissionais */
@@ -989,14 +998,19 @@
         window.dispatchEvent(new CustomEvent("aquipay:public-profile-open", { detail: { id: card.getAttribute("data-user-id") } }));
       });
 
-      // Os documentos legais são abertos pela aplicação principal (fora do iframe).
+      // Abre os documentos legais diretamente na aplicação principal.
+      // O listener em captura garante que o toque no link não seja perdido por outros handlers.
       document.addEventListener("click", (event) => {
         const link = event.target.closest("[data-legal]");
         if (!link) return;
-        event.preventDefault();
         const id = link.dataset.legal === "terms" ? "termos" : link.dataset.legal === "privacy" ? "privacidade" : "";
-        if (id) window.dispatchEvent(new CustomEvent("aquipay:legal-open", { detail: { id } }));
-      });
+        if (!id) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ source: "atpay-auth-ui", name: "aquipay:legal-open", detail: { id } }, window.location.origin);
+        }
+      }, true);
 
       // API Pública para integração direta com o site/app.js
       window.AquipayAuthUI = {
@@ -1013,7 +1027,7 @@
         }
       };
       // Encaminha eventos do modelo para o contentor principal da aplicação.
-      const parentEvents = ["aquipay:language-change","aquipay:legal-open","aquipay:auth-login","aquipay:auth-register","aquipay:auth-forgot-password","aquipay:auth-google","aquipay:public-explore-search","aquipay:public-profile-open"];
+      const parentEvents = ["aquipay:language-change","aquipay:auth-login","aquipay:auth-register","aquipay:auth-forgot-password","aquipay:auth-google","aquipay:public-explore-search","aquipay:public-profile-open"];
       parentEvents.forEach((name) => {
         window.addEventListener(name, (event) => {
           if (window.parent && window.parent !== window) {
