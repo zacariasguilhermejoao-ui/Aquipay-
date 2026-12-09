@@ -451,6 +451,18 @@
       border: 1px solid var(--color-primary-border);
     }
 
+    .pro-avatar {
+      overflow: hidden;
+    }
+
+    .pro-avatar img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+    }
+
     .pro-status-dot {
       position: absolute;
       bottom: 1px;
@@ -640,17 +652,7 @@
 
         <h1 class="header-title">Rede profissional</h1>
 
-        <div class="lang-pill-wrapper">
-          <select class="lang-select" aria-label="Idioma">
-            <option value="pt" selected>PT</option>
-            <option value="en">EN</option>
-            <option value="fr">FR</option>
-            <option value="zh">中文</option>
-          </select>
-          <svg class="lang-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </div>
+        <span style="width:36px;height:36px;flex-shrink:0" aria-hidden="true"></span>
       </div>
 
       <!-- Abas Segmented Control -->

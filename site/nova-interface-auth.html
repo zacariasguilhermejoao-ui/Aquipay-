@@ -486,7 +486,6 @@
 
       <div class="aq-brand-header">
         <img class="aq-brand-logo" src="brand-mark.svg" alt="@Pay" onerror="this.style.display='none'" />
-        <h1 class="aq-screen-title">Acede à tua conta</h1>
       </div>
 
       <form class="aq-form-stack" id="formLogin" novalidate>
@@ -745,6 +744,11 @@
           v.hidden = v.id !== viewId;
         });
         window.scrollTo({ top: 0, behavior: "instant" });
+        if (viewId === "viewExplore") {
+          window.dispatchEvent(new CustomEvent("aquipay:public-explore-search", {
+            detail: { query: document.getElementById("exploreSearchInput").value.trim() }
+          }));
+        }
       }
 
       // Navegação pelos links reais da interface
@@ -979,6 +983,12 @@
         }));
       });
 
+      document.getElementById("exploreResultsContainer").addEventListener("click", (e) => {
+        const card = e.target.closest("[data-user-id]");
+        if (!card) return;
+        window.dispatchEvent(new CustomEvent("aquipay:public-profile-open", { detail: { id: card.getAttribute("data-user-id") } }));
+      });
+
       // API Pública para integração direta com o site/app.js
       window.AquipayAuthUI = {
         showView: showAuthView,
@@ -994,7 +1004,7 @@
         }
       };
       // Encaminha eventos do modelo para o contentor principal da aplicação.
-      const parentEvents = ["aquipay:language-change","aquipay:auth-login","aquipay:auth-register","aquipay:auth-forgot-password","aquipay:auth-google","aquipay:public-explore-search"];
+      const parentEvents = ["aquipay:language-change","aquipay:auth-login","aquipay:auth-register","aquipay:auth-forgot-password","aquipay:auth-google","aquipay:public-explore-search","aquipay:public-profile-open"];
       parentEvents.forEach((name) => {
         window.addEventListener(name, (event) => {
           if (window.parent && window.parent !== window) {

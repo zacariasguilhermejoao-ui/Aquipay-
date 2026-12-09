@@ -663,12 +663,6 @@
         <h1 class="topbar-title">Moedas e plano</h1>
       </div>
 
-      <button type="button" class="lang-pill" id="btnLanguageSelector" aria-label="Idioma">
-        <span id="currentLangLabel">PT</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
-      </button>
     </header>
 
     <main class="screen-body">
@@ -1041,10 +1035,6 @@
       window.dispatchEvent(new CustomEvent('aquipay:coins-plan-close'));
     });
 
-    document.getElementById('btnLanguageSelector').addEventListener('click', function () {
-      window.dispatchEvent(new CustomEvent('aquipay:open-language-picker'));
-    });
-
     document.getElementById('btnSubscribePlus').addEventListener('click', function () {
       window.dispatchEvent(new CustomEvent('aquipay:purchase-subscription', {
         detail: { productId: this.getAttribute('data-product-id') }
@@ -1062,7 +1052,7 @@
 
 <script>
 (function(){
- const events=["aquipay:coins-plan-close","aquipay:open-language-picker","aquipay:purchase-subscription","aquipay:purchase-coins"];
+ const events=["aquipay:coins-plan-close","aquipay:purchase-subscription","aquipay:purchase-coins"];
  events.forEach(function(name){window.addEventListener(name,function(e){parent.postMessage({source:'atpay-model',event:name,detail:e.detail||{}},location.origin);});});
  window.addEventListener('message',function(e){if(e.origin!==location.origin||e.data?.source!=='atpay-app')return;const d=e.data;
  if(d.type==='render-data'&&typeof window.renderMoedasEPlano==='function')window.renderMoedasEPlano(d.data);

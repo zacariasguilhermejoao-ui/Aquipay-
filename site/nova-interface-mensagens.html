@@ -749,6 +749,12 @@
       const searchInput = document.getElementById('aqMessagesSearch');
       const chatMessagesContainer = document.getElementById('aqChatMessagesContainer');
       const chatInput = document.getElementById('aqChatInput');
+      chatInput.addEventListener('focus', () => {
+        [120, 320, 600].forEach((ms) => setTimeout(() => {
+          chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+          chatInput.scrollIntoView({ block: 'end' });
+        }, ms));
+      });
       const sendBtn = document.getElementById('btnSendMessage');
 
       function getInitials(name) {

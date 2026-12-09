@@ -676,8 +676,8 @@ function setLang(code) {
   if (d) d.content = T('Trabalhos, produtos e serviços no @Pay');
 }
 function langbar() {
-  return '<div class="langbar" role="group" aria-label="' + T('Idioma') + '">' + LANGS.map(([c, l, n]) =>
-    '<button class="lb' + (c === LANG ? ' on' : '') + '" data-a="lang" data-id="' + c + '" lang="' + (c === 'zh' ? 'zh-CN' : c) + '" aria-label="' + n + '" aria-pressed="' + (c === LANG) + '">' + l + '</button>').join('') + '</div>';
+  return '<div class="langbar"><select class="lang-dd" aria-label="' + T('Idioma') + '">' + LANGS.map(([c, l, n]) =>
+    '<option value="' + c + '"' + (c === LANG ? ' selected' : '') + ' lang="' + (c === 'zh' ? 'zh-CN' : c) + '">' + l + '</option>').join('') + '</select></div>';
 }
 setLang(langPick());
 i18nWatch();
