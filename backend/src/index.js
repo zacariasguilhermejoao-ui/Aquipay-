@@ -723,8 +723,17 @@ const listingDelete=p.match(/^\/api\/listings\/([\w-]+)$/);if(listingDelete&&m==
  return err('Rota não encontrada.',404)
 }
 async function broadcastPost(env,authorId,listingId,title,kind,country='AO',workMode='onsite'){
- const r=await env.DB.prepare("SELECT DISTINCT ps.user_id FROM push_subscriptions ps JOIN users u ON u.id=ps.user_id JOIN profiles p ON p.user_id=u.id WHERE ps.user_id<>? AND u.status='active' AND u.deletion_requested_at IS NULL AND (?='remote' OR COALESCE(p.country,'AO')=?) AND COALESCE(json_extract(ps.prefs,'$.novidades'),0)=1 UNION SELECT DISTINCT ft.user_id FROM fcm_tokens ft JOIN users u ON u.id=ft.user_id JOIN profiles p ON p.user_id=u.id WHERE ft.user_id<>? AND u.status='active' AND u.deletion_requested_at IS NULL AND (?='remote' OR COALESCE(p.country,'AO')=?) AND COALESCE(json_extract(ft.prefs,'$.novidades'),0)=1").bind(authorId,workMode,country,authorId,workMode,country).all();
- const ids=(r.results||[]).map(x=>x.user_id);for(let i=0;i<ids.length;i+=20){await Promise.allSettled(ids.slice(i,i+20).map(async userId=>{const noticeId=await digest('new-listing:'+listingId+':'+userId);await notice(env,userId,'post','Nova oportunidade no @Pay',`${title} · ${kind==='job'?'Trabalho':kind==='product'?'Produto':'Serviço'}`,{url:'/',listingId},noticeId)}));}
+ // O centro de notificações é independente da permissão de push:
+ // todos os utilizadores ativos e elegíveis recebem o registo; notice()
+ // tenta o envio Web Push/FCM apenas quando existe um dispositivo inscrito.
+ const r=await env.DB.prepare("SELECT u.id AS user_id FROM users u JOIN profiles p ON p.user_id=u.id WHERE u.id<>? AND u.status='active' AND u.deletion_requested_at IS NULL AND (?='remote' OR COALESCE(p.country,'AO')=?)").bind(authorId,workMode,country).all();
+ const ids=(r.results||[]).map(x=>x.user_id);
+ for(let i=0;i<ids.length;i+=20){
+  await Promise.allSettled(ids.slice(i,i+20).map(async userId=>{
+   const noticeId=await digest('new-listing:'+listingId+':'+userId);
+   await notice(env,userId,'post','Nova oportunidade no @Pay',`${title} · ${kind==='job'?'Trabalho':kind==='product'?'Produto':'Serviço'}`,{url:'/',listingId},noticeId);
+  }));
+ }
 }
 async function runGrowthNotifications(env,now=new Date()){
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Luanda',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',weekday:'short',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));
