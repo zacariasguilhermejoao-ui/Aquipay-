@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AquiPay (@Pay) — Modelo UI: Enviar Proposta</title>
+  <style>
+    /* ==========================================================================
+       AQUIPAY (@PAY) — DESIGN SYSTEM TOKENS & PADRÃO NATIVO (PRODUÇÃO)
+       Guia para integração no repositório (site/index.html + site/app.js):
+       - Fonte 100% nativa de cada sistema operativo (Android / iOS / Web).
+       - Zero dados simulados: todos os campos e textos iniciam neutros/vazios e
+         são preenchidos via window.renderEnviarProposta(dadosReais).
+       - Moeda oficial: utiliza o asset original /assets/moeda-aquipay.svg (ou
+         caminho equivalente no projeto) no indicador de saldo/custo.
+       ========================================================================== */
+    :root {
+      --aq-bg: #F5F7FA;
+      --aq-surface: #FFFFFF;
+      --aq-surface-subtle: #F8FAFC;
+      --aq-border: #E5E9F0;
+      --aq-border-focus: #0052FF;
+      --aq-text-primary: #111827;
+      --aq-text-secondary: #4B5563;
+      --aq-text-muted: #6B7280;
+      --aq-primary: #0052FF;
+      --aq-primary-hover: #0043D1;
+      --aq-primary-soft: #EEF4FF;
+      --aq-success-soft: #ECFDF5;
+      --aq-success-text: #047857;
+      --aq-radius-card: 16px;
+      --aq-radius-input: 12px;
+      --aq-radius-btn: 12px;
+      --aq-shadow-card: 0 1px 3px rgba(16, 24, 40, 0.04);
+      --aq-shadow-bar: 0 -4px 16px rgba(16, 24, 40, 0.05);
+      --aq-font-native: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--aq-bg);
+      color: var(--aq-text-primary);
+      font-family: var(--aq-font-native);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Container Mobile-First */
+    .aq-screen {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 520px;
+      margin: 0 auto;
+      background-color: var(--aq-bg);
+    }
+
+    /* Cabeçalho Fixo Nativo */
+    .aq-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: calc(56px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 16px 0 8px;
+      background-color: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--aq-border);
+    }
+
+    .aq-icon-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--aq-text-primary);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .aq-icon-btn:active {
+      background-color: #EEF2F6;
+    }
+
+    .aq-header-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--aq-text-primary);
+    }
+
+    .aq-header-spacer {
+      width: 40px;
+      height: 40px;
+    }
+
+    /* Conteúdo Principal */
+    .aq-main {
+      flex: 1;
+      padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Cartão Base */
+    .aq-card {
+      background-color: var(--aq-surface);
+      border: 1px solid var(--aq-border);
+      border-radius: var(--aq-radius-card);
+      padding: 16px;
+      box-shadow: var(--aq-shadow-card);
+    }
+
+    /* Cartão 1: Resumo da Oportunidade (Estilo Upwork Job Context) */
+    .aq-opp-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--aq-primary);
+      background-color: var(--aq-primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .aq-opp-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--aq-text-primary);
+      word-break: break-word;
+    }
+
+    .aq-opp-meta {
+      margin: 0;
+      font-size: 13px;
+      color: var(--aq-text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .aq-opp-meta:empty {
+      display: none;
+    }
+
+    /* Cartão 2: Formulário da Proposta */
+    .aq-section-intro {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--aq-text-secondary);
+    }
+
+    .aq-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .aq-field + .aq-field {
+      margin-top: 16px;
+    }
+
+    .aq-field-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .aq-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--aq-text-primary);
+    }
+
+    .aq-counter {
+      font-size: 12px;
+      color: var(--aq-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .aq-textarea {
+      width: 100%;
+      min-height: 124px;
+      resize: vertical;
+      padding: 12px 14px;
+      border: 1px solid var(--aq-border);
+      border-radius: var(--aq-radius-input);
+      background-color: var(--aq-surface-subtle);
+      color: var(--aq-text-primary);
+      font-family: var(--aq-font-native);
+      font-size: 15px;
+      line-height: 1.45;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .aq-textarea::placeholder,
+    .aq-input::placeholder {
+      color: #9CA3AF;
+    }
+
+    .aq-textarea:focus,
+    .aq-input-group:focus-within {
+      outline: none;
+      border-color: var(--aq-border-focus);
+      background-color: var(--aq-surface);
+      box-shadow: 0 0 0 3px rgba(0, 82, 255, 0.12);
+    }
+
+    /* Campo de Valor com Prefixo de Moeda Integrado */
+    .aq-input-group {
+      display: flex;
+      align-items: center;
+      height: 48px;
+      border: 1px solid var(--aq-border);
+      border-radius: var(--aq-radius-input);
+      background-color: var(--aq-surface-subtle);
+      overflow: hidden;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .aq-currency-prefix {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 0 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--aq-text-secondary);
+      background-color: #EEF2F6;
+      border-right: 1px solid var(--aq-border);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .aq-input {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      padding: 0 14px;
+      font-family: var(--aq-font-native);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--aq-text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .aq-input:focus {
+      outline: none;
+    }
+
+    /* Cartão 3: Estado de Candidaturas Gratuitas / Moeda @Pay */
+    .aq-quota-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background-color: var(--aq-surface);
+      border: 1px solid var(--aq-border);
+      border-radius: var(--aq-radius-card);
+      box-shadow: var(--aq-shadow-card);
+    }
+
+    .aq-quota-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .aq-quota-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--aq-primary-soft);
+      color: var(--aq-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .aq-quota-icon img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .aq-quota-text {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--aq-text-primary);
+      line-height: 1.35;
+    }
+
+    .aq-quota-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--aq-text-muted);
+    }
+
+    .aq-quota-sub:empty {
+      display: none;
+    }
+
+    .aq-quota-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background-color: var(--aq-success-soft);
+      color: var(--aq-success-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .aq-quota-badge:empty {
+      display: none;
+    }
+
+    /* Mensagem de Erro / Feedback de Validação */
+    .aq-feedback {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      background-color: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+    }
+
+    .aq-feedback.is-visible {
+      display: block;
+    }
+
+    /* Rodapé Fixo com Botão Principal */
+    .aq-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--aq-border);
+      box-shadow: var(--aq-shadow-bar);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .aq-footer-inner {
+      max-width: 488px;
+      margin: 0 auto;
+    }
+
+    .aq-btn-primary {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: var(--aq-radius-btn);
+      background-color: var(--aq-primary);
+      color: #FFFFFF;
+      font-family: var(--aq-font-native);
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .aq-btn-primary:hover {
+      background-color: var(--aq-primary-hover);
+    }
+
+    .aq-btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .aq-btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="aq-screen" id="aqProposalScreen" data-listing-id="">
+    <!-- Cabeçalho Fixo -->
+    <header class="aq-header">
+      <button type="button" class="aq-icon-btn" id="aqProposalCloseBtn" aria-label="Fechar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <h1 class="aq-header-title">Enviar proposta</h1>
+      <div class="aq-header-spacer" aria-hidden="true"></div>
+    </header>
+
+    <!-- Corpo da Tela -->
+    <main class="aq-main">
+      <!-- Resumo da Oportunidade (Preenchido pela API real) -->
+      <section class="aq-card" aria-labelledby="aqOppTitle">
+        <span class="aq-opp-label" id="aqOppBadge">Oportunidade</span>
+        <h2 class="aq-opp-title" id="aqOppTitle"></h2>
+        <p class="aq-opp-meta" id="aqOppMeta"></p>
+      </section>
+
+      <!-- Formulário da Proposta -->
+      <form class="aq-card" id="aqProposalForm" novalidate>
+        <p class="aq-section-intro">Apresenta-te e explica como vais realizar este trabalho.</p>
+
+        <div class="aq-field">
+          <div class="aq-field-top">
+            <label class="aq-label" for="aqProposalMessage">A tua mensagem e proposta</label>
+            <span class="aq-counter" id="aqMessageCounter">0 / 1000</span>
+          </div>
+          <textarea
+            id="aqProposalMessage"
+            name="message"
+            class="aq-textarea"
+            maxlength="1000"
+            placeholder="Explica a tua experiência, disponibilidade e como pretendes executar o serviço..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="aq-field">
+          <div class="aq-field-top">
+            <label class="aq-label" for="aqProposalAmount" id="aqAmountLabel">Valor proposto (AOA, opcional)</label>
+          </div>
+          <div class="aq-input-group">
+            <span class="aq-currency-prefix" id="aqCurrencyPrefix">AOA</span>
+            <input
+              id="aqProposalAmount"
+              name="amount"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="any"
+              class="aq-input"
+              placeholder="Ex.: 25000"
+            />
+          </div>
+        </div>
+      </form>
+
+      <!-- Indicador de Candidaturas / Moeda @Pay -->
+      <section class="aq-quota-card" aria-live="polite">
+        <div class="aq-quota-left">
+          <div class="aq-quota-icon" id="aqQuotaIconBox">
+            <img src="assets/moeda-aquipay.svg" alt="Moeda AquiPay" onerror="this.style.display='none'; this.parentElement.innerHTML='<svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot;><circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot;/><path d=&quot;M9 12l2 2 4-4&quot;/></svg>';" />
+          </div>
+          <div>
+            <p class="aq-quota-text" id="aqQuotaStatusText">A verificar candidaturas disponíveis...</p>
+            <p class="aq-quota-sub" id="aqQuotaSubText"></p>
+          </div>
+        </div>
+        <span class="aq-quota-badge" id="aqQuotaBadge"></span>
+      </section>
+
+      <!-- Alerta de Validação / API -->
+      <div class="aq-feedback" id="aqProposalFeedback" role="alert"></div>
+    </main>
+
+    <!-- Barra Fixa Inferior -->
+    <footer class="aq-footer">
+      <div class="aq-footer-inner">
+        <button type="submit" form="aqProposalForm" class="aq-btn-primary" id="aqProposalSubmitBtn">
+          Enviar proposta
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const screenEl = document.getElementById('aqProposalScreen');
+      const closeBtn = document.getElementById('aqProposalCloseBtn');
+      const formEl = document.getElementById('aqProposalForm');
+      const titleEl = document.getElementById('aqOppTitle');
+      const badgeEl = document.getElementById('aqOppBadge');
+      const metaEl = document.getElementById('aqOppMeta');
+      const messageEl = document.getElementById('aqProposalMessage');
+      const counterEl = document.getElementById('aqMessageCounter');
+      const amountLabelEl = document.getElementById('aqAmountLabel');
+      const currencyPrefixEl = document.getElementById('aqCurrencyPrefix');
+      const amountEl = document.getElementById('aqProposalAmount');
+      const quotaTextEl = document.getElementById('aqQuotaStatusText');
+      const quotaSubEl = document.getElementById('aqQuotaSubText');
+      const quotaBadgeEl = document.getElementById('aqQuotaBadge');
+      const feedbackEl = document.getElementById('aqProposalFeedback');
+      const submitBtn = document.getElementById('aqProposalSubmitBtn');
+
+      function updateCounter() {
+        const len = (messageEl.value || '').length;
+        counterEl.textContent = len + ' / 1000';
+      }
+
+      function showFeedback(msg) {
+        if (!msg) {
+          feedbackEl.textContent = '';
+          feedbackEl.classList.remove('is-visible');
+          return;
+        }
+        feedbackEl.textContent = msg;
+        feedbackEl.classList.add('is-visible');
+      }
+
+      messageEl.addEventListener('input', function () {
+        updateCounter();
+        if (feedbackEl.classList.contains('is-visible')) showFeedback('');
+      });
+
+      closeBtn.addEventListener('click', function () {
+        window.dispatchEvent(new CustomEvent('aquipay:proposal-close', {
+          detail: { listingId: screenEl.dataset.listingId || null }
+        }));
+      });
+
+      formEl.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const message = (messageEl.value || '').trim();
+        if (!message) {
+          showFeedback('Escreve uma mensagem explicando a tua proposta antes de enviar.');
+          messageEl.focus();
+          return;
+        }
+        showFeedback('');
+        const rawAmount = (amountEl.value || '').trim();
+        const payload = {
+          listingId: screenEl.dataset.listingId || null,
+          message: message,
+          amount: rawAmount !== '' ? Number(rawAmount) : null,
+          currency: currencyPrefixEl.textContent.trim()
+        };
+
+        window.dispatchEvent(new CustomEvent('aquipay:proposal-submit', { detail: payload }));
+      });
+
+      /**
+       * Contrato público para ligação com o backend real do AquiPay (site/app.js):
+       * @param {Object} data
+       * @param {string|number} [data.listingId]
+       * @param {string} [data.title] - Título real do anúncio
+       * @param {string} [data.category] - Ex.: "Serviço pontual"
+       * @param {string} [data.meta] - Ex.: "Presencial · Luanda"
+       * @param {string} [data.currency] - Ex.: "AOA", "USD", "EUR"
+       * @param {string} [data.defaultMessage] - Mensagem inicial opcional
+       * @param {number|null} [data.freeRemaining] - Candidaturas gratuitas restantes hoje
+       * @param {number|null} [data.freeLimit] - Limite diário gratuito (ex.: 5)
+       * @param {boolean} [data.isPlus] - Se o utilizador tem plano Plus
+       * @param {number} [data.coinCost] - Custo em moedas @Pay se esgotou gratuitas
+       * @param {string} [data.quotaText] - Texto personalizado vindo do backend
+       * @param {boolean} [data.submitting] - Estado de carregamento no botão
+       */
+      window.renderEnviarProposta = function (data) {
+        if (!data || typeof data !== 'object') return;
+
+        if (data.listingId !== undefined && data.listingId !== null) {
+          screenEl.dataset.listingId = String(data.listingId);
+        }
+        if (typeof data.title === 'string') {
+          titleEl.textContent = data.title;
+        }
+        if (typeof data.category === 'string' && data.category.trim()) {
+          badgeEl.textContent = data.category.trim();
+        }
+        if (typeof data.meta === 'string') {
+          metaEl.textContent = data.meta;
+        }
+        if (typeof data.currency === 'string' && data.currency.trim()) {
+          const cur = data.currency.trim().toUpperCase();
+          currencyPrefixEl.textContent = cur;
+          amountLabelEl.textContent = 'Valor proposto (' + cur + ', opcional)';
+        }
+        if (typeof data.defaultMessage === 'string') {
+          messageEl.value = data.defaultMessage;
+          updateCounter();
+        }
+
+        if (typeof data.quotaText === 'string' && data.quotaText.trim()) {
+          quotaTextEl.textContent = data.quotaText.trim();
+          quotaSubEl.textContent = data.quotaSub || '';
+          quotaBadgeEl.textContent = data.quotaBadge || '';
+        } else if (data.isPlus) {
+          quotaTextEl.textContent = 'Candidaturas ilimitadas com AquiPay Plus';
+          quotaSubEl.textContent = 'Sem gasto de moedas nesta candidatura';
+          quotaBadgeEl.textContent = 'PLUS';
+        } else if (typeof data.freeRemaining === 'number') {
+          const rem = Math.max(0, data.freeRemaining);
+          if (rem > 0) {
+            quotaTextEl.textContent = rem + (rem === 1 ? ' candidatura gratuita restante hoje.' : ' candidaturas gratuitas restantes hoje.');
+            quotaSubEl.textContent = 'Sem custo de moedas @Pay';
+            quotaBadgeEl.textContent = typeof data.freeLimit === 'number' ? rem + '/' + data.freeLimit : rem + ' grátis';
+          } else {
+            const cost = typeof data.coinCost === 'number' ? data.coinCost : 1;
+            quotaTextEl.textContent = 'Candidaturas gratuitas de hoje esgotadas';
+            quotaSubEl.textContent = 'Esta candidatura utiliza ' + cost + (cost === 1 ? ' moeda @Pay' : ' moedas @Pay');
+            quotaBadgeEl.textContent = cost + (cost === 1 ? ' moeda' : ' moedas');
+          }
+        }
+
+        if (typeof data.submitting === 'boolean') {
+          submitBtn.disabled = data.submitting;
+          submitBtn.textContent = data.submitting ? 'A enviar...' : 'Enviar proposta';
+        }
+      };
+
+      updateCounter();
+    })();
+  
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.data?.source!=='atpay-app'||event.data.type!=='proposal-data')return;
+ if(typeof window.renderEnviarProposta==='function')window.renderEnviarProposta(event.data.proposal||{});
+});
+window.addEventListener('aquipay:proposal-submit',event=>parent.postMessage({source:'atpay-proposal-ui',name:'submit',detail:event.detail||{}},location.origin));
+window.addEventListener('aquipay:proposal-close',event=>parent.postMessage({source:'atpay-proposal-ui',name:'close',detail:event.detail||{}},location.origin));
+parent.postMessage({source:'atpay-proposal-ui',name:'ready'},location.origin);
+</script>
+</body>
+</html>
