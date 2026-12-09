@@ -563,6 +563,7 @@ window.addEventListener('message',async event=>{
  const frame=document.getElementById(S.v==='reset'?'novaRecoveryFrame':'novaAuthFrame');if(!frame||event.source!==frame.contentWindow)return;
  const d=event.data.detail||{},name=event.data.name;
  if(name==='aquipay:language-change'){setLang(d.lang);return}
+ if(name==='aquipay:legal-open'){const id=String(d.id||'');if(!['termos','privacidade'].includes(id)||!DOCS[id])return;S.doc=id;S.v='doc';history.replaceState(null,'',docUrl(id));render();return}
  const set=(id,value)=>{const el=$(id);if(el)el.value=value??''};
  try{
   if(name==='aquipay:auth-login'){set('le',d.email);set('lp',d.password);await A.login();return}
