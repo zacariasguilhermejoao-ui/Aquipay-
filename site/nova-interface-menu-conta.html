@@ -585,6 +585,14 @@
 
   <script>
 (function(){
+ window.renderMenuConta=function renderMenuConta(user){
+  if(!user||typeof user!=='object')return;
+  const name=document.getElementById('accountUserName'),avatar=document.getElementById('accountAvatar'),verified=document.getElementById('accountVerifiedBadge'),plan=document.getElementById('accountPlanBadge');
+  if(name&&user.name)name.textContent=user.name;
+  if(avatar&&user.avatarUrl){const img=document.createElement('img');img.src=user.avatarUrl;img.alt=user.name||'Avatar';avatar.replaceChildren(img)}
+  if(verified)verified.hidden=!Boolean(user.verified);
+  if(plan&&user.planLabel){plan.textContent=user.planLabel;plan.classList.toggle('is-plus',Boolean(user.isPlus))}
+ };
  const emit=(name,detail={})=>parent.postMessage({source:'atpay-account-ui',name,detail},location.origin);
  window.addEventListener('message',event=>{if(event.origin!==location.origin||event.data?.source!=='atpay-app'||event.data.type!=='account-data')return;if(typeof window.renderMenuConta==='function')window.renderMenuConta(event.data.user||{})});
  document.getElementById('btnCloseAccountMenu')?.addEventListener('click',()=>emit('close'));
