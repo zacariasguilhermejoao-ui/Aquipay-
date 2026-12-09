@@ -1105,3 +1105,8 @@ button,input,textarea,select{font-family:var(--ff)}
 /* Ilustrações dos estados vazios de anúncios, propostas e contratos */
 .empty-illustration{display:block;width:min(100%,18rem);height:auto;max-height:14rem;object-fit:contain;margin:0 auto 1.15rem}
 .verified-seal-plus{margin-left:.05rem}
+
+/* Ícones personalizados e contadores de notificações/mensagens */
+.top .top-icon-action{position:relative;overflow:visible;flex:none;color:var(--tx);background:transparent;box-shadow:none}
+.top .top-action-icon{display:block;width:1.5rem;height:1.5rem;object-fit:contain;pointer-events:none}
+.top .notification-badge.badge{position:absolute;top:-.22rem;right:-.28rem;z-index:2;display:flex;align-items:center;justify-content:center;min-width:1.12rem;height:1.12rem;padding:0 .27rem;border:2px solid var(--bg);border-radius:999px;background:#e87982;color:#fff;font-size:.64rem;font-weight:750;line-height:1;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 1px 3px rgba(110,35,43,.16);pointer-events:none}
