@@ -248,8 +248,13 @@ async function pushTo(env,userId,kind,title,body,data={},notificationId=null,fro
  return sent;
 }
 async function drainPendingPushes(env,limit=100){
- const rows=await env.DB.prepare("SELECT q.notification_id,q.user_id,q.kind,q.title,q.body,q.data_json,p.quiet_enabled,p.quiet_start,p.quiet_end FROM pending_pushes q LEFT JOIN user_preferences p ON p.user_id=q.user_id ORDER BY q.created_at LIMIT ?").bind(limit).all();
+ const rows=await env.DB.prepare("SELECT q.notification_id,q.user_id,q.kind,q.title,q.body,q.data_json,q.attempts,p.quiet_enabled,p.quiet_start,p.quiet_end FROM pending_pushes q LEFT JOIN user_preferences p ON p.user_id=q.user_id ORDER BY q.created_at LIMIT ?").bind(limit).all();
  for(const row of rows.results||[]){
+  if(row.kind==='post'){
+   const newer=await env.DB.prepare("SELECT 1 FROM pending_pushes WHERE user_id=? AND kind='post' AND (created_at>? OR (created_at=? AND notification_id>?)) LIMIT 1").bind(row.user_id,row.created_at,row.created_at,row.notification_id).first();
+   if(newer){await env.DB.prepare('DELETE FROM pending_pushes WHERE notification_id=?').bind(row.notification_id).run();continue;}
+  }
+  if(Number(row.attempts||0)>=10){await env.DB.prepare('DELETE FROM pending_pushes WHERE notification_id=?').bind(row.notification_id).run();continue;}
   if(quietNow(row))continue;
   const active=await env.DB.prepare("SELECT id FROM users WHERE id=? AND status='active' AND deletion_requested_at IS NULL").bind(row.user_id).first();
   if(!active){await env.DB.prepare('DELETE FROM pending_pushes WHERE notification_id=?').bind(row.notification_id).run();continue;}
