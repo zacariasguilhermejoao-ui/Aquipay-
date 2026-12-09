@@ -1003,6 +1003,11 @@
         });
       });
 
+
+      window.addEventListener("message", (event) => {
+        if (event.origin !== window.location.origin || event.data?.source !== "atpay-app") return;
+        if (event.data.type === "show-view" && ["viewLogin", "viewRegister", "viewExplore"].includes(event.data.viewId)) showAuthView(event.data.viewId);
+      });
     })();
   </script>
 </body>
