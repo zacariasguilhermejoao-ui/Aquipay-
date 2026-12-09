@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Aquipay (@Pay) — Modelo UI: Menu da Conta (Tela Única)</title>
+  <style>
+    /* ==========================================================================
+       AQUIPAY (@PAY) — DESIGN SYSTEM & CONTRATO DE PRODUÇÃO (MENU DA CONTA)
+       ==========================================================================
+       REGRAS PARA INTEGRAÇÃO NO REPOSITÓRIO (site/index.html, app.css, app.js):
+       1. TELA ÚNICA (FULL-SCREEN VIEW): Não utilizar bottom-sheet, modal ou overlay
+          desfocado. Esta vista ocupa 100% da viewport com cabeçalho fixo.
+       2. CABEÇALHO NATIVO: Botão fechar (×) obrigatoriamente no canto superior
+          esquerdo, alinhado ao título da vista.
+       3. TIPOGRAFIA NATIVA DO SISTEMA: Usar exclusivamente system-ui / -apple-system /
+          Roboto sem importar fontes externas.
+       4. ÍCONES ORIGINAIS: Manter exatamente os SVGs lineares azuis da marca.
+       5. ZERO DADOS SIMULADOS: O HTML inicia neutro/vazio e é preenchido pela
+          função global `window.renderMenuConta(userData)` no `site/app.js`.
+       ========================================================================== */
+
+    :root {
+      --bg-app: #F5F7FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EEF2F6;
+      --bg-accent-soft: #EBF2FF;
+      --bg-danger-soft: #FEF2F2;
+
+      --brand-primary: #0052FF;
+      --brand-primary-hover: #0043D1;
+      --brand-secondary: #0F172A;
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-danger: #DC2626;
+
+      --border-light: #E2E8F0;
+      --border-subtle: #F1F5F9;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+
+      --font-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-system);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-screen {
+      width: 100%;
+      max-width: 540px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       1. CABEÇALHO FIXO (TELA ÚNICA COM × NO CANTO ESQUERDO)
+       ========================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: calc(env(safe-area-inset-top, 0px) + 6px) 16px 6px 8px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-close-screen {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-close-screen:active {
+      background-color: var(--bg-subtle);
+    }
+
+    .top-bar-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       2. CONTEÚDO PRINCIPAL
+       ========================================================================== */
+    .screen-body {
+      flex: 1;
+      padding: 16px 16px calc(env(safe-area-inset-bottom, 16px) + 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ==========================================================================
+       3. CARTÃO DE PERFIL DO UTILIZADOR
+       ========================================================================== */
+    .profile-hero-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .profile-hero-card:active {
+      background-color: #FAFBFC;
+      transform: scale(0.992);
+    }
+
+    .profile-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-full);
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .profile-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .verified-badge[hidden] {
+      display: none;
+    }
+
+    .profile-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .chevron-icon {
+      color: #94A3B8;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       4. GRUPOS DE NAVEGAÇÃO NATIVOS
+       ========================================================================== */
+    .menu-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    .menu-group {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      background-color: var(--bg-surface);
+      border: none;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+
+    .menu-item:active {
+      background-color: #F8FAFC;
+    }
+
+    .menu-item-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--bg-accent-soft);
+      color: var(--brand-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .menu-item-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .menu-item-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .menu-item-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .menu-item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .plan-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .plan-pill.is-plus {
+      background-color: var(--bg-accent-soft);
+      color: var(--brand-primary);
+    }
+
+    /* ==========================================================================
+       5. AÇÃO DE TERMINAR SESSÃO (VISÍVEL E SEM CORTES)
+       ========================================================================== */
+    .menu-item-danger .menu-item-icon {
+      background-color: var(--bg-danger-soft);
+      color: var(--text-danger);
+    }
+
+    .menu-item-danger .menu-item-title {
+      color: var(--text-danger);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-screen" id="aquipayAccountScreen">
+    <!-- Cabeçalho fixo com × obrigatoriamente no canto esquerdo -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" class="btn-close-screen" id="btnCloseAccountMenu" aria-label="Fechar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <h1 class="top-bar-title" id="accountScreenTitle">Conta</h1>
+      </div>
+    </header>
+
+    <main class="screen-body">
+      <!-- Cartão Principal do Perfil -->
+      <button type="button" class="profile-hero-card" id="btnEditProfile" data-action="edit-profile">
+        <div class="profile-avatar" id="accountAvatar">
+          <!-- Avatar padrão original; substituído por <img> quando user.avatarUrl existir -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2.5c-3.33 0-10 1.67-10 5V22h20v-2.5c0-3.33-6.67-5-10-5z"/>
+          </svg>
+        </div>
+        <div class="profile-info">
+          <div class="profile-name-row">
+            <span class="profile-name" id="accountUserName">—</span>
+            <span class="verified-badge" id="accountVerifiedBadge" hidden title="Perfil verificado">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#0052FF" aria-hidden="true">
+                <path d="M12 2l2.39 2.15 3.16-.39.96 3.04 2.75 1.56-1.08 3.01 1.08 3.01-2.75 1.56-.96 3.04-3.16-.39L12 22l-2.39-2.15-3.16.39-.96-3.04-2.75-1.56 1.08-3.01-1.08-3.01 2.75-1.56.96-3.04 3.16.39L12 2zm-1.2 13.2l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/>
+              </svg>
+            </span>
+          </div>
+          <div class="profile-subtitle" id="accountProfileSubtitle">Ver e editar perfil</div>
+        </div>
+        <span class="chevron-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </span>
+      </button>
+
+      <!-- Seção 1: Atividade Profissional e Plano -->
+      <section class="menu-section" aria-label="Atividade">
+        <h2 class="section-label">Atividade</h2>
+        <div class="menu-group">
+          <button type="button" class="menu-item" data-action="professional-network">
+            <span class="menu-item-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </span>
+            <span class="menu-item-content">
+              <span class="menu-item-title">Rede profissional</span>
+            </span>
+            <span class="menu-item-right">
+              <span class="chevron-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
+            </span>
+          </button>
+
+          <button type="button" class="menu-item" data-action="profile-stats">
+            <span class="menu-item-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+            </span>
+            <span class="menu-item-content">
+              <span class="menu-item-title">Estatísticas do perfil</span>
+            </span>
+            <span class="menu-item-right">
+              <span class="chevron-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
+            </span>
+          </button>
+
+          <button type="button" class="menu-item" data-action="coins-and-plan">
+            <span class="menu-item-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="12" r="6"></circle>
+                <path d="M15 6.8a6 6 0 0 1 0 10.4"></path>
+              </svg>
+            </span>
+            <span class="menu-item-content">
+              <span class="menu-item-title">Moedas e plano</span>
+            </span>
+            <span class="menu-item-right">
+              <span class="plan-pill" id="accountPlanBadge">Free</span>
+              <span class="chevron-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Seção 2: Partilha -->
+      <section class="menu-section" aria-label="Partilha">
+        <h2 class="section-label">Partilha</h2>
+        <div class="menu-group">
+          <button type="button" class="menu-item" data-action="share-profile">
+            <span class="menu-item-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+            </span>
+            <span class="menu-item-content">
+              <span class="menu-item-title">Partilhar perfil</span>
+            </span>
+            <span class="menu-item-right">
+              <span class="chevron-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
+            </span>
+          </button>
+
+          <button type="button" class="menu-item" data-action="copy-profile-link">
+            <span class="menu-item-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+            </span>
+            <span class="menu-item-content">
+              <span class="menu-item-title">Copiar link do perfil</span>
+            </span>
+            <span class="menu-item-right">
+              <span class="chevron-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Seção 3: Preferências e Suporte -->
+      <section class="menu-section" aria-label="Preferências">
+        <h2 class="section-label">Preferências</h2>
+        <div class="menu-group">
+          <button type="button" class="menu-item" data-action="settings">
+            <span class="menu-item-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </span>
+            <span class="menu-item-content">
+              <span class="menu-item-title">Definições</span>
+            </span>
+            <span class="menu-item-right">
+              <span class="chevron-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
+            </span>
+          </button>
+
+          <button type="button" class="menu-item" data-action="accessibility">
+            <span class="menu-item-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </span>
+            <span class="menu-item-content">
+              <span class="menu-item-title">Acessibilidade</span>
+            </span>
+            <span class="menu-item-right">
+              <span class="chevron-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
+            </span>
+          </button>
+
+          <button type="button" class="menu-item" data-action="legal-and-help">
+            <span class="menu-item-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </span>
+            <span class="menu-item-content">
+              <span class="menu-item-title">Legal e ajuda</span>
+            </span>
+            <span class="menu-item-right">
+              <span class="chevron-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Seção 4: Sessão (Sempre visível e sem cortes) -->
+      <section class="menu-section" aria-label="Sessão">
+        <div class="menu-group">
+          <button type="button" class="menu-item menu-item-danger" data-action="logout">
+            <span class="menu-item-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+            </span>
+            <span class="menu-item-content">
+              <span class="menu-item-title">Terminar sessão</span>
+            </span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * Contrato de dados reais para o site/app.js preencher esta tela única:
+     * @param {Object} user
+     * @param {string} user.name - Nome completo do utilizador autenticado
+     * @param {string} [user.avatarUrl] - URL da foto de perfil (opcional)
+     * @param {boolean} [user.verified] - Se o utilizador possui selo verificado
+     * @param {string} [user.planLabel] - Ex.: "Free" ou "Plus"
+     * @param {boolean} [user.isPlus] - Destaca a badge do plano quando true
+     */
+    window.renderMenuConta = function renderMenuConta(user) {
+      if (!user || typeof user !== "object") return;
+
+      const nameEl = document.getElementById("accountUserName");
+      const avatarEl = document.getElementById("accountAvatar");
+      const verifiedEl = document.getElementById("accountVerifiedBadge");
+      const planEl = document.getElementById("accountPlanBadge");
+
+      if (nameEl && user.name) {
+        nameEl.textContent = user.name;
+      }
+
+      if (avatarEl && user.avatarUrl) {
+        const img = document.createElement("img");
+        img.src = user.avatarUrl;
+        img.alt = user.name || "Avatar";
+        avatarEl.innerHTML = "";
+        avatarEl.appendChild(img);
+      }
+
+      if (verifiedEl) {
+        verifiedEl.hidden = !Boolean(user.verified);
+      }
+
+      if (planEl && user.planLabel) {
+        planEl.textContent = user.planLabel;
+        planEl.classList.toggle("is-plus", Boolean(user.isPlus));
+      }
+    };
+
+    // Delegação limpa de eventos para o roteador do site/app.js
+    document.getElementById("btnCloseAccountMenu")?.addEventListener("click", () => {
+      window.dispatchEvent(new CustomEvent("aquipay:account-menu-close"));
+    });
+
+    document.querySelectorAll("[data-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const action = btn.getAttribute("data-action");
+        window.dispatchEvent(
+          new CustomEvent("aquipay:account-menu-action", { detail: { action } })
+        );
+      });
+    });
+  </script>
+</body>
+</html>

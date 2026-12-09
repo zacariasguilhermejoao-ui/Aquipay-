@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>@Pay — Modelo Oficial de Interface (Rede Profissional)</title>
+
+  <!--
+  ==============================================================================
+  ARQUIVO MODELO OFICIAL DE DESIGN SYSTEM & UI — @PAY (AQUIPAY)
+  ==============================================================================
+  INSTRUÇÕES PARA O REPOSITÓRIO / CHATGPT:
+  1. Este arquivo serve como "Golden Reference" (padrão visual e estrutural)
+     para todas as telas do aplicativo @Pay (site/index.html, site/app.css, site/app.js).
+  2. REGRAS ESTRITAS DE DESIGN:
+     - Tipografia: Usar EXCLUSIVAMENTE a fonte nativa de cada sistema operacional
+       (--font-system). Nunca importar Google Fonts externas.
+     - Paleta de Cores: Manter o tema claro limpo (#F4F6FA) com azul primário
+       @Pay (#0057FF) e superfícies brancas (#FFFFFF) com bordas sutis (#E2E8F0).
+     - Ícones: Preservar os ícones SVG vetoriais existentes no projeto (como o
+       selo de verificado oficial) sem alterar seu desenho.
+     - Estrutura de Cards Profissionais (Estilo Upwork):
+       * Cabeçalho com Avatar + Indicador Online, Nome, Selo Verificado e Título
+         Profissional claro (ex: "Eletricista Residencial & Industrial").
+       * Linha de Credibilidade: Avaliação (★), Trabalhos concluídos e Seguidores.
+       * Bio resumida em até 2 linhas (line-clamp: 2).
+       * Chips/Tags de competências técnicas.
+       * Ações proporcionais (altura 38px): Botão secundário ("Ver perfil") +
+         Botão primário ("Seguir" / estado ativo "A seguir").
+  ==============================================================================
+  -->
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS (VARIÁVEIS GLOBAIS @PAY)
+       ========================================================================== */
+    :root {
+      /* Tipografia 100% nativa de cada sistema (Android / iOS / Desktop) */
+      --font-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+
+      /* Cores da Marca @Pay */
+      --color-primary: #0057FF;
+      --color-primary-hover: #0046D1;
+      --color-primary-soft: #EBF2FF;
+      --color-primary-border: #C7DCFF;
+
+      /* Superfícies e Fundos */
+      --bg-app: #F4F6FA;
+      --bg-surface: #FFFFFF;
+      --bg-surface-muted: #F8FAFC;
+      --bg-segment: #E9EEF5;
+
+      /* Textos */
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-on-primary: #FFFFFF;
+
+      /* Bordas e Divisores */
+      --border-subtle: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      /* Status & Destaques */
+      --color-star: #F59E0B;
+      --color-online: #10B981;
+      --color-verified: #0066FF;
+
+      /* Raios de Borda */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+
+      /* Sombras Nativas Sutis */
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      --shadow-segment: 0 1px 3px rgba(15, 23, 42, 0.08);
+
+      /* Espaçamentos & Safe Areas (Capacitor Mobile) */
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE NATIVA
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-system);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* Container Mobile-First (Centralizado em telas grandes, 100% no telemóvel) */
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(24px + var(--safe-bottom));
+    }
+
+    /* ==========================================================================
+       3. CABEÇALHO NATIVO (TOP BAR + SEGMENTED CONTROL)
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 16px 14px;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      background-color: var(--bg-segment);
+      transform: scale(0.95);
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      text-align: center;
+      flex: 1;
+    }
+
+    /* Seletor de Idioma Compacto no Canto Superior */
+    .lang-pill-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--bg-surface-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 5px 24px 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select:focus {
+      border-color: var(--color-primary);
+    }
+
+    .lang-chevron {
+      position: absolute;
+      right: 8px;
+      pointer-events: none;
+      color: var(--text-muted);
+    }
+
+    /* Segmented Control (Abas Nativas: Descobrir / A quem sigo) */
+    .segmented-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--bg-segment);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .segment-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .segment-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--color-primary);
+      box-shadow: var(--shadow-segment);
+    }
+
+    /* ==========================================================================
+       4. ÁREA DE CONTEÚDO, BUSCA E FILTROS
+       ========================================================================== */
+    .app-content {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Barra de Pesquisa Nativa */
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px 0 38px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-soft);
+    }
+
+    /* Chips de Categorias Horizontais */
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      flex: 0 0 auto;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn.active {
+      background-color: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--text-on-primary);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       5. BANNER COMPACTO DE CONTACTOS (ESTILO UTILITÁRIO NATIVO)
+       ========================================================================== */
+    .contacts-banner {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .contacts-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .contacts-icon-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background-color: var(--color-primary-soft);
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .contacts-text {
+      min-width: 0;
+    }
+
+    .contacts-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .contacts-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .btn-sync {
+      flex-shrink: 0;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-primary-border);
+      background-color: var(--color-primary-soft);
+      color: var(--color-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-sync:active {
+      background-color: #DCE8FF;
+    }
+
+    /* ==========================================================================
+       6. CABEÇALHO DE SECÇÃO
+       ========================================================================== */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .section-label {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .section-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       7. CARD PROFISSIONAL (ESTILO UPWORK MARKETPLACE)
+       ========================================================================== */
+    .pro-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pro-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: border-color 0.15s ease;
+    }
+
+    /* Linha Superior: Avatar + Identidade + Especialidade Principal */
+    .pro-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .pro-avatar-wrap {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .pro-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #E8F0FE 0%, #D2E3FC 100%);
+      color: var(--color-primary);
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--color-primary-border);
+    }
+
+    .pro-status-dot {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      width: 11px;
+      height: 11px;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-online);
+      border: 2px solid var(--bg-surface);
+    }
+
+    .pro-identity {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pro-name-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pro-name {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Ícone Oficial Verificado (Mantido Original) */
+    .verified-badge {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pro-headline {
+      margin: 2px 0 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    /* Linha de Credibilidade Estilo Upwork (Nota ★ | Trabalhos | Seguidores) */
+    .pro-metrics {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .metric-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .metric-star {
+      color: var(--color-star);
+      font-weight: 700;
+    }
+
+    .metric-strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .metric-dot {
+      color: var(--border-strong);
+    }
+
+    /* Bio Curta Estilo Proposta Upwork */
+    .pro-bio {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.42;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Tags de Competências (Skills) */
+    .pro-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .skill-tag {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background-color: var(--bg-surface-muted);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Linha de Botões Proporcionais (38px altura) */
+    .pro-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .btn-action {
+      height: 38px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-surface-muted);
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      border: 1px solid var(--color-primary);
+      color: var(--text-on-primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-primary-hover);
+    }
+
+    .btn-primary.following {
+      background-color: var(--color-primary-soft);
+      border-color: var(--color-primary-border);
+      color: var(--color-primary);
+    }
+
+    /* Estado Vazio */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         CABEÇALHO FIXO DA TELA
+         ====================================================================== -->
+    <header class="app-header">
+      <div class="header-top-row">
+        <button type="button" class="icon-btn" aria-label="Fechar" onclick="history.back()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+
+        <h1 class="header-title">Rede profissional</h1>
+
+        <div class="lang-pill-wrapper">
+          <select class="lang-select" aria-label="Idioma">
+            <option value="pt" selected>PT</option>
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+            <option value="zh">中文</option>
+          </select>
+          <svg class="lang-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Abas Segmented Control -->
+      <nav class="segmented-control" role="tablist">
+        <button type="button" class="segment-btn active" data-tab="discover" onclick="switchTab('discover', this)">
+          Descobrir
+        </button>
+        <button type="button" class="segment-btn" data-tab="following" onclick="switchTab('following', this)">
+          A quem sigo
+        </button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         CONTEÚDO PRINCIPAL
+         ====================================================================== -->
+    <main class="app-content">
+      <!-- Barra de Pesquisa -->
+      <div class="search-box">
+        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Pesquisar nome, serviço ou especialidade..."
+          oninput="renderProfessionals()"
+        />
+      </div>
+
+      <!-- Filtros Rápidos por Categoria -->
+      <div class="filter-chips" id="filterChips">
+        <button type="button" class="chip-btn active" data-cat="Todos" onclick="selectCategory('Todos', this)">Todos</button>
+        <button type="button" class="chip-btn" data-cat="Eletricista" onclick="selectCategory('Eletricista', this)">Eletricista</button>
+        <button type="button" class="chip-btn" data-cat="Entregador" onclick="selectCategory('Entregador', this)">Entregador</button>
+        <button type="button" class="chip-btn" data-cat="Manutenção" onclick="selectCategory('Manutenção', this)">Manutenção</button>
+      </div>
+
+      <!-- Banner Compacto de Sincronização de Contactos -->
+      <section class="contacts-banner" aria-label="Sincronizar contactos">
+        <div class="contacts-banner-left">
+          <div class="contacts-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <div class="contacts-text">
+            <h2 class="contacts-title">Encontra quem já conheces</h2>
+            <p class="contacts-subtitle">Os números não ficam guardados no @Pay.</p>
+          </div>
+        </div>
+        <button type="button" class="btn-sync" onclick="syncContacts(this)">
+          Procurar
+        </button>
+      </section>
+
+      <!-- Cabeçalho da Lista -->
+      <div class="section-header">
+        <h3 class="section-label" id="sectionTitle">Profissionais recomendados</h3>
+        <span class="section-count" id="sectionCount">2 disponíveis</span>
+      </div>
+
+      <!-- Lista de Cards Profissionais (Estilo Upwork) -->
+      <section class="pro-list" id="proList" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       LÓGICA DE DEMONSTRAÇÃO INTERATIVA (MODELO PARA INTEGRAÇÃO NO APP.JS)
+       ======================================================================== -->
+  <script>
+    const PROFESSIONALS = [
+      {
+        id: 1,
+        initials: "AD",
+        name: "Adelvio Pedro",
+        verified: true,
+        online: true,
+        headline: "Eletricista Residencial & Entregador Expresso",
+        category: "Eletricista",
+        rating: "4.9",
+        jobs: 28,
+        followers: 14,
+        bio: "Instalações elétricas residenciais, quadros de disjuntores, reparações urgentes e entregas rápidas na cidade.",
+        skills: ["Eletricista", "Instalação elétrica", "Entregador", "Urgências 24h"],
+        following: false
+      },
+      {
+        id: 2,
+        initials: "AD",
+        name: "Adriano",
+        verified: true,
+        online: true,
+        headline: "Técnico Polivalente & Manutenção Geral",
+        category: "Manutenção",
+        rating: "4.8",
+        jobs: 19,
+        followers: 9,
+        bio: "Reparações domésticas, montagem de móveis, canalização básica e apoio técnico rápido sob demanda.",
+        skills: ["Manutenção geral", "Canalização", "Montagem", "Reparações"],
+        following: false
+      },
+      {
+        id: 3,
+        initials: "MC",
+        name: "Mauro Costa",
+        verified: true,
+        online: false,
+        headline: "Estafeta & Logística Urbana",
+        category: "Entregador",
+        rating: "5.0",
+        jobs: 42,
+        followers: 31,
+        bio: "Entregas seguras de encomendas, documentos e compras com rastreamento e confirmação imediata.",
+        skills: ["Entregador", "Encomendas", "Logística", "Pontualidade"],
+        following: true
+      }
+    ];
+
+    let currentTab = "discover";
+    let currentCategory = "Todos";
+
+    /* SVG Oficial de Verificado (Preservado sem alteração) */
+    const VERIFIED_SVG = `
+      <span class="verified-badge" title="Conta verificada">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L14.4 4.1L17.5 3.6L18.6 6.6L21.5 7.9L20.9 11L22.5 13.7L20.3 15.9L20.4 19.1L17.3 19.9L15.7 22.6L12.7 21.5L9.7 22.6L8.1 19.9L5 19.1L5.1 15.9L2.9 13.7L4.5 11L3.9 7.9L6.8 6.6L7.9 3.6L11 4.1L12 2Z" fill="#0066FF"/>
+          <path d="M8.5 12.2L10.8 14.5L15.6 9.7" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    `;
+
+    function switchTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll(".segment-btn").forEach(el => el.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("sectionTitle").textContent =
+        tab === "discover" ? "Profissionais recomendados" : "Profissionais que acompanhas";
+      renderProfessionals();
+    }
+
+    function selectCategory(category, btn) {
+      currentCategory = category;
+      document.querySelectorAll(".chip-btn").forEach(el => el.classList.remove("active"));
+      btn.classList.add("active");
+      renderProfessionals();
+    }
+
+    function toggleFollow(id) {
+      const pro = PROFESSIONALS.find(p => p.id === id);
+      if (!pro) return;
+      pro.following = !pro.following;
+      pro.followers += pro.following ? 1 : -1;
+      renderProfessionals();
+    }
+
+    function syncContacts(btn) {
+      const original = btn.textContent;
+      btn.textContent = "A procurar...";
+      setTimeout(() => {
+        btn.textContent = "Atualizado ✓";
+        setTimeout(() => { btn.textContent = original; }, 1600);
+      }, 600);
+    }
+
+    function renderProfessionals() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const listEl = document.getElementById("proList");
+
+      const filtered = PROFESSIONALS.filter(pro => {
+        const matchesTab = currentTab === "discover" ? true : pro.following;
+        const matchesCat =
+          currentCategory === "Todos" ||
+          pro.category === currentCategory ||
+          pro.skills.some(s => s.toLowerCase().includes(currentCategory.toLowerCase()));
+        const matchesQuery =
+          !query ||
+          pro.name.toLowerCase().includes(query) ||
+          pro.headline.toLowerCase().includes(query) ||
+          pro.skills.some(s => s.toLowerCase().includes(query));
+
+        return matchesTab && matchesCat && matchesQuery;
+      });
+
+      document.getElementById("sectionCount").textContent =
+        `${filtered.length} ${filtered.length === 1 ? "profissional" : "profissionais"}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            Nenhum profissional encontrado com os filtros atuais.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(pro => `
+        <article class="pro-card">
+          <div class="pro-top">
+            <div class="pro-avatar-wrap">
+              <div class="pro-avatar">${pro.initials}</div>
+              ${pro.online ? '<span class="pro-status-dot" title="Disponível agora"></span>' : ''}
+            </div>
+
+            <div class="pro-identity">
+              <div class="pro-name-row">
+                <h4 class="pro-name">${pro.name}</h4>
+                ${pro.verified ? VERIFIED_SVG : ''}
+              </div>
+              <p class="pro-headline">${pro.headline}</p>
+
+              <div class="pro-metrics">
+                <span class="metric-item">
+                  <span class="metric-star">★</span>
+                  <span class="metric-strong">${pro.rating}</span>
+                </span>
+                <span class="metric-dot">•</span>
+                <span class="metric-item">
+                  <span class="metric-strong">${pro.jobs}</span> trabalhos
+                </span>
+                <span class="metric-dot">•</span>
+                <span class="metric-item">
+                  ${pro.followers} ${pro.followers === 1 ? "seguidor" : "seguidores"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <p class="pro-bio">${pro.bio}</p>
+
+          <div class="pro-skills">
+            ${pro.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join("")}
+          </div>
+
+          <div class="pro-actions">
+            <button type="button" class="btn-action btn-secondary" onclick="alert('Abrir perfil de ${pro.name}')">
+              Ver perfil
+            </button>
+            <button
+              type="button"
+              class="btn-action btn-primary ${pro.following ? 'following' : ''}"
+              onclick="toggleFollow(${pro.id})"
+            >
+              ${pro.following ? 'A seguir ✓' : 'Seguir'}
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    renderProfessionals();
+  </script>
+</body>
+</html>

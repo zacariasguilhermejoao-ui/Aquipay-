@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AquiPay (@Pay) — Modelo UI: Moedas e Plano (Produção)</title>
+  <style>
+    /* ==========================================================================
+       AQUIPAY (@PAY) — DESIGN SYSTEM OFICIAL (PRODUÇÃO)
+       TELA MODELO: MOEDAS E PLANO (CARTEIRA + ASSINATURA + PACOTES)
+       INSTRUÇÕES PARA REPLICAR NAS OUTRAS TELAS:
+       1. Fonte 100% nativa de cada sistema (sem fontes externas).
+       2. A moeda oficial do AquiPay vem sempre de `moeda-aquipay.svg` (com fallback SVG idêntico).
+       3. ZERO dados simulados no estado inicial: todos os valores reais vêm de
+          `window.renderMoedasEPlano(dadosReais)` conectado ao `site/js/purchases.js` e API.
+       4. Botões principais sempre no azul oficial `--brand-primary` (#0052FF).
+       ========================================================================== */
+
+    :root {
+      --bg-app: #F5F7FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EEF2F6;
+      --bg-brand-tint: #EDF4FF;
+      --bg-coin-tint: #F3EEFF;
+
+      --brand-primary: #0052FF;
+      --brand-primary-hover: #0043D1;
+      --brand-primary-soft: rgba(0, 82, 255, 0.10);
+      --brand-coin: #6D28D9;
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --status-success-bg: #DCFCE7;
+      --status-success-text: #15803D;
+      --status-warning-bg: #FEF3C7;
+      --status-warning-text: #B45309;
+      --status-error-bg: #FEE2E2;
+      --status-error-text: #B91C1C;
+
+      --border-light: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      --shadow-highlight: 0 6px 18px rgba(0, 82, 255, 0.08);
+
+      --font-native: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-native);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-screen {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    /* ==========================================================================
+       1. CABEÇALHO NATIVO UNIFICADO (PADRÃO AQUIPAY)
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 16px;
+      background-color: rgba(245, 247, 250, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      background-color: var(--bg-subtle);
+    }
+
+    .topbar-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-native);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lang-pill:active {
+      background-color: var(--bg-subtle);
+    }
+
+    /* ==========================================================================
+       2. CONTAINER PRINCIPAL E CARTÃO DE SALDO DA MOEDA AQUIPAY
+       ========================================================================== */
+    .screen-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .wallet-hero {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wallet-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .coin-wrapper {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-coin-tint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .coin-wrapper img,
+    .coin-wrapper svg {
+      width: 34px;
+      height: 34px;
+      display: block;
+    }
+
+    .wallet-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .wallet-balance-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .wallet-balance-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .wallet-balance-unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .plan-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .plan-status-badge.is-plus {
+      background-color: var(--bg-brand-tint);
+      color: var(--brand-primary);
+    }
+
+    /* ==========================================================================
+       3. CARTÕES DE PLANOS (GRATUITO & AQUIPAY PLUS)
+       ========================================================================== */
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 4px;
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-plus {
+      border: 1.5px solid var(--brand-primary);
+      box-shadow: var(--shadow-highlight);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .card-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .card-eyebrow.brand {
+      color: var(--brand-primary);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-active {
+      background-color: var(--status-success-bg);
+      color: var(--status-success-text);
+    }
+
+    .pill-plus {
+      background-color: var(--bg-brand-tint);
+      color: var(--brand-primary);
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    /* Barras de progresso de limites (Plano Gratuito) */
+    .usage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .usage-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .usage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+    }
+
+    .usage-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .usage-count {
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background-color: var(--brand-primary);
+      transition: width 0.3s ease;
+    }
+
+    .usage-footnote {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Benefícios e Preço Dinâmico do AquiPay Plus */
+    .plus-benefits {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .plus-benefits li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .plus-benefits svg {
+      color: var(--brand-primary);
+      flex-shrink: 0;
+    }
+
+    .plus-price-box {
+      background-color: var(--bg-app);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .plus-price-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .plus-price-period {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: var(--radius-md);
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      font-family: var(--font-native);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:active {
+      background-color: var(--brand-primary-hover);
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .fine-print {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       4. GRADE DE PACOTES DE MOEDAS (2 COLUNAS COMPACTAS)
+       ========================================================================== */
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pkg-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 14px 12px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+    }
+
+    .pkg-card.is-featured {
+      border: 1.5px solid var(--brand-primary);
+      background: linear-gradient(180deg, #F7FAFF 0%, #FFFFFF 45%);
+    }
+
+    .pkg-top {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pkg-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 30px;
+    }
+
+    .pkg-coin {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .pkg-coin img,
+    .pkg-coin svg {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+
+    .pkg-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .pkg-tag-bonus {
+      background-color: var(--bg-coin-tint);
+      color: var(--brand-coin);
+    }
+
+    .pkg-tag-best {
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+    }
+
+    .pkg-amount {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    .pkg-unit-price {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .pkg-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .pkg-price-line {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pkg-price-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .pkg-price-value {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-buy-pkg {
+      width: 100%;
+      height: 36px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      font-family: var(--font-native);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-buy-pkg:active {
+      background-color: var(--brand-primary-hover);
+      transform: scale(0.98);
+    }
+
+    /* ==========================================================================
+       5. BANNER DE ESTADO DO CATÁLOGO GOOGLE PLAY & NOTA LEGAL
+       ========================================================================== */
+    .catalog-alert {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--status-warning-bg);
+      color: var(--status-warning-text);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .catalog-alert.is-visible {
+      display: flex;
+    }
+
+    .catalog-alert svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .legal-footer {
+      padding: 4px 8px 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-screen" id="aquipayCoinsPlanScreen">
+    <!-- CABEÇALHO UNIFICADO -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn" id="btnCloseCoinsPlan" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <h1 class="topbar-title">Moedas e plano</h1>
+      </div>
+
+      <button type="button" class="lang-pill" id="btnLanguageSelector" aria-label="Idioma">
+        <span id="currentLangLabel">PT</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+    </header>
+
+    <main class="screen-body">
+      <!-- 1. SALDO DISPONÍVEL COM A MOEDA OFICIAL DO AQUIPAY -->
+      <section class="wallet-hero" aria-label="Saldo da carteira">
+        <div class="wallet-left">
+          <div class="coin-wrapper">
+            <!-- Usa sempre o ficheiro oficial moeda-aquipay.svg do repositório; fallback inline idêntico -->
+            <img src="moeda-aquipay.svg" alt="Moeda AquiPay" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <svg style="display:none;" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="aquipayCoinGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#8B5CF6"/>
+                  <stop offset="100%" stop-color="#5B21B6"/>
+                </linearGradient>
+              </defs>
+              <circle cx="20" cy="20" r="18" fill="url(#aquipayCoinGrad)"/>
+              <circle cx="20" cy="20" r="14.5" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+              <text x="20" y="25.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-weight="800" font-size="16">@</text>
+            </svg>
+          </div>
+          <div>
+            <div class="wallet-label">Saldo disponível</div>
+            <div class="wallet-balance-row">
+              <span class="wallet-balance-value" id="coinBalanceValue">0</span>
+              <span class="wallet-balance-unit" id="coinBalanceUnit">moedas</span>
+            </div>
+          </div>
+        </div>
+
+        <span class="plan-status-badge" id="currentPlanBadge">Free</span>
+      </section>
+
+      <!-- 2. PLANO GRATUITO (LIMITES REAIS DO UTILIZADOR) -->
+      <section class="card" id="freePlanCard">
+        <div class="card-top-row">
+          <div>
+            <div class="card-eyebrow">INCLUÍDO</div>
+            <h2 class="card-title">Plano gratuito</h2>
+          </div>
+          <span class="pill-badge pill-active" id="freePlanStatusPill">Ativo</span>
+        </div>
+
+        <p class="card-desc">
+          Utiliza o AquiPay sem mensalidade, com limites diários e mensais.
+        </p>
+
+        <div class="usage-list">
+          <div class="usage-item">
+            <div class="usage-head">
+              <span class="usage-name">Candidaturas</span>
+              <span class="usage-count" id="applicationsUsageText">0/5</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="applicationsProgressBar"></div>
+            </div>
+            <div class="usage-footnote" id="applicationsRemainingText">5 restantes hoje</div>
+          </div>
+
+          <div class="usage-item">
+            <div class="usage-head">
+              <span class="usage-name">Anúncios publicados</span>
+              <span class="usage-count" id="listingsUsageText">0/10</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="listingsProgressBar"></div>
+            </div>
+            <div class="usage-footnote" id="listingsRemainingText">10 restantes este mês</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. AQUIPAY PLUS (ASSINATURA GOOGLE PLAY) -->
+      <section class="card card-plus" id="plusPlanCard">
+        <div class="card-top-row">
+          <div>
+            <div class="card-eyebrow brand">MAIS LIBERDADE</div>
+            <h2 class="card-title">AquiPay Plus</h2>
+          </div>
+          <span class="pill-badge pill-plus">PLUS</span>
+        </div>
+
+        <p class="card-desc">
+          Candidaturas ilimitadas e anúncios sem limite mensal, sem gastar moedas nas ações abrangidas pelo plano.
+        </p>
+
+        <ul class="plus-benefits">
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Candidaturas diárias ilimitadas</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Publicação de anúncios sem limite mensal</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Selo Plus visível no perfil profissional</span>
+          </li>
+        </ul>
+
+        <div class="plus-price-box">
+          <div class="plus-price-value" id="plusDynamicPrice">Preço apresentado pela Google Play</div>
+          <div class="plus-price-period" id="plusBillingPeriod">/ mês</div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btnSubscribePlus" data-product-id="aquipay_plus_monthly">
+          Ativar Plus
+        </button>
+
+        <p class="fine-print">
+          Subscrição com renovação automática mensal. Podes cancelar nas definições da Google Play.
+        </p>
+      </section>
+
+      <!-- 4. CARTEIRA — COMPRAR PACOTES DE MOEDAS (GRADE 2 COLUNAS) -->
+      <div class="section-header">
+        <span class="section-eyebrow">CARTEIRA</span>
+        <h2 class="section-title">Comprar moedas</h2>
+        <p class="section-subtitle">
+          Escolhe um pacote. As moedas são creditadas após a confirmação da Google Play.
+        </p>
+      </div>
+
+      <!-- ALERTA DE ESTADO DO CATÁLOGO GOOGLE PLAY (VISÍVEL APENAS SE HOUVER ERRO REAL) -->
+      <div class="catalog-alert" id="googlePlayCatalogAlert" role="alert">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span id="googlePlayCatalogAlertText">Não foi possível carregar o catálogo da Google Play. Tenta novamente mais tarde.</span>
+      </div>
+
+      <section class="packages-grid" id="coinPackagesGrid" aria-label="Pacotes de moedas AquiPay">
+        <!-- Os 6 pacotes oficiais definidos no catálogo do AquiPay -->
+        <article class="pkg-card" data-sku="coins_5">
+          <div class="pkg-top">
+            <div class="pkg-header-row">
+              <div class="pkg-coin">
+                <img src="moeda-aquipay.svg" alt="Moeda AquiPay" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <svg style="display:none;" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" fill="#7C3AED"/><text x="20" y="25.5" text-anchor="middle" fill="#FFF" font-family="system-ui,sans-serif" font-weight="800" font-size="16">@</text></svg>
+              </div>
+            </div>
+            <div class="pkg-amount">5 moedas</div>
+            <div class="pkg-unit-price" data-unit-price>≈ US$ 0,100 por moeda</div>
+          </div>
+          <div class="pkg-bottom">
+            <div class="pkg-price-line">
+              <span class="pkg-price-label" data-price-label>Referência</span>
+              <span class="pkg-price-value" data-price-value>0,49 US$</span>
+            </div>
+            <button type="button" class="btn-buy-pkg" data-buy-sku="coins_5">Comprar</button>
+          </div>
+        </article>
+
+        <article class="pkg-card" data-sku="coins_10">
+          <div class="pkg-top">
+            <div class="pkg-header-row">
+              <div class="pkg-coin">
+                <img src="moeda-aquipay.svg" alt="Moeda AquiPay" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <svg style="display:none;" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" fill="#7C3AED"/><text x="20" y="25.5" text-anchor="middle" fill="#FFF" font-family="system-ui,sans-serif" font-weight="800" font-size="16">@</text></svg>
+              </div>
+            </div>
+            <div class="pkg-amount">10 moedas</div>
+            <div class="pkg-unit-price" data-unit-price>≈ US$ 0,099 por moeda</div>
+          </div>
+          <div class="pkg-bottom">
+            <div class="pkg-price-line">
+              <span class="pkg-price-label" data-price-label>Referência</span>
+              <span class="pkg-price-value" data-price-value>0,99 US$</span>
+            </div>
+            <button type="button" class="btn-buy-pkg" data-buy-sku="coins_10">Comprar</button>
+          </div>
+        </article>
+
+        <article class="pkg-card" data-sku="coins_50">
+          <div class="pkg-top">
+            <div class="pkg-header-row">
+              <div class="pkg-coin">
+                <img src="moeda-aquipay.svg" alt="Moeda AquiPay" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <svg style="display:none;" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" fill="#7C3AED"/><text x="20" y="25.5" text-anchor="middle" fill="#FFF" font-family="system-ui,sans-serif" font-weight="800" font-size="16">@</text></svg>
+              </div>
+            </div>
+            <div class="pkg-amount">50 moedas</div>
+            <div class="pkg-unit-price" data-unit-price>≈ US$ 0,100 por moeda</div>
+          </div>
+          <div class="pkg-bottom">
+            <div class="pkg-price-line">
+              <span class="pkg-price-label" data-price-label>Referência</span>
+              <span class="pkg-price-value" data-price-value>4,99 US$</span>
+            </div>
+            <button type="button" class="btn-buy-pkg" data-buy-sku="coins_50">Comprar</button>
+          </div>
+        </article>
+
+        <article class="pkg-card" data-sku="coins_110">
+          <div class="pkg-top">
+            <div class="pkg-header-row">
+              <div class="pkg-coin">
+                <img src="moeda-aquipay.svg" alt="Moeda AquiPay" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <svg style="display:none;" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" fill="#7C3AED"/><text x="20" y="25.5" text-anchor="middle" fill="#FFF" font-family="system-ui,sans-serif" font-weight="800" font-size="16">@</text></svg>
+              </div>
+              <span class="pkg-tag pkg-tag-bonus">+10 bónus</span>
+            </div>
+            <div class="pkg-amount">110 moedas</div>
+            <div class="pkg-unit-price" data-unit-price>≈ US$ 0,091 por moeda</div>
+          </div>
+          <div class="pkg-bottom">
+            <div class="pkg-price-line">
+              <span class="pkg-price-label" data-price-label>Referência</span>
+              <span class="pkg-price-value" data-price-value>9,99 US$</span>
+            </div>
+            <button type="button" class="btn-buy-pkg" data-buy-sku="coins_110">Comprar</button>
+          </div>
+        </article>
+
+        <article class="pkg-card" data-sku="coins_240">
+          <div class="pkg-top">
+            <div class="pkg-header-row">
+              <div class="pkg-coin">
+                <img src="moeda-aquipay.svg" alt="Moeda AquiPay" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <svg style="display:none;" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" fill="#7C3AED"/><text x="20" y="25.5" text-anchor="middle" fill="#FFF" font-family="system-ui,sans-serif" font-weight="800" font-size="16">@</text></svg>
+              </div>
+              <span class="pkg-tag pkg-tag-bonus">+40 bónus</span>
+            </div>
+            <div class="pkg-amount">240 moedas</div>
+            <div class="pkg-unit-price" data-unit-price>≈ US$ 0,083 por moeda</div>
+          </div>
+          <div class="pkg-bottom">
+            <div class="pkg-price-line">
+              <span class="pkg-price-label" data-price-label>Referência</span>
+              <span class="pkg-price-value" data-price-value>19,99 US$</span>
+            </div>
+            <button type="button" class="btn-buy-pkg" data-buy-sku="coins_240">Comprar</button>
+          </div>
+        </article>
+
+        <article class="pkg-card is-featured" data-sku="coins_650">
+          <div class="pkg-top">
+            <div class="pkg-header-row">
+              <div class="pkg-coin">
+                <img src="moeda-aquipay.svg" alt="Moeda AquiPay" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <svg style="display:none;" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" fill="#7C3AED"/><text x="20" y="25.5" text-anchor="middle" fill="#FFF" font-family="system-ui,sans-serif" font-weight="800" font-size="16">@</text></svg>
+              </div>
+              <span class="pkg-tag pkg-tag-best">Melhor valor</span>
+            </div>
+            <div class="pkg-amount">650 moedas <span class="pkg-tag pkg-tag-bonus" style="vertical-align: middle; margin-left: 2px;">+150 bónus</span></div>
+            <div class="pkg-unit-price" data-unit-price>≈ US$ 0,077 por moeda</div>
+          </div>
+          <div class="pkg-bottom">
+            <div class="pkg-price-line">
+              <span class="pkg-price-label" data-price-label>Referência</span>
+              <span class="pkg-price-value" data-price-value>49,99 US$</span>
+            </div>
+            <button type="button" class="btn-buy-pkg" data-buy-sku="coins_650">Comprar</button>
+          </div>
+        </article>
+      </section>
+
+      <footer class="legal-footer">
+        Os preços apresentados pela Google Play podem variar consoante o país e a moeda da conta. O valor final é confirmado no ecrã oficial de compra.
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * CONTRATO DE INTEGRAÇÃO EM PRODUÇÃO — AQUIPAY (@PAY)
+     * Conectar no `site/app.js` e `site/js/purchases.js` sem dados simulados.
+     * ==========================================================================
+     *
+     * Exemplo de payload real esperado em `window.renderMoedasEPlano(data)`:
+     * {
+     *   balance: 10,                        // Saldo real de moedas do utilizador
+     *   plan: 'free',                       // 'free' | 'plus'
+     *   applicationsUsed: 0,                // Candidaturas usadas hoje
+     *   applicationsLimit: 5,               // Limite diário do plano gratuito
+     *   listingsUsed: 0,                    // Anúncios publicados no mês
+     *   listingsLimit: 10,                  // Limite mensal do plano gratuito
+     *   plusPriceFormatted: '4,99 US$',     // Preço real vindo da Google Play (opcional)
+     *   catalogError: false,                // true se a Google Play falhar ao carregar
+     *   catalogErrorMessage: '',            // Mensagem customizada opcional
+     *   skus: {                             // Preços reais por SKU vindos da Google Play
+     *     coins_5: { price: '0,49 US$', unitPrice: '≈ US$ 0,100 por moeda', isStorePrice: true }
+     *   }
+     * }
+     */
+    window.renderMoedasEPlano = function (data) {
+      if (!data || typeof data !== 'object') return;
+
+      // 1. Saldo de moedas
+      if (typeof data.balance === 'number') {
+        document.getElementById('coinBalanceValue').textContent = String(data.balance);
+        document.getElementById('coinBalanceUnit').textContent = data.balance === 1 ? 'moeda' : 'moedas';
+      }
+
+      // 2. Estado do plano (Free vs Plus)
+      const isPlus = String(data.plan || '').toLowerCase() === 'plus';
+      const planBadge = document.getElementById('currentPlanBadge');
+      const freePill = document.getElementById('freePlanStatusPill');
+      const btnPlus = document.getElementById('btnSubscribePlus');
+
+      planBadge.textContent = isPlus ? 'Plus' : 'Free';
+      planBadge.classList.toggle('is-plus', isPlus);
+      freePill.style.display = isPlus ? 'none' : 'inline-flex';
+      btnPlus.textContent = isPlus ? 'Plano Plus ativo' : 'Ativar Plus';
+      btnPlus.disabled = isPlus;
+
+      // 3. Limites do plano gratuito
+      if (typeof data.applicationsUsed === 'number' && typeof data.applicationsLimit === 'number') {
+        const used = Math.max(0, data.applicationsUsed);
+        const limit = Math.max(1, data.applicationsLimit);
+        const rem = Math.max(0, limit - used);
+        const pct = Math.min(100, Math.round((used / limit) * 100));
+        document.getElementById('applicationsUsageText').textContent = `${used}/${limit}`;
+        document.getElementById('applicationsProgressBar').style.width = `${pct}%`;
+        document.getElementById('applicationsRemainingText').textContent = `${rem} restantes hoje`;
+      }
+
+      if (typeof data.listingsUsed === 'number' && typeof data.listingsLimit === 'number') {
+        const used = Math.max(0, data.listingsUsed);
+        const limit = Math.max(1, data.listingsLimit);
+        const rem = Math.max(0, limit - used);
+        const pct = Math.min(100, Math.round((used / limit) * 100));
+        document.getElementById('listingsUsageText').textContent = `${used}/${limit}`;
+        document.getElementById('listingsProgressBar').style.width = `${pct}%`;
+        document.getElementById('listingsRemainingText').textContent = `${rem} restantes este mês`;
+      }
+
+      // 4. Preço real da assinatura AquiPay Plus vindo da Google Play
+      if (data.plusPriceFormatted) {
+        document.getElementById('plusDynamicPrice').textContent = data.plusPriceFormatted;
+      }
+
+      // 5. Estado de erro real do catálogo Google Play
+      const alertBox = document.getElementById('googlePlayCatalogAlert');
+      if (data.catalogError) {
+        if (data.catalogErrorMessage) {
+          document.getElementById('googlePlayCatalogAlertText').textContent = data.catalogErrorMessage;
+        }
+        alertBox.classList.add('is-visible');
+      } else {
+        alertBox.classList.remove('is-visible');
+      }
+
+      // 6. Atualização dos preços reais por pacote vindos da Google Play
+      if (data.skus && typeof data.skus === 'object') {
+        Object.keys(data.skus).forEach(function (sku) {
+          const card = document.querySelector(`.pkg-card[data-sku="${sku}"]`);
+          const info = data.skus[sku];
+          if (!card || !info) return;
+          if (info.price) {
+            const priceEl = card.querySelector('[data-price-value]');
+            const labelEl = card.querySelector('[data-price-label]');
+            if (priceEl) priceEl.textContent = info.price;
+            if (labelEl && info.isStorePrice) labelEl.textContent = 'Google Play';
+          }
+          if (info.unitPrice) {
+            const unitEl = card.querySelector('[data-unit-price]');
+            if (unitEl) unitEl.textContent = info.unitPrice;
+          }
+        });
+      }
+    };
+
+    // Eventos limpos para o `site/app.js` e `site/js/purchases.js` escutarem
+    document.getElementById('btnCloseCoinsPlan').addEventListener('click', function () {
+      window.dispatchEvent(new CustomEvent('aquipay:coins-plan-close'));
+    });
+
+    document.getElementById('btnLanguageSelector').addEventListener('click', function () {
+      window.dispatchEvent(new CustomEvent('aquipay:open-language-picker'));
+    });
+
+    document.getElementById('btnSubscribePlus').addEventListener('click', function () {
+      window.dispatchEvent(new CustomEvent('aquipay:purchase-subscription', {
+        detail: { productId: this.getAttribute('data-product-id') }
+      }));
+    });
+
+    document.querySelectorAll('[data-buy-sku]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        window.dispatchEvent(new CustomEvent('aquipay:purchase-coins', {
+          detail: { sku: this.getAttribute('data-buy-sku') }
+        }));
+      });
+    });
+  </script>
+</body>
+</html>

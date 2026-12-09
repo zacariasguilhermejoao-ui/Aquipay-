@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>@Pay — Modelo UI: Definições</title>
+  <style>
+    /* ==========================================================================
+       AQUIPAY (@PAY) — DESIGN SYSTEM OFICIAL (MODELO DE REFERÊNCIA)
+       ==========================================================================
+       REGRAS PARA REPLICAÇÃO EM OUTRAS TELAS:
+       1. Tipografia 100% nativa de cada sistema operacional (zero fontes externas).
+       2. Tela única completa (full-screen) com cabeçalho fixo e botão "×" à esquerda.
+       3. Sem dados simulados: estado neutro pronto para injeção via API.
+       4. Identidade visual: Light Mode Clean (#F6F8FB) + Azul @Pay (#0052FF).
+       ========================================================================== */
+    :root {
+      --bg-app: #F6F8FB;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EEF2F6;
+      --border-color: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --brand-primary: #0052FF;
+      --brand-primary-hover: #0043D1;
+      --brand-soft: #EBF2FF;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      --font-native: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-native);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-screen {
+      min-height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-app);
+    }
+
+    /* Cabeçalho Nativo Fixo */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 8px;
+      background: rgba(246, 248, 251, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .icon-btn-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .icon-btn-close:active {
+      background: var(--bg-subtle);
+    }
+
+    .top-bar-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .top-bar-spacer {
+      width: 36px;
+    }
+
+    /* Conteúdo Principal */
+    .screen-body {
+      flex: 1;
+      padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 32px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      margin: 0 4px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    /* Acordeões Nativos */
+    .accordion-item + .accordion-item {
+      border-top: 1px solid var(--border-color);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s ease;
+    }
+
+    .accordion-trigger:active {
+      background: var(--bg-subtle);
+    }
+
+    .row-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--brand-soft);
+      color: var(--brand-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .row-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-title {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .row-subtitle {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .chevron {
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .accordion-item.is-open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-panel {
+      display: none;
+      padding: 0 16px 16px 64px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      border-top: 1px dashed var(--border-color);
+      padding-top: 12px;
+    }
+
+    .accordion-item.is-open .accordion-panel {
+      display: block;
+    }
+
+    /* Card País e Moeda */
+    .card-padded {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .helper-banner {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-app);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .native-select-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .native-select {
+      width: 100%;
+      height: 44px;
+      padding: 0 36px 0 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 500;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .native-select:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(0, 82, 255, 0.12);
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 12px;
+      pointer-events: none;
+      color: var(--text-muted);
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:active {
+      background: var(--bg-subtle);
+    }
+
+    .btn-primary {
+      background: var(--brand-primary);
+      border: 1px solid var(--brand-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:active {
+      background: var(--brand-primary-hover);
+    }
+
+    /* Linhas Inline (Idioma e Aparência) */
+    .inline-setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      min-height: 54px;
+    }
+
+    .inline-setting-row + .inline-setting-row {
+      border-top: 1px solid var(--border-color);
+    }
+
+    .inline-setting-label {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .inline-select-wrap {
+      position: relative;
+      min-width: 148px;
+      max-width: 55%;
+    }
+
+    .inline-select {
+      width: 100%;
+      height: 36px;
+      padding: 0 30px 0 10px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      appearance: none;
+      text-align: right;
+      text-align-last: right;
+      cursor: pointer;
+    }
+
+    .inline-select:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+    }
+
+    .inline-select-arrow {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-screen" id="aquipay-settings-screen">
+    <!-- Cabeçalho Nativo -->
+    <header class="top-bar">
+      <button type="button" class="icon-btn-close" id="btn-close-settings" aria-label="Fechar definições">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <h1 class="top-bar-title">Definições</h1>
+      <div class="top-bar-spacer" aria-hidden="true"></div>
+    </header>
+
+    <main class="screen-body">
+      <!-- Secção 1: Conta e Subscrições -->
+      <section class="section-group">
+        <h2 class="section-label">Conta e Subscrições</h2>
+        <div class="card">
+          <div class="accordion-item" data-accordion="conta">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <span class="row-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </span>
+              <span class="row-text">
+                <span class="row-title">Conta</span>
+                <span class="row-subtitle">Dados pessoais, perfil e estado da conta</span>
+              </span>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="accordion-panel" id="panel-conta">
+              <!-- Conteúdo injetado dinamicamente pelo app.js -->
+            </div>
+          </div>
+
+          <div class="accordion-item" data-accordion="google-play">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <span class="row-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+              </span>
+              <span class="row-text">
+                <span class="row-title">Google Play</span>
+                <span class="row-subtitle">Avaliações e subscrições da aplicação</span>
+              </span>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="accordion-panel" id="panel-google-play">
+              <!-- Conteúdo injetado dinamicamente pelo app.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Secção 2: País e Moeda -->
+      <section class="section-group">
+        <h2 class="section-label">País e Moeda</h2>
+        <div class="card card-padded">
+          <p class="helper-banner">
+            Por defeito, os valores das publicações são apresentados na moeda do teu país. A conversão é indicativa e não altera o preço original definido pelo vendedor.
+          </p>
+
+          <div class="field-stack">
+            <label class="field-label" for="select-country">País do perfil</label>
+            <div class="native-select-wrap">
+              <select class="native-select" id="select-country" name="country"></select>
+              <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <div class="field-stack">
+            <label class="field-label" for="select-currency">Moeda de apresentação</label>
+            <div class="native-select-wrap">
+              <select class="native-select" id="select-currency" name="currency"></select>
+              <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button type="button" class="btn btn-secondary" id="btn-use-country-currency">Usar moeda do país</button>
+            <button type="button" class="btn btn-primary" id="btn-save-currency">Guardar moeda</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Secção 3: Idioma e Aparência -->
+      <section class="section-group">
+        <h2 class="section-label">Idioma e Aparência</h2>
+        <div class="card">
+          <div class="inline-setting-row">
+            <label class="inline-setting-label" for="select-language">Idioma</label>
+            <div class="inline-select-wrap">
+              <select class="inline-select" id="select-language" data-setting="language">
+                <option value="pt">Português</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="zh">中文</option>
+              </select>
+              <svg class="inline-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <div class="inline-setting-row">
+            <label class="inline-setting-label" for="select-theme">Tema</label>
+            <div class="inline-select-wrap">
+              <select class="inline-select" id="select-theme" data-setting="theme">
+                <option value="light">Claro</option>
+                <option value="dark">Escuro</option>
+                <option value="system">Sistema</option>
+              </select>
+              <svg class="inline-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <div class="inline-setting-row">
+            <label class="inline-setting-label" for="select-font-family">Tipo de letra</label>
+            <div class="inline-select-wrap">
+              <select class="inline-select" id="select-font-family" data-setting="fontFamily">
+                <option value="default">Padrão</option>
+                <option value="readable">Alta leitura</option>
+              </select>
+              <svg class="inline-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <div class="inline-setting-row">
+            <label class="inline-setting-label" for="select-font-size">Tamanho da letra</label>
+            <div class="inline-select-wrap">
+              <select class="inline-select" id="select-font-size" data-setting="fontSize">
+                <option value="small">Pequeno</option>
+                <option value="normal" selected>Normal</option>
+                <option value="large">Grande</option>
+              </select>
+              <svg class="inline-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <div class="inline-setting-row">
+            <label class="inline-setting-label" for="select-animations">Animações</label>
+            <div class="inline-select-wrap">
+              <select class="inline-select" id="select-animations" data-setting="animations">
+                <option value="normal">Normais</option>
+                <option value="reduced">Reduzidas</option>
+              </select>
+              <svg class="inline-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Secção 4: Feed e Interação -->
+      <section class="section-group">
+        <h2 class="section-label">Feed e Interação</h2>
+        <div class="card">
+          <div class="accordion-item" data-accordion="conteudo">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <span class="row-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="4" y1="21" x2="4" y2="14"></line>
+                  <line x1="4" y1="10" x2="4" y2="3"></line>
+                  <line x1="12" y1="21" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12" y2="3"></line>
+                  <line x1="20" y1="21" x2="20" y2="16"></line>
+                  <line x1="20" y1="12" x2="20" y2="3"></line>
+                </svg>
+              </span>
+              <span class="row-text">
+                <span class="row-title">Preferências de conteúdo</span>
+                <span class="row-subtitle">Personaliza os tipos de oportunidades que aparecem no teu feed</span>
+              </span>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="accordion-panel" id="panel-conteudo">
+              <!-- Conteúdo injetado dinamicamente pelo app.js -->
+            </div>
+          </div>
+
+          <div class="accordion-item" data-accordion="interacao">
+            <button type="button" class="accordion-trigger" aria-expanded="false">
+              <span class="row-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+              </span>
+              <span class="row-text">
+                <span class="row-title">Preferências de interação</span>
+                <span class="row-subtitle">Som e resposta tátil</span>
+              </span>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="accordion-panel" id="panel-interacao">
+              <!-- Conteúdo injetado dinamicamente pelo app.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONTRATO DE INTEGRAÇÃO PARA O SITE/APP.JS (PRODUÇÃO)
+       ========================================================================== */
+    (function () {
+      document.querySelectorAll('.accordion-trigger').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = btn.closest('.accordion-item');
+          var isOpen = item.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', String(isOpen));
+        });
+      });
+
+      document.getElementById('btn-close-settings').addEventListener('click', function () {
+        window.dispatchEvent(new CustomEvent('aquipay:settings-close'));
+      });
+
+      document.getElementById('btn-use-country-currency').addEventListener('click', function () {
+        var country = document.getElementById('select-country').value;
+        window.dispatchEvent(new CustomEvent('aquipay:use-country-currency', { detail: { country: country } }));
+      });
+
+      document.getElementById('btn-save-currency').addEventListener('click', function () {
+        var country = document.getElementById('select-country').value;
+        var currency = document.getElementById('select-currency').value;
+        window.dispatchEvent(new CustomEvent('aquipay:save-currency', { detail: { country: country, currency: currency } }));
+      });
+
+      document.querySelectorAll('[data-setting]').forEach(function (el) {
+        el.addEventListener('change', function () {
+          window.dispatchEvent(new CustomEvent('aquipay:setting-change', {
+            detail: { key: el.getAttribute('data-setting'), value: el.value }
+          }));
+        });
+      });
+
+      window.renderDefinicoes = function (data) {
+        if (!data) return;
+        var countrySel = document.getElementById('select-country');
+        var currencySel = document.getElementById('select-currency');
+
+        if (Array.isArray(data.countries)) {
+          countrySel.innerHTML = data.countries.map(function (c) {
+            return '<option value="' + c.code + '">' + c.name + '</option>';
+          }).join('');
+        }
+        if (data.country) countrySel.value = data.country;
+
+        if (Array.isArray(data.currencies)) {
+          currencySel.innerHTML = data.currencies.map(function (m) {
+            return '<option value="' + m.code + '">' + m.label + '</option>';
+          }).join('');
+        }
+        if (data.currency) currencySel.value = data.currency;
+
+        if (data.language) document.getElementById('select-language').value = data.language;
+        if (data.theme) document.getElementById('select-theme').value = data.theme;
+        if (data.fontFamily) document.getElementById('select-font-family').value = data.fontFamily;
+        if (data.fontSize) document.getElementById('select-font-size').value = data.fontSize;
+        if (data.animations) document.getElementById('select-animations').value = data.animations;
+
+        if (data.panels) {
+          if (data.panels.conta != null) document.getElementById('panel-conta').innerHTML = data.panels.conta;
+          if (data.panels.googlePlay != null) document.getElementById('panel-google-play').innerHTML = data.panels.googlePlay;
+          if (data.panels.conteudo != null) document.getElementById('panel-conteudo').innerHTML = data.panels.conteudo;
+          if (data.panels.interacao != null) document.getElementById('panel-interacao').innerHTML = data.panels.interacao;
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AquiPay (@Pay) — Novo anúncio (Modelo Oficial UI)</title>
+  <style>
+    /* ==========================================================================
+       AQUIPAY (@PAY) — DESIGN SYSTEM OFICIAL (PADRÃO NATIVO MOBILE)
+       Tela Modelo: Novo anúncio (Criar publicação)
+       Regras para replicação:
+       1. Tipografia 100% nativa de cada sistema (zero fontes externas pesadas).
+       2. Tema claro profissional (#F5F7FA fundo, #FFFFFF superfícies, #0052FF primária).
+       3. Cabeçalho fixo com botão × no canto superior esquerdo.
+       4. Formulário dividido em cartões lógicos, controles segmentados e rodapé fixo.
+       5. Zero dados simulados: conectado via window.renderNovoAnuncio(config).
+       ========================================================================== */
+
+    :root {
+      --bg-app: #F5F7FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EEF2F6;
+      --bg-input: #F8FAFC;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --brand-primary: #0052FF;
+      --brand-primary-hover: #0043D1;
+      --brand-soft: #EBF2FF;
+      --brand-border: #BFDBFE;
+      --border-light: #E2E8F0;
+      --border-focus: #0052FF;
+      --danger: #DC2626;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      --font-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-system);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-screen {
+      min-height: 100vh;
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-app);
+    }
+
+    /* ==================== TOP BAR NATIVA ==================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      height: calc(56px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 12px 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .btn-icon-close {
+      width: 38px;
+      height: 38px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .btn-icon-close:active {
+      background: var(--bg-subtle);
+    }
+
+    .top-bar-title {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    /* ==================== CONTEÚDO PRINCIPAL ==================== */
+    .screen-body {
+      flex: 1;
+      padding: 14px 16px calc(92px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Banner de quota do plano */
+    .quota-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius-md);
+      color: #1E3A8A;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .quota-banner svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--brand-primary);
+    }
+
+    .quota-banner-content {
+      flex: 1;
+    }
+
+    .quota-banner-link {
+      display: inline-block;
+      margin-top: 4px;
+      font-weight: 600;
+      color: var(--brand-primary);
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Cartões de secção */
+    .form-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--bg-subtle);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    /* Grupos de campos */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .native-input,
+    .native-select,
+    .native-textarea {
+      width: 100%;
+      font-family: var(--font-system);
+      font-size: 15px;
+      color: var(--text-primary);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .native-input,
+    .native-select {
+      height: 46px;
+      padding: 0 14px;
+    }
+
+    .native-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 38px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 18px;
+    }
+
+    .native-select:disabled,
+    .native-input:disabled {
+      opacity: 0.6;
+      background-color: var(--bg-subtle);
+      cursor: not-allowed;
+    }
+
+    .native-textarea {
+      min-height: 112px;
+      padding: 12px 14px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .native-input::placeholder,
+    .native-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .native-input:focus,
+    .native-select:focus,
+    .native-textarea:focus {
+      outline: none;
+      background-color: var(--bg-surface);
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(0, 82, 255, 0.12);
+    }
+
+    /* Campo de preço com prefixo de moeda integrado */
+    .currency-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      pointer-events: none;
+      padding-right: 8px;
+      border-right: 1px solid var(--border-light);
+    }
+
+    .currency-input-wrap .native-input {
+      padding-left: 64px;
+    }
+
+    /* Segmented Control (Modo de trabalho) */
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      gap: 4px;
+    }
+
+    .segment-btn {
+      height: 36px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-family: var(--font-system);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segment-btn.active {
+      background: var(--bg-surface);
+      color: var(--brand-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Grade visual de upload de fotos */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .photo-add-slot {
+      aspect-ratio: 1 / 1;
+      border: 1.5px dashed var(--brand-border);
+      background: var(--brand-soft);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--brand-primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .photo-add-slot:active {
+      background: #DCE8FF;
+    }
+
+    .photo-thumb {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+    }
+
+    .photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-remove-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: rgba(15, 23, 42, 0.72);
+      color: #FFFFFF;
+      font-size: 13px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* ==================== STICKY BOTTOM ACTION BAR ==================== */
+    .bottom-action-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-light);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-action-inner {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      font-family: var(--font-system);
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary-full:active {
+      background: var(--brand-primary-hover);
+      transform: scale(0.99);
+    }
+
+    .btn-primary-full:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-screen" id="telaNovoAnuncio">
+    <!-- Cabeçalho Nativo Fixo -->
+    <header class="top-bar">
+      <button type="button" class="btn-icon-close" id="btnFecharNovoAnuncio" aria-label="Fechar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <h1 class="top-bar-title">Novo anúncio</h1>
+      <div></div>
+    </header>
+
+    <!-- Formulário Estruturado -->
+    <form class="screen-body" id="formNovoAnuncio" novalidate>
+      <!-- Banner de Limite do Plano (preenchido pelo app real) -->
+      <div class="quota-banner" id="bannerQuotaAnuncio">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <div class="quota-banner-content">
+          <div id="textoQuotaAnuncio">A verificar anúncios disponíveis no teu plano...</div>
+          <button type="button" class="quota-banner-link" id="btnConhecerPlusAnuncio">Ver planos e limites →</button>
+        </div>
+      </div>
+
+      <!-- SECÇÃO 1: INFORMAÇÕES BÁSICAS -->
+      <section class="form-card" aria-labelledby="secInfoBasicas">
+        <div class="card-header">
+          <h2 class="card-title" id="secInfoBasicas">Informações básicas</h2>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label" for="inputTituloAnuncio">Título</label>
+            <span class="field-hint" id="contadorTitulo">0/80</span>
+          </div>
+          <input
+            type="text"
+            id="inputTituloAnuncio"
+            name="title"
+            class="native-input"
+            maxlength="80"
+            placeholder="Ex.: Montagem de móveis"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="selectTipoAnuncio">Tipo</label>
+          <select id="selectTipoAnuncio" name="type" class="native-select">
+            <option value="service">Serviço pontual</option>
+            <option value="job">Vaga ou emprego</option>
+            <option value="project">Projeto</option>
+            <option value="offer">Oferta de serviço</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label" for="inputPrecoAnuncio">Preço (moeda do país do anúncio)</label>
+            <span class="field-hint">Opcional</span>
+          </div>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix" id="prefixoMoedaAnuncio">AOA</span>
+            <input
+              type="number"
+              id="inputPrecoAnuncio"
+              name="price"
+              class="native-input"
+              inputmode="decimal"
+              min="0"
+              step="any"
+              placeholder="0"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- SECÇÃO 2: TRABALHO E LOCALIZAÇÃO -->
+      <section class="form-card" aria-labelledby="secTrabalhoLocal">
+        <div class="card-header">
+          <h2 class="card-title" id="secTrabalhoLocal">Trabalho e localização</h2>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Modo de trabalho</span>
+          <div class="segmented-control" role="radiogroup" aria-label="Modo de trabalho">
+            <button type="button" class="segment-btn active" data-work-mode="onsite" aria-pressed="true">Presencial</button>
+            <button type="button" class="segment-btn" data-work-mode="remote" aria-pressed="false">Remoto</button>
+            <button type="button" class="segment-btn" data-work-mode="hybrid" aria-pressed="false">Híbrido</button>
+          </div>
+          <input type="hidden" id="inputModoTrabalho" name="work_mode" value="onsite" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="selectAlcanceAnuncio">Alcance</label>
+          <select id="selectAlcanceAnuncio" name="reach" class="native-select">
+            <option value="local">Na cidade ou região</option>
+            <option value="national">Todo o país</option>
+            <option value="global">Internacional</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="selectPaisAnuncio">País do anúncio</label>
+          <select id="selectPaisAnuncio" name="country" class="native-select">
+            <option value="AO">Angola</option>
+          </select>
+        </div>
+
+        <div class="field-group" id="grupoProvinciaAnuncio">
+          <label class="field-label" for="selectProvinciaAnuncio">Província / região</label>
+          <select id="selectProvinciaAnuncio" name="province" class="native-select">
+            <option value="">Seleciona uma província ou região</option>
+          </select>
+        </div>
+
+        <div class="field-group" id="grupoCidadeAnuncio">
+          <div class="field-label-row">
+            <label class="field-label" for="inputCidadeAnuncio">Cidade ou município</label>
+            <span class="field-hint">Opcional</span>
+          </div>
+          <input
+            type="text"
+            id="inputCidadeAnuncio"
+            name="city"
+            class="native-input"
+            placeholder="Ex.: Luanda, Talatona"
+          />
+        </div>
+      </section>
+
+      <!-- SECÇÃO 3: DESCRIÇÃO E FOTOS -->
+      <section class="form-card" aria-labelledby="secDescricaoFotos">
+        <div class="card-header">
+          <h2 class="card-title" id="secDescricaoFotos">Descrição e fotos</h2>
+          <span class="field-hint" id="contadorFotos">0/6 fotos</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="textareaDescricaoAnuncio">Descrição</label>
+          <textarea
+            id="textareaDescricaoAnuncio"
+            name="description"
+            class="native-textarea"
+            placeholder="Explica claramente o que procuras, as condições e os requisitos"
+            required
+          ></textarea>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Fotos (opcional)</span>
+          <input
+            type="file"
+            id="inputFotosAnuncio"
+            accept="image/*"
+            multiple
+            hidden
+          />
+          <div class="photo-grid" id="gradeFotosAnuncio">
+            <button type="button" class="photo-add-slot" id="btnAdicionarFotos">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>Adicionar</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <!-- Rodapé Fixo com Botão Principal -->
+    <footer class="bottom-action-bar">
+      <div class="bottom-action-inner">
+        <button type="submit" form="formNovoAnuncio" class="btn-primary-full" id="btnPublicarAnuncio">
+          Publicar
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONTRATO DE INTEGRAÇÃO REAL — AQUIPAY (@PAY)
+       Conectar ao site/app.js e site/provinces.json sem dados fictícios.
+       ========================================================================== */
+    (function () {
+      const selectedFiles = [];
+      const MAX_PHOTOS = 6;
+
+      const inputTitulo = document.getElementById("inputTituloAnuncio");
+      const contadorTitulo = document.getElementById("contadorTitulo");
+      const segmentBtns = document.querySelectorAll(".segment-btn");
+      const inputModoTrabalho = document.getElementById("inputModoTrabalho");
+      const selectAlcance = document.getElementById("selectAlcanceAnuncio");
+      const selectPais = document.getElementById("selectPaisAnuncio");
+      const selectProvincia = document.getElementById("selectProvinciaAnuncio");
+      const grupoProvincia = document.getElementById("grupoProvinciaAnuncio");
+      const grupoCidade = document.getElementById("grupoCidadeAnuncio");
+      const inputFotos = document.getElementById("inputFotosAnuncio");
+      const btnAdicionarFotos = document.getElementById("btnAdicionarFotos");
+      const gradeFotos = document.getElementById("gradeFotosAnuncio");
+      const contadorFotos = document.getElementById("contadorFotos");
+      const form = document.getElementById("formNovoAnuncio");
+
+      // Contador de caracteres do título
+      inputTitulo.addEventListener("input", () => {
+        contadorTitulo.textContent = `${inputTitulo.value.length}/80`;
+      });
+
+      // Modo de trabalho (Segmented control)
+      segmentBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          segmentBtns.forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-pressed", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-pressed", "true");
+          const mode = btn.dataset.workMode;
+          inputModoTrabalho.value = mode;
+
+          if (mode === "remote") {
+            selectAlcance.value = "national";
+          } else {
+            selectAlcance.value = "local";
+          }
+          atualizarVisibilidadeLocal();
+        });
+      });
+
+      function atualizarVisibilidadeLocal() {
+        const isGlobal = selectAlcance.value === "global";
+        grupoProvincia.hidden = isGlobal;
+        grupoCidade.hidden = isGlobal || selectAlcance.value === "national";
+      }
+
+      selectAlcance.addEventListener("change", atualizarVisibilidadeLocal);
+
+      selectPais.addEventListener("change", () => {
+        const opt = selectPais.options[selectPais.selectedIndex];
+        if (opt && opt.dataset.currency) {
+          document.getElementById("prefixoMoedaAnuncio").textContent = opt.dataset.currency;
+        }
+        window.dispatchEvent(
+          new CustomEvent("aquipay:listing-country-change", {
+            detail: { country: selectPais.value }
+          })
+        );
+      });
+
+      // Gestão visual real das fotos selecionadas pelo utilizador
+      btnAdicionarFotos.addEventListener("click", () => inputFotos.click());
+
+      inputFotos.addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []);
+        files.forEach((file) => {
+          if (selectedFiles.length < MAX_PHOTOS && file.type.startsWith("image/")) {
+            selectedFiles.push(file);
+          }
+        });
+        inputFotos.value = "";
+        renderizarFotos();
+      });
+
+      function renderizarFotos() {
+        gradeFotos.querySelectorAll(".photo-thumb").forEach((el) => el.remove());
+        selectedFiles.forEach((file, index) => {
+          const thumb = document.createElement("div");
+          thumb.className = "photo-thumb";
+
+          const img = document.createElement("img");
+          img.src = URL.createObjectURL(file);
+          img.alt = `Foto ${index + 1}`;
+          img.onload = () => URL.revokeObjectURL(img.src);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "photo-remove-btn";
+          removeBtn.setAttribute("aria-label", "Remover foto");
+          removeBtn.textContent = "×";
+          removeBtn.addEventListener("click", () => {
+            selectedFiles.splice(index, 1);
+            renderizarFotos();
+          });
+
+          thumb.appendChild(img);
+          thumb.appendChild(removeBtn);
+          gradeFotos.insertBefore(thumb, btnAdicionarFotos);
+        });
+
+        btnAdicionarFotos.hidden = selectedFiles.length >= MAX_PHOTOS;
+        contadorFotos.textContent = `${selectedFiles.length}/${MAX_PHOTOS} fotos`;
+      }
+
+      // Eventos de navegação e submissão
+      document.getElementById("btnFecharNovoAnuncio").addEventListener("click", () => {
+        window.dispatchEvent(new CustomEvent("aquipay:listing-create-close"));
+      });
+
+      document.getElementById("btnConhecerPlusAnuncio").addEventListener("click", () => {
+        window.dispatchEvent(new CustomEvent("aquipay:open-plans"));
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const payload = {
+          title: inputTitulo.value.trim(),
+          type: document.getElementById("selectTipoAnuncio").value,
+          price: document.getElementById("inputPrecoAnuncio").value || null,
+          currency: document.getElementById("prefixoMoedaAnuncio").textContent,
+          work_mode: inputModoTrabalho.value,
+          reach: selectAlcance.value,
+          country: selectPais.value,
+          province: selectProvincia.value,
+          city: document.getElementById("inputCidadeAnuncio").value.trim(),
+          description: document.getElementById("textareaDescricaoAnuncio").value.trim(),
+          photos: [...selectedFiles]
+        };
+
+        window.dispatchEvent(
+          new CustomEvent("aquipay:listing-submit", { detail: payload })
+        );
+      });
+
+      /**
+       * API Pública para o site/app.js injetar dados reais:
+       * @param {Object} data
+       * @param {string} [data.quotaText] - Ex.: "Este mês: 10 de 10 anúncios disponíveis no plano gratuito."
+       * @param {boolean} [data.isPlus] - Oculta link de upgrade se já for Plus
+       * @param {Array<{code:string, name:string, currency?:string}>} [data.countries]
+       * @param {string} [data.selectedCountry]
+       * @param {string} [data.currencyCode] - Ex.: "AOA"
+       * @param {Array<string>} [data.provinces] - Lista vinda do site/provinces.json
+       */
+      window.renderNovoAnuncio = function (data = {}) {
+        if (typeof data.quotaText === "string") {
+          document.getElementById("textoQuotaAnuncio").textContent = data.quotaText;
+        }
+        if (typeof data.isPlus === "boolean") {
+          document.getElementById("btnConhecerPlusAnuncio").hidden = data.isPlus;
+        }
+        if (Array.isArray(data.countries) && data.countries.length > 0) {
+          selectPais.innerHTML = "";
+          data.countries.forEach((c) => {
+            const opt = document.createElement("option");
+            opt.value = c.code;
+            opt.textContent = c.name;
+            if (c.currency) opt.dataset.currency = c.currency;
+            selectPais.appendChild(opt);
+          });
+        }
+        if (data.selectedCountry) {
+          selectPais.value = data.selectedCountry;
+        }
+        if (data.currencyCode) {
+          document.getElementById("prefixoMoedaAnuncio").textContent = data.currencyCode;
+        }
+        if (Array.isArray(data.provinces)) {
+          selectProvincia.innerHTML = '<option value="">Seleciona uma província ou região</option>';
+          data.provinces.forEach((prov) => {
+            const opt = document.createElement("option");
+            opt.value = prov;
+            opt.textContent = prov;
+            selectProvincia.appendChild(opt);
+          });
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

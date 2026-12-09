@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AquiPay (@Pay) — Modelo Oficial: Autenticação e Exploração Pública</title>
+  <style>
+    /* ==========================================================================
+       AQUIPAY (@PAY) — MODELO OFICIAL DE UI (AUTENTICAÇÃO & EXPLORAÇÃO PÚBLICA)
+       Regras de Design System para replicação pelo ChatGPT no repositório:
+       1. Fonte 100% nativa de cada sistema (system-ui, -apple-system, Roboto).
+       2. Campos de escrita com fundo branco puro (#FFFFFF), SEM bordas externas,
+          SEM círculos e SEM traços/riscos inferiores.
+       3. Títulos de campo ("E-mail", "Palavra-passe", "Nome", etc.) estritamente
+          por dentro da área de escrita (inset placeholder), zero exemplos fictícios.
+       4. Campo de Palavra-passe exatamente com a mesma largura e altura do E-mail,
+          com botão de olho posicionado por dentro à direita.
+       5. Tags selecionadas por vírgula (",") ou Enter renderizadas em container
+          estruturado LOGO ABAIXO do campo (nunca por cima).
+       6. Construtor estruturado de "Cursos e formação (opcional)" que sincroniza
+          automaticamente com o formato "Curso | Instituição | Ano | Estado".
+       7. Zero dados simulados/fictícios. Pronto para ligação ao site/app.js.
+       ========================================================================== */
+
+    :root {
+      --aq-bg: #F6F8FB;
+      --aq-surface: #FFFFFF;
+      --aq-primary: #0052FF;
+      --aq-primary-hover: #0043D1;
+      --aq-primary-soft: rgba(0, 82, 255, 0.08);
+      --aq-text: #0F172A;
+      --aq-text-secondary: #475569;
+      --aq-text-muted: #94A3B8;
+      --aq-divider: #E2E8F0;
+      --aq-danger: #DC2626;
+      --aq-radius: 8px;
+      --aq-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--aq-bg);
+      color: var(--aq-text);
+      font-family: var(--aq-font);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .aq-auth-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topo plano e limpo (sem pílulas redondas) */
+    .aq-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 36px;
+      margin-bottom: 12px;
+    }
+
+    .aq-topbar--explore {
+      justify-content: flex-start;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--aq-bg);
+      padding-top: 4px;
+      padding-bottom: 8px;
+    }
+
+    .aq-close-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--aq-text);
+      font-size: 24px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .aq-topbar-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--aq-text);
+    }
+
+    .aq-lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--aq-text-secondary);
+      font-family: var(--aq-font);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 20px 6px 6px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 4px center;
+    }
+
+    /* Marca e Cabeçalho */
+    .aq-brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .aq-brand-logo {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .aq-screen-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--aq-text);
+    }
+
+    /* Views */
+    .aq-view[hidden] {
+      display: none !important;
+    }
+
+    /* Campos de escrita: Fundo branco puro, ZERO bordas, ZERO círculos, ZERO traços */
+    .aq-form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .aq-field-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .aq-input {
+      width: 100%;
+      height: 50px;
+      padding: 0 14px;
+      border: none;
+      outline: none;
+      border-radius: var(--aq-radius);
+      background-color: var(--aq-surface);
+      color: var(--aq-text);
+      font-family: var(--aq-font);
+      font-size: 15px;
+      display: block;
+    }
+
+    .aq-input::placeholder {
+      color: var(--aq-text-muted);
+      opacity: 1;
+    }
+
+    .aq-input:focus {
+      box-shadow: 0 0 0 2px rgba(0, 82, 255, 0.16);
+    }
+
+    /* Campo de palavra-passe com exatamente a mesma largura e altura do E-mail */
+    .aq-input--password {
+      padding-right: 46px;
+    }
+
+    .aq-eye-btn {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: var(--aq-text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Tags selecionadas por vírgula: aparecem estruturadas LOGO ABAIXO do campo */
+    .aq-tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .aq-tags-container:empty {
+      display: none;
+    }
+
+    .aq-tag-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background-color: var(--aq-surface);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--aq-text);
+    }
+
+    .aq-tag-remove {
+      border: none;
+      background: transparent;
+      color: var(--aq-text-secondary);
+      font-size: 15px;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+
+    .aq-tag-remove:hover {
+      color: var(--aq-danger);
+    }
+
+    /* Construtor estruturado de Cursos e Formação (opcional) */
+    .aq-courses-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .aq-courses-heading {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--aq-text-secondary);
+      padding-left: 2px;
+    }
+
+    .aq-courses-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .aq-select-white {
+      width: 100%;
+      height: 50px;
+      padding: 0 32px 0 14px;
+      border: none;
+      outline: none;
+      border-radius: var(--aq-radius);
+      background-color: var(--aq-surface);
+      color: var(--aq-text);
+      font-family: var(--aq-font);
+      font-size: 14px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+
+    .aq-add-course-btn {
+      align-self: flex-start;
+      border: none;
+      background: transparent;
+      color: var(--aq-primary);
+      font-family: var(--aq-font);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+
+    .aq-courses-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .aq-courses-list:empty {
+      display: none;
+    }
+
+    .aq-course-card {
+      background-color: var(--aq-surface);
+      border-radius: var(--aq-radius);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .aq-course-info {
+      min-width: 0;
+    }
+
+    .aq-course-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--aq-text);
+      margin: 0;
+    }
+
+    .aq-course-meta {
+      font-size: 12px;
+      color: var(--aq-text-secondary);
+      margin: 2px 0 0;
+    }
+
+    /* Links e Botões */
+    .aq-forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -2px;
+    }
+
+    .aq-link {
+      border: none;
+      background: transparent;
+      color: var(--aq-primary);
+      font-family: var(--aq-font);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 4px 0;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .aq-link--subtle {
+      color: var(--aq-text-secondary);
+      font-weight: 500;
+    }
+
+    .aq-btn-primary {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: var(--aq-radius);
+      background-color: var(--aq-primary);
+      color: #FFFFFF;
+      font-family: var(--aq-font);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .aq-btn-primary:active {
+      background-color: var(--aq-primary-hover);
+    }
+
+    .aq-btn-google {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: var(--aq-radius);
+      background-color: var(--aq-surface);
+      color: var(--aq-text);
+      font-family: var(--aq-font);
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    /* Rodapé de navegação e termos */
+    .aq-footer-links {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .aq-switch-prompt {
+      margin: 0;
+      font-size: 14px;
+      color: var(--aq-text-secondary);
+    }
+
+    .aq-legal-note {
+      margin: 6px 0 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--aq-text-secondary);
+      max-width: 340px;
+    }
+
+    .aq-legal-note a {
+      color: var(--aq-primary);
+      text-decoration: underline;
+    }
+
+    /* Ecrã Explorar / Conhecer Profissionais */
+    .aq-search-wrap {
+      position: relative;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .aq-search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--aq-text-muted);
+      pointer-events: none;
+      display: inline-flex;
+    }
+
+    .aq-input--search {
+      padding-left: 42px;
+    }
+
+    .aq-explore-results {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .aq-explore-empty {
+      margin-top: auto;
+      padding-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .aq-explore-empty p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--aq-text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <main class="aq-auth-shell" id="aqAuthRoot">
+    <!-- ======================================================================
+         ECRÃ 1: ENTRAR (ACEDE À TUA CONTA)
+         ====================================================================== -->
+    <section class="aq-view" id="viewLogin" aria-label="Acede à tua conta">
+      <header class="aq-topbar">
+        <select class="aq-lang-select" id="langSelectLogin" aria-label="Idioma">
+          <option value="pt">PT</option>
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+          <option value="zh">中文</option>
+        </select>
+      </header>
+
+      <div class="aq-brand-header">
+        <img class="aq-brand-logo" src="assets/aquipay-logo.webp" alt="@Pay" onerror="this.style.display='none'" />
+        <h1 class="aq-screen-title">Acede à tua conta</h1>
+      </div>
+
+      <form class="aq-form-stack" id="formLogin" novalidate>
+        <div class="aq-field-wrap">
+          <input
+            type="email"
+            id="loginEmail"
+            name="email"
+            class="aq-input"
+            placeholder="E-mail"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="aq-field-wrap">
+          <input
+            type="password"
+            id="loginPassword"
+            name="password"
+            class="aq-input aq-input--password"
+            placeholder="Palavra-passe"
+            autocomplete="current-password"
+            required
+          />
+          <button type="button" class="aq-eye-btn" data-toggle-pass="loginPassword" aria-label="Mostrar ou ocultar palavra-passe">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <div class="aq-forgot-row">
+          <button type="button" class="aq-link aq-link--subtle" id="btnForgotPassword">
+            Esqueceste-te da palavra-passe?
+          </button>
+        </div>
+
+        <button type="submit" class="aq-btn-primary">Entrar</button>
+
+        <button type="button" class="aq-btn-google" id="btnGoogleLogin">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Continuar com Google</span>
+        </button>
+      </form>
+
+      <footer class="aq-footer-links">
+        <p class="aq-switch-prompt">
+          Ainda não tens conta?
+          <button type="button" class="aq-link" data-nav-view="viewRegister">Criar conta</button>
+        </p>
+
+        <button type="button" class="aq-link" data-nav-view="viewExplore">
+          Explorar perfis públicos
+        </button>
+
+        <p class="aq-legal-note">
+          Ao continuar, aceitas os <a href="#termos" data-legal="terms">Termos de Uso</a> e a
+          <a href="#privacidade" data-legal="privacy">Política de Privacidade</a>.
+        </p>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         ECRÃ 2: CRIAR CONTA (JUNTA-TE AO @PAY)
+         ====================================================================== -->
+    <section class="aq-view" id="viewRegister" aria-label="Junta-te ao @Pay" hidden>
+      <header class="aq-topbar">
+        <select class="aq-lang-select" id="langSelectRegister" aria-label="Idioma">
+          <option value="pt">PT</option>
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+          <option value="zh">中文</option>
+        </select>
+      </header>
+
+      <div class="aq-brand-header">
+        <img class="aq-brand-logo" src="assets/aquipay-logo.webp" alt="@Pay" onerror="this.style.display='none'" />
+        <h1 class="aq-screen-title">Junta-te ao @Pay</h1>
+      </div>
+
+      <form class="aq-form-stack" id="formRegister" novalidate>
+        <div class="aq-field-wrap">
+          <input
+            type="text"
+            id="regName"
+            name="name"
+            class="aq-input"
+            placeholder="Nome"
+            autocomplete="name"
+            required
+          />
+        </div>
+
+        <div class="aq-field-wrap">
+          <input
+            type="email"
+            id="regEmail"
+            name="email"
+            class="aq-input"
+            placeholder="E-mail"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="aq-field-wrap">
+          <input
+            type="password"
+            id="regPassword"
+            name="password"
+            class="aq-input aq-input--password"
+            placeholder="Palavra-passe (mínimo 10 caracteres)"
+            minlength="10"
+            autocomplete="new-password"
+            required
+          />
+          <button type="button" class="aq-eye-btn" data-toggle-pass="regPassword" aria-label="Mostrar ou ocultar palavra-passe">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Profissões com seleção por vírgula e tags estruturadas abaixo -->
+        <div class="aq-field-wrap">
+          <input
+            type="text"
+            id="regProfessionsInput"
+            class="aq-input"
+            placeholder="Profissões que exerces ou já exerceste"
+            autocomplete="off"
+          />
+          <input type="hidden" id="regProfessionsValue" name="professions" />
+          <div class="aq-tags-container" id="regProfessionsTags" aria-live="polite"></div>
+        </div>
+
+        <!-- Competências com seleção por vírgula e tags estruturadas abaixo -->
+        <div class="aq-field-wrap">
+          <input
+            type="text"
+            id="regSkillsInput"
+            class="aq-input"
+            placeholder="Competências e atividades que sabes fazer"
+            autocomplete="off"
+          />
+          <input type="hidden" id="regSkillsValue" name="skills" />
+          <div class="aq-tags-container" id="regSkillsTags" aria-live="polite"></div>
+        </div>
+
+        <!-- Construtor estruturado de Cursos e formação (opcional) -->
+        <div class="aq-courses-block">
+          <span class="aq-courses-heading">Cursos e formação (opcional)</span>
+
+          <div class="aq-field-wrap">
+            <input type="text" id="courseNameInput" class="aq-input" placeholder="Curso ou formação" />
+          </div>
+
+          <div class="aq-field-wrap">
+            <input type="text" id="courseInstitutionInput" class="aq-input" placeholder="Instituição" />
+          </div>
+
+          <div class="aq-courses-grid">
+            <input type="text" id="courseYearInput" class="aq-input" placeholder="Ano" inputmode="numeric" maxlength="4" />
+            <select id="courseStatusSelect" class="aq-select-white" aria-label="Estado do curso">
+              <option value="Concluído">Concluído</option>
+              <option value="Frequentado">Frequentado</option>
+            </select>
+          </div>
+
+          <button type="button" class="aq-add-course-btn" id="btnAddCourse">+ Adicionar curso</button>
+          <input type="hidden" id="regCoursesValue" name="courses" />
+          <div class="aq-courses-list" id="regCoursesList" aria-live="polite"></div>
+        </div>
+
+        <button type="submit" class="aq-btn-primary">Criar conta</button>
+
+        <button type="button" class="aq-btn-google" id="btnGoogleRegister">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Continuar com Google</span>
+        </button>
+      </form>
+
+      <footer class="aq-footer-links">
+        <p class="aq-switch-prompt">
+          Já tens conta?
+          <button type="button" class="aq-link" data-nav-view="viewLogin">Entrar</button>
+        </p>
+
+        <button type="button" class="aq-link" data-nav-view="viewExplore">
+          Explorar perfis públicos
+        </button>
+
+        <p class="aq-legal-note">
+          Ao continuar, aceitas os <a href="#termos" data-legal="terms">Termos de Uso</a> e a
+          <a href="#privacidade" data-legal="privacy">Política de Privacidade</a>.
+        </p>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         ECRÃ 3: EXPLORAR PERFIS PÚBLICOS (CONHECER PROFISSIONAIS)
+         ====================================================================== -->
+    <section class="aq-view" id="viewExplore" aria-label="Conhecer profissionais" hidden>
+      <header class="aq-topbar aq-topbar--explore">
+        <button type="button" class="aq-close-btn" data-nav-view="viewLogin" aria-label="Fechar">×</button>
+        <h1 class="aq-topbar-title">Conhecer profissionais</h1>
+      </header>
+
+      <div class="aq-search-wrap">
+        <span class="aq-search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input
+          type="search"
+          id="exploreSearchInput"
+          class="aq-input aq-input--search"
+          placeholder="Nome, profissão ou cidade"
+          autocomplete="off"
+        />
+      </div>
+
+      <!-- Container vazio por padrão: preenchido dinamicamente pelo site/app.js -->
+      <div class="aq-explore-results" id="exploreResultsContainer"></div>
+
+      <div class="aq-explore-empty" id="exploreEmptyState">
+        <p>Pesquisa profissionais sem precisares de iniciar sessão.</p>
+        <div>
+          <button type="button" class="aq-link" data-nav-view="viewLogin">Entrar no @Pay</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const views = document.querySelectorAll(".aq-view");
+
+      function showAuthView(viewId) {
+        views.forEach((v) => {
+          v.hidden = v.id !== viewId;
+        });
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      // Navegação pelos links reais da interface
+      document.querySelectorAll("[data-nav-view]").forEach((trigger) => {
+        trigger.addEventListener("click", () => {
+          showAuthView(trigger.getAttribute("data-nav-view"));
+        });
+      });
+
+      // Alternar visibilidade da palavra-passe
+      document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const input = document.getElementById(btn.getAttribute("data-toggle-pass"));
+          if (!input) return;
+          input.type = input.type === "password" ? "text" : "password";
+        });
+      });
+
+      // Sincronizar seletor de idioma
+      const langSelects = document.querySelectorAll(".aq-lang-select");
+      langSelects.forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          const lang = e.target.value;
+          langSelects.forEach((other) => { other.value = lang; });
+          window.dispatchEvent(new CustomEvent("aquipay:language-change", { detail: { lang } }));
+        });
+      });
+
+      // Sistema de Tags por vírgula (",") ou Enter (aparecem abaixo do campo)
+      function setupCommaTagField(inputId, containerId, hiddenId) {
+        const input = document.getElementById(inputId);
+        const container = document.getElementById(containerId);
+        const hidden = document.getElementById(hiddenId);
+        let items = [];
+
+        function renderTags() {
+          container.innerHTML = "";
+          items.forEach((label, idx) => {
+            const chip = document.createElement("span");
+            chip.className = "aq-tag-item";
+
+            const text = document.createElement("span");
+            text.textContent = label;
+
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "aq-tag-remove";
+            removeBtn.setAttribute("aria-label", "Remover " + label);
+            removeBtn.textContent = "×";
+            removeBtn.addEventListener("click", () => {
+              items.splice(idx, 1);
+              renderTags();
+            });
+
+            chip.appendChild(text);
+            chip.appendChild(removeBtn);
+            container.appendChild(chip);
+          });
+          hidden.value = items.join(", ");
+        }
+
+        function addFromRaw(rawText) {
+          rawText
+            .split(",")
+            .map((part) => part.trim())
+            .filter(Boolean)
+            .forEach((clean) => {
+              const exists = items.some((it) => it.toLowerCase() === clean.toLowerCase());
+              if (!exists) items.push(clean);
+            });
+          renderTags();
+        }
+
+        input.addEventListener("input", () => {
+          if (input.value.includes(",")) {
+            addFromRaw(input.value);
+            input.value = "";
+          }
+        });
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && input.value.trim()) {
+            e.preventDefault();
+            addFromRaw(input.value);
+            input.value = "";
+          }
+        });
+
+        input.addEventListener("blur", () => {
+          if (input.value.trim()) {
+            addFromRaw(input.value);
+            input.value = "";
+          }
+        });
+
+        return {
+          getItems: () => [...items],
+          setItems: (list) => {
+            items = Array.isArray(list) ? list.filter(Boolean) : [];
+            renderTags();
+          }
+        };
+      }
+
+      const professionsController = setupCommaTagField(
+        "regProfessionsInput",
+        "regProfessionsTags",
+        "regProfessionsValue"
+      );
+
+      const skillsController = setupCommaTagField(
+        "regSkillsInput",
+        "regSkillsTags",
+        "regSkillsValue"
+      );
+
+      // Construtor estruturado de Cursos e Formação
+      const coursesListEl = document.getElementById("regCoursesList");
+      const coursesHiddenEl = document.getElementById("regCoursesValue");
+      const courses = [];
+
+      function renderCourses() {
+        coursesListEl.innerHTML = "";
+        courses.forEach((c, idx) => {
+          const card = document.createElement("div");
+          card.className = "aq-course-card";
+
+          const info = document.createElement("div");
+          info.className = "aq-course-info";
+
+          const title = document.createElement("p");
+          title.className = "aq-course-title";
+          title.textContent = c.course;
+
+          const meta = document.createElement("p");
+          meta.className = "aq-course-meta";
+          meta.textContent = [c.institution, c.year, c.status].filter(Boolean).join(" · ");
+
+          info.appendChild(title);
+          info.appendChild(meta);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "aq-tag-remove";
+          removeBtn.setAttribute("aria-label", "Remover curso");
+          removeBtn.textContent = "×";
+          removeBtn.addEventListener("click", () => {
+            courses.splice(idx, 1);
+            renderCourses();
+          });
+
+          card.appendChild(info);
+          card.appendChild(removeBtn);
+          coursesListEl.appendChild(card);
+        });
+
+        // Formato compatível com o backend existente: "Curso | Instituição | Ano | Estado"
+        coursesHiddenEl.value = courses
+          .map((c) => `${c.course} | ${c.institution} | ${c.year} | ${c.status}`)
+          .join("\n");
+      }
+
+      document.getElementById("btnAddCourse").addEventListener("click", () => {
+        const courseInput = document.getElementById("courseNameInput");
+        const instInput = document.getElementById("courseInstitutionInput");
+        const yearInput = document.getElementById("courseYearInput");
+        const statusSelect = document.getElementById("courseStatusSelect");
+
+        const course = courseInput.value.trim();
+        const institution = instInput.value.trim();
+        const year = yearInput.value.trim();
+        const status = statusSelect.value;
+
+        if (!course) {
+          courseInput.focus();
+          return;
+        }
+
+        courses.push({ course, institution, year, status });
+        courseInput.value = "";
+        instInput.value = "";
+        yearInput.value = "";
+        renderCourses();
+      });
+
+      // Eventos de submissão prontos para o site/app.js
+      document.getElementById("formLogin").addEventListener("submit", (e) => {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent("aquipay:auth-login", {
+          detail: {
+            email: document.getElementById("loginEmail").value.trim(),
+            password: document.getElementById("loginPassword").value
+          }
+        }));
+      });
+
+      document.getElementById("formRegister").addEventListener("submit", (e) => {
+        e.preventDefault();
+        // Garante que qualquer curso preenchido antes de clicar em Criar conta também seja incluído
+        const pendingCourse = document.getElementById("courseNameInput").value.trim();
+        if (pendingCourse) {
+          document.getElementById("btnAddCourse").click();
+        }
+        window.dispatchEvent(new CustomEvent("aquipay:auth-register", {
+          detail: {
+            name: document.getElementById("regName").value.trim(),
+            email: document.getElementById("regEmail").value.trim(),
+            password: document.getElementById("regPassword").value,
+            professions: professionsController.getItems(),
+            skills: skillsController.getItems(),
+            courses: [...courses],
+            coursesFormatted: coursesHiddenEl.value
+          }
+        }));
+      });
+
+      document.getElementById("btnForgotPassword").addEventListener("click", () => {
+        window.dispatchEvent(new CustomEvent("aquipay:auth-forgot-password"));
+      });
+
+      document.getElementById("btnGoogleLogin").addEventListener("click", () => {
+        window.dispatchEvent(new CustomEvent("aquipay:auth-google", { detail: { mode: "login" } }));
+      });
+
+      document.getElementById("btnGoogleRegister").addEventListener("click", () => {
+        window.dispatchEvent(new CustomEvent("aquipay:auth-google", { detail: { mode: "register" } }));
+      });
+
+      document.getElementById("exploreSearchInput").addEventListener("input", (e) => {
+        window.dispatchEvent(new CustomEvent("aquipay:public-explore-search", {
+          detail: { query: e.target.value.trim() }
+        }));
+      });
+
+      // API Pública para integração direta com o site/app.js
+      window.AquipayAuthUI = {
+        showView: showAuthView,
+        setProfessions: professionsController.setItems,
+        setSkills: skillsController.setItems,
+        renderPublicProfiles: function (htmlOrItemsRenderer) {
+          const container = document.getElementById("exploreResultsContainer");
+          const empty = document.getElementById("exploreEmptyState");
+          if (typeof htmlOrItemsRenderer === "string") {
+            container.innerHTML = htmlOrItemsRenderer;
+          }
+          empty.hidden = container.children.length > 0;
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

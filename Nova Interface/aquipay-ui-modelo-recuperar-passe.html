@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AquiPay (@Pay) — Modelo UI: Recuperar Palavra-passe</title>
+  <style>
+    /* ==========================================================================
+       AQUIPAY (@PAY) — DESIGN SYSTEM OFICIAL (MODELO RECUPERAR PALAVRA-PASSE)
+       REGRAS PARA INTEGRAÇÃO NO REPOSITÓRIO:
+       1. Ecrã inteiro dedicado (full-screen), substituindo o antigo bottom-sheet modal.
+       2. Tipografia 100% nativa de cada sistema operativo (Android / iOS / Web).
+       3. Campos brancos limpos (#FFFFFF), sem bordas, sem círculos e sem traços por baixo.
+       4. Títulos dos campos por dentro ("E-mail", "Nova palavra-passe") e ZERO exemplos fictícios.
+       5. Zero dados simulados: estado inicial real, conectado via window.renderRecuperarPasse(state).
+       ========================================================================== */
+
+    :root {
+      --aq-bg: #F5F7FA;
+      --aq-surface: #FFFFFF;
+      --aq-primary: #0052FF;
+      --aq-primary-hover: #0043D1;
+      --aq-text-primary: #0F172A;
+      --aq-text-secondary: #475569;
+      --aq-text-muted: #94A3B8;
+      --aq-border-subtle: #E2E8F0;
+      --aq-danger: #DC2626;
+      --aq-success: #059669;
+      --aq-radius-field: 8px;
+      --aq-radius-btn: 10px;
+      --aq-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--aq-bg);
+      color: var(--aq-text-primary);
+      font-family: var(--aq-font-sans);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Contentor principal em ecrã inteiro */
+    .aq-recovery-screen {
+      min-height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 24px);
+    }
+
+    /* Barra superior limpa com botão voltar à esquerda e seletor de idioma plano à direita */
+    .aq-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background-color: var(--aq-bg);
+    }
+
+    .aq-icon-btn {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--aq-text-primary);
+      cursor: pointer;
+    }
+
+    .aq-icon-btn:active {
+      opacity: 0.65;
+    }
+
+    /* Seletor de idioma plano (sem círculos nem pílulas arredondadas) */
+    .aq-lang-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--aq-text-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 4px;
+      cursor: pointer;
+    }
+
+    /* Corpo principal */
+    .aq-recovery-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 24px 24px;
+    }
+
+    .aq-brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .aq-brand-logo {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      margin-bottom: 16px;
+    }
+
+    .aq-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--aq-text-primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .aq-subtitle {
+      font-size: 14.5px;
+      color: var(--aq-text-secondary);
+      max-width: 340px;
+      line-height: 1.5;
+    }
+
+    /* Campos brancos limpos (#FFFFFF), sem bordas, sem círculos e sem traços por baixo */
+    .aq-field-group {
+      position: relative;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .aq-input {
+      width: 100%;
+      height: 54px;
+      background-color: var(--aq-surface);
+      border: none;
+      outline: none;
+      border-radius: var(--aq-radius-field);
+      padding: 0 16px;
+      font-family: inherit;
+      font-size: 15.5px;
+      color: var(--aq-text-primary);
+      box-shadow: none;
+    }
+
+    .aq-input::placeholder {
+      color: var(--aq-text-muted);
+      opacity: 1;
+    }
+
+    .aq-input:focus {
+      box-shadow: 0 0 0 2px rgba(0, 82, 255, 0.18);
+    }
+
+    /* Campo de palavra-passe com olho posicionado por dentro à direita (mesmo comprimento total) */
+    .aq-input--password {
+      padding-right: 48px;
+    }
+
+    .aq-eye-btn {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: var(--aq-text-secondary);
+      cursor: pointer;
+    }
+
+    /* Caixas do código OTP de 6 dígitos (brancas, limpas, sem borda pesada) */
+    .aq-otp-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .aq-otp-box {
+      width: 100%;
+      height: 54px;
+      background-color: var(--aq-surface);
+      border: none;
+      outline: none;
+      border-radius: var(--aq-radius-field);
+      text-align: center;
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--aq-text-primary);
+    }
+
+    .aq-otp-box:focus {
+      box-shadow: 0 0 0 2px rgba(0, 82, 255, 0.22);
+    }
+
+    .aq-otp-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      color: var(--aq-text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .aq-link-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--aq-primary);
+      cursor: pointer;
+    }
+
+    .aq-link-btn:disabled {
+      color: var(--aq-text-muted);
+      cursor: default;
+    }
+
+    /* Botão principal azul AquiPay */
+    .aq-btn-primary {
+      width: 100%;
+      height: 50px;
+      background-color: var(--aq-primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--aq-radius-btn);
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .aq-btn-primary:active {
+      background-color: var(--aq-primary-hover);
+    }
+
+    .aq-btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Feedback de estado real (erro ou sucesso vindo do backend) */
+    .aq-status-msg {
+      display: none;
+      font-size: 13.5px;
+      line-height: 1.4;
+      padding: 10px 12px;
+      border-radius: var(--aq-radius-field);
+      margin-bottom: 14px;
+    }
+
+    .aq-status-msg.is-error {
+      display: block;
+      background-color: #FEF2F2;
+      color: var(--aq-danger);
+    }
+
+    .aq-status-msg.is-success {
+      display: block;
+      background-color: #ECFDF5;
+      color: var(--aq-success);
+    }
+
+    /* Rodapé com link azul para voltar ao início de sessão */
+    .aq-recovery-footer {
+      margin-top: auto;
+      padding-top: 24px;
+      text-align: center;
+    }
+
+    .aq-hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="aq-recovery-screen" id="aqRecoveryScreen">
+    <!-- Topo limpo: botão voltar/fechar à esquerda e seletor de idioma plano à direita -->
+    <header class="aq-topbar">
+      <button type="button" class="aq-icon-btn" id="aqRecoveryBackBtn" aria-label="Voltar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+      </button>
+
+      <select class="aq-lang-select" id="aqRecoveryLangSelect" aria-label="Idioma">
+        <option value="pt">PT</option>
+        <option value="en">EN</option>
+        <option value="fr">FR</option>
+        <option value="zh">中文</option>
+      </select>
+    </header>
+
+    <section class="aq-recovery-body">
+      <!-- Identidade visual original -->
+      <div class="aq-brand-header">
+        <img src="assets/aquipay-logo.webp" alt="@Pay" class="aq-brand-logo" />
+        <h1 class="aq-title" id="aqRecoveryTitle">Recuperar palavra-passe</h1>
+        <p class="aq-subtitle" id="aqRecoverySubtitle">
+          Indica o e-mail da tua conta. Enviaremos um código de 6 dígitos, válido durante 5 minutos.
+        </p>
+      </div>
+
+      <!-- Mensagem dinâmica da API (oculta por padrão) -->
+      <div class="aq-status-msg" id="aqRecoveryStatus" role="alert"></div>
+
+      <!-- PASSO 1: Solicitar código por e-mail -->
+      <form id="aqRecoveryStepEmail" novalidate>
+        <div class="aq-field-group">
+          <input
+            type="email"
+            id="aqRecoveryEmailInput"
+            class="aq-input"
+            placeholder="E-mail"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <button type="submit" class="aq-btn-primary" id="aqSendCodeBtn">
+          Enviar código
+        </button>
+      </form>
+
+      <!-- PASSO 2: Inserir código de 6 dígitos e definir nova palavra-passe -->
+      <form id="aqRecoveryStepVerify" class="aq-hidden" novalidate>
+        <div class="aq-otp-grid" id="aqOtpGrid" aria-label="Código de 6 dígitos">
+          <input type="text" inputmode="numeric" maxlength="1" class="aq-otp-box" aria-label="Dígito 1" />
+          <input type="text" inputmode="numeric" maxlength="1" class="aq-otp-box" aria-label="Dígito 2" />
+          <input type="text" inputmode="numeric" maxlength="1" class="aq-otp-box" aria-label="Dígito 3" />
+          <input type="text" inputmode="numeric" maxlength="1" class="aq-otp-box" aria-label="Dígito 4" />
+          <input type="text" inputmode="numeric" maxlength="1" class="aq-otp-box" aria-label="Dígito 5" />
+          <input type="text" inputmode="numeric" maxlength="1" class="aq-otp-box" aria-label="Dígito 6" />
+        </div>
+
+        <div class="aq-otp-meta">
+          <span id="aqOtpTimerText">05:00</span>
+          <button type="button" class="aq-link-btn" id="aqResendCodeBtn" disabled>
+            Reenviar código
+          </button>
+        </div>
+
+        <div class="aq-field-group">
+          <input
+            type="password"
+            id="aqNewPasswordInput"
+            class="aq-input aq-input--password"
+            placeholder="Nova palavra-passe"
+            autocomplete="new-password"
+            minlength="10"
+            required
+          />
+          <button type="button" class="aq-eye-btn" id="aqToggleNewPassBtn" aria-label="Mostrar ou ocultar palavra-passe">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <button type="submit" class="aq-btn-primary" id="aqResetPasswordBtn">
+          Redefinir palavra-passe
+        </button>
+      </form>
+
+      <!-- Link azul para regressar ao ecrã de início de sessão -->
+      <footer class="aq-recovery-footer">
+        <button type="button" class="aq-link-btn" id="aqBackToLoginBtn">
+          Voltar para iniciar sessão
+        </button>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const stepEmailForm = document.getElementById("aqRecoveryStepEmail");
+      const stepVerifyForm = document.getElementById("aqRecoveryStepVerify");
+      const emailInput = document.getElementById("aqRecoveryEmailInput");
+      const newPassInput = document.getElementById("aqNewPasswordInput");
+      const togglePassBtn = document.getElementById("aqToggleNewPassBtn");
+      const statusBox = document.getElementById("aqRecoveryStatus");
+      const otpInputs = Array.from(document.querySelectorAll(".aq-otp-box"));
+      const timerText = document.getElementById("aqOtpTimerText");
+      const resendBtn = document.getElementById("aqResendCodeBtn");
+      const subtitleEl = document.getElementById("aqRecoverySubtitle");
+
+      let countdownInterval = null;
+
+      function setStatus(message, type) {
+        statusBox.className = "aq-status-msg";
+        if (!message) {
+          statusBox.textContent = "";
+          return;
+        }
+        statusBox.textContent = message;
+        statusBox.classList.add(type === "success" ? "is-success" : "is-error");
+      }
+
+      function startTimer(seconds) {
+        clearInterval(countdownInterval);
+        let remaining = Number(seconds) || 300;
+        resendBtn.disabled = true;
+
+        function updateDisplay() {
+          const mins = String(Math.floor(remaining / 60)).padStart(2, "0");
+          const secs = String(remaining % 60).padStart(2, "0");
+          timerText.textContent = `${mins}:${secs}`;
+          if (remaining <= 0) {
+            clearInterval(countdownInterval);
+            resendBtn.disabled = false;
+          }
+          remaining -= 1;
+        }
+
+        updateDisplay();
+        countdownInterval = setInterval(updateDisplay, 1000);
+      }
+
+      // Navegação automática entre as 6 caixas do código
+      otpInputs.forEach((box, index) => {
+        box.addEventListener("input", (e) => {
+          const val = e.target.value.replace(/\D/g, "");
+          e.target.value = val.slice(-1);
+          if (e.target.value && index < otpInputs.length - 1) {
+            otpInputs[index + 1].focus();
+          }
+        });
+
+        box.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !e.target.value && index > 0) {
+            otpInputs[index - 1].focus();
+          }
+        });
+
+        box.addEventListener("paste", (e) => {
+          e.preventDefault();
+          const pasted = (e.clipboardData || window.clipboardData)
+            .getData("text")
+            .replace(/\D/g, "")
+            .slice(0, 6);
+          pasted.split("").forEach((digit, idx) => {
+            if (otpInputs[idx]) otpInputs[idx].value = digit;
+          });
+          const nextFocus = otpInputs[Math.min(pasted.length, 5)];
+          if (nextFocus) nextFocus.focus();
+        });
+      });
+
+      // Alternar visibilidade da nova palavra-passe
+      togglePassBtn.addEventListener("click", () => {
+        const isPassword = newPassInput.type === "password";
+        newPassInput.type = isPassword ? "text" : "password";
+      });
+
+      // Passo 1: Enviar código
+      stepEmailForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        setStatus("");
+        const email = emailInput.value.trim();
+        window.dispatchEvent(
+          new CustomEvent("aquipay:recovery-request-code", {
+            detail: { email }
+          })
+        );
+      });
+
+      // Passo 2: Validar código e redefinir palavra-passe
+      stepVerifyForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        setStatus("");
+        const code = otpInputs.map((b) => b.value).join("");
+        const email = emailInput.value.trim();
+        const newPassword = newPassInput.value;
+        window.dispatchEvent(
+          new CustomEvent("aquipay:recovery-reset-password", {
+            detail: { email, code, newPassword }
+          })
+        );
+      });
+
+      // Reenviar código
+      resendBtn.addEventListener("click", () => {
+        setStatus("");
+        const email = emailInput.value.trim();
+        window.dispatchEvent(
+          new CustomEvent("aquipay:recovery-resend-code", {
+            detail: { email }
+          })
+        );
+      });
+
+      // Voltar para início de sessão
+      document.getElementById("aqRecoveryBackBtn").addEventListener("click", () => {
+        window.dispatchEvent(new CustomEvent("aquipay:recovery-close"));
+      });
+
+      document.getElementById("aqBackToLoginBtn").addEventListener("click", () => {
+        window.dispatchEvent(new CustomEvent("aquipay:recovery-close"));
+      });
+
+      document.getElementById("aqRecoveryLangSelect").addEventListener("change", (e) => {
+        window.dispatchEvent(
+          new CustomEvent("aquipay:language-change", {
+            detail: { lang: e.target.value }
+          })
+        );
+      });
+
+      /**
+       * API pública para o site/app.js controlar o fluxo real
+       * @param {Object} state
+       * @param {'email'|'verify'} [state.step]
+       * @param {string} [state.email]
+       * @param {number} [state.expiresInSeconds]
+       * @param {string} [state.error]
+       * @param {string} [state.success]
+       */
+      window.renderRecuperarPasse = function (state) {
+        if (!state || typeof state !== "object") return;
+
+        if (typeof state.email === "string") {
+          emailInput.value = state.email;
+        }
+
+        if (state.step === "verify") {
+          stepEmailForm.classList.add("aq-hidden");
+          stepVerifyForm.classList.remove("aq-hidden");
+          subtitleEl.textContent = "Introduz o código de 6 dígitos enviado para o teu e-mail e define a nova palavra-passe.";
+          startTimer(state.expiresInSeconds || 300);
+          if (otpInputs[0]) otpInputs[0].focus();
+        } else if (state.step === "email") {
+          clearInterval(countdownInterval);
+          stepVerifyForm.classList.add("aq-hidden");
+          stepEmailForm.classList.remove("aq-hidden");
+          subtitleEl.textContent = "Indica o e-mail da tua conta. Enviaremos um código de 6 dígitos, válido durante 5 minutos.";
+        }
+
+        if (state.error) {
+          setStatus(state.error, "error");
+        } else if (state.success) {
+          setStatus(state.success, "success");
+        } else {
+          setStatus("");
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
