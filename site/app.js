@@ -602,7 +602,27 @@ window.addEventListener('message',async event=>{
   if(name==='aquipay:auth-login'){set('le',d.email);set('lp',d.password);await A.login();return}
   if(name==='aquipay:auth-register'){set('rn',d.name);set('re',d.email);set('rp',d.password);set('rprof',(d.professions||[]).join(','));set('rskills',(d.skills||[]).join(','));set('redu',d.coursesFormatted||((d.courses||[]).map(c=>[c.course,c.institution,c.year,c.status].join(' | ')).join('\n')));await A.register();return}
   if(name==='aquipay:auth-forgot-password'){S.resetEmail='';S.v='reset';render();return}
-  if(name==='aquipay:public-explore-search'){clearTimeout(window.__novaPubT);const q=String(d.query||'').trim(),ui=frame.contentWindow&&frame.contentWindow.AquipayAuthUI;if(!ui)return;window.__novaPubT=setTimeout(async()=>{try{const r=await fetch(CFG.apiBase+'/api/users?q='+encodeURIComponent(q),{headers:authH()}).then(x=>x.json());const rows=(r.users||[]).filter(u=>!remoteBlocked(u.id)).map(u=>{let pr=[];try{pr=JSON.parse(u.professions_json||'[]')}catch{}return '<button type="button" data-user-id="'+esc(u.id)+'" style="display:flex;align-items:center;gap:.75rem;width:100%;padding:.75rem 0;border:0;border-bottom:1px solid rgba(0,0,0,.08);background:transparent;text-align:left;font:inherit;color:inherit;cursor:pointer">'+'<span style="width:44px;height:44px;border-radius:50%;background:#dbe8ff;color:#2f5fb3;display:grid;place-items:center;font-weight:700;flex-shrink:0;overflow:hidden">'+'<img src="'+esc(u.avatar_url?(u.avatar_url.startsWith('http')?u.avatar_url:CFG.apiBase+u.avatar_url):'avatar-padrao.svg')+'" alt="'+(u.avatar_url?'':'Avatar padrão')+'" style="width:100%;height:100%;object-fit:cover">+'</span>'+'<span style="flex:1;min-width:0"><b style="display:block">'+esc(u.name||'')+'</b><small style="color:#64748b">'+esc([pr[0],u.city].filter(Boolean).join(' · '))+'</small></span></button>'}).join('');ui.renderPublicProfiles(rows);}catch{ui.renderPublicProfiles('')}},q.length<2?0:250);return}
+   if(name==='aquipay:public-explore-search'){
+    clearTimeout(window.__novaPubT);
+    const q=String(d.query||'').trim();
+    const ui=frame.contentWindow&&frame.contentWindow.AquipayAuthUI;
+    if(!ui)return;
+    window.__novaPubT=setTimeout(async()=>{
+     try{
+      const r=await fetch(CFG.apiBase+'/api/users?q='+encodeURIComponent(q),{headers:authH()}).then(x=>x.json());
+      const rows=(r.users||[]).filter(u=>!remoteBlocked(u.id)).map(u=>{
+       let pr=[];
+       try{pr=JSON.parse(u.professions_json||'[]')}catch{}
+       const avatar=esc(u.avatar_url?(u.avatar_url.startsWith('http')?u.avatar_url:CFG.apiBase+u.avatar_url):'avatar-padrao.svg');
+       const name=esc(u.name||'');
+       const detail=esc([pr[0],u.city].filter(Boolean).join(' · '));
+       return `<button type="button" data-user-id="${esc(u.id)}" style="display:flex;align-items:center;gap:.75rem;width:100%;padding:.75rem 0;border:0;border-bottom:1px solid rgba(0,0,0,.08);background:transparent;text-align:left;font:inherit;color:inherit;cursor:pointer"><span style="width:44px;height:44px;border-radius:50%;background:#dbe8ff;display:grid;place-items:center;flex-shrink:0;overflow:hidden"><img src="${avatar}" alt="Avatar" style="width:100%;height:100%;object-fit:cover"></span><span style="flex:1;min-width:0"><b style="display:block">${name}</b><small style="color:#64748b">${detail}</small></span></button>`;
+      }).join('');
+      ui.renderPublicProfiles(rows);
+     }catch{ui.renderPublicProfiles('')}
+    },q.length<2?0:250);
+    return;
+   }
   if(name==='aquipay:public-profile-open'){await A.viewProfile({dataset:{id:String(d.id||'')}});return}
   
   if(name==='aquipay:auth-google'){if(isNativeApp()){await A.googleSetup()}else{await A.googleSetup();if(window.google?.accounts?.id)window.google.accounts.id.prompt();else toast('O início de sessão Google não está disponível neste momento.')}return}
