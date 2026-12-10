@@ -364,7 +364,7 @@ function openNovaListingActions(v){if(v.ownerId===S.me?.id){const b=(a,t,c='seco
 
 function mountAtpayTurnstile(){
  const box=$('atpay-turnstile');if(!box||box.dataset.mounted==='1')return;
- const mount=()=>{if(!window.turnstile||!box.isConnected||box.dataset.mounted==='1')return;box.innerHTML='';const widgetId=window.turnstile.render(box,{sitekey:'0x4AAAAAAGoDFWjVOjzOskaf',theme:'light',size:'flexible',callback:async token=>{
+ const mount=()=>{if(!window.turnstile||!box.isConnected||box.dataset.mounted==='1')return;box.innerHTML='';const widgetId=window.turnstile.render(box,{sitekey:'0x4AAAAAAGpnzNChYs8aqy-O',theme:'light',size:'flexible',callback:async token=>{
   const button=document.querySelector('[data-a="continueOnWeb"]'),status=$('atpay-turnstile-status');if(button)button.disabled=true;
   try{const response=await fetch('https://api.aquipay.isabstudio.dev/api/security/turnstile/verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token})});const result=await response.json();if(!response.ok||result.ok!==true)throw new Error(result.error||'Não foi possível validar a verificação.');if(button){button.dataset.turnstileVerified='1';button.disabled=false}if(status)status.textContent='Verificação concluída. Já podes continuar.'}
   catch(error){if(status)status.textContent=error.message||'Verificação falhou. Tenta novamente.';if(window.turnstile&&box.dataset.widgetId)window.turnstile.reset(box.dataset.widgetId)}
