@@ -529,11 +529,22 @@ html,body{overflow-x:hidden}
 
 
 /* Selos de plano e presente animado na página inicial */
-.plan-seal{display:flex;align-items:center;justify-content:flex-start;width:96px;height:auto;aspect-ratio:200/64;margin:0 0 .15rem;padding:0;border:0;background:transparent;box-shadow:none;cursor:pointer}
-.plan-seal img{display:block;width:100%;height:100%;object-fit:contain}
-.gift-fab{position:fixed;right:max(1rem,calc((100vw - 30rem)/2 + 1rem));bottom:calc(1.25rem + env(safe-area-inset-bottom));z-index:12;width:58px;height:58px;display:grid;place-items:center;padding:0;border:1px solid #e3e6ea;border-radius:50%;background:#fff;box-shadow:0 3px 14px rgba(20,25,35,.12);cursor:pointer}
-.gift-fab img{display:block;width:44px;height:44px;object-fit:contain}
-@media(prefers-reduced-motion:reduce){.gift-fab img{animation:none}}
+.home-offer-row{display:flex;align-items:center;justify-content:space-between;gap:.65rem;min-height:2.25rem;margin:.15rem 0 .5rem}
+.home-offer-row .plan-seal{display:flex;align-items:center;justify-content:flex-start;flex:0 0 96px;width:96px;height:auto;aspect-ratio:200/64;margin:0;padding:0;border:0;background:transparent;box-shadow:none;cursor:pointer}
+.home-offer-row .plan-seal img{display:block;width:100%;height:100%;object-fit:contain}
+.offer-fab{display:flex;align-items:center;justify-content:flex-end;flex:0 1 180px;width:min(50%,180px);min-width:0;padding:0;border:0;background:transparent;box-shadow:none;cursor:pointer}
+.offer-fab img{display:block;width:100%;height:auto;max-height:40px;object-fit:contain}
+.gift-plan-card{align-items:stretch;flex-direction:column;gap:.75rem;padding:1rem}
+.gift-plan-card.featured{border:1.5px solid #1877f2;background:#fafdff}
+.gift-plan-copy{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.gift-plan-badge{padding:.18rem .42rem;border-radius:999px;background:#e8f2ff;color:#1769c2;font-size:.62rem;font-weight:800;white-space:nowrap}
+.gift-plan-offer{font-size:1.08rem;line-height:1.35;color:#17202a}
+.gift-plan-renewal{font-size:.86rem;font-weight:750;color:#1877f2}
+.gift-plan-note{font-size:.72rem;line-height:1.45;color:#77818c}
+.gift-plan-card .coin-buy-btn{width:100%;min-height:2.75rem}
+.gift-offer-list{display:flex;flex-direction:column;gap:.65rem}
+@media(max-width:360px){.home-offer-row .plan-seal{flex-basis:84px;width:84px}.offer-fab{flex-basis:155px}}
+
 
 
 /* Galeria de anúncios: imagens contidas, navegáveis e ampliáveis */
