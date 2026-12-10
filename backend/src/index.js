@@ -524,7 +524,7 @@ if(moderationRule&&(m==='PATCH'||m==='DELETE')){
   return out({ok:true,active:false});
  }
  const decision=b.decision===undefined?old.decision:String(b.decision),active=b.active===undefined?old.active:(b.active?1:0),pattern=b.pattern===undefined?old.pattern:clean(b.pattern,120).toLowerCase();
- if(!['review','block'].includes(decision)||pattern.length<2)return err('Alteração de regra inválida.',400);
+ if(!['review','block'].includes(decision)||pattern.length<2)return err('Alteração de regra inválida.',400);if(old.rule_type==='domain'&&!/^[a-z0-9.-]+\\.[a-z]{2,}$/i.test(pattern))return err('Indica um domínio válido, sem protocolo ou caminho.',400);
  await env.DB.batch([
   env.DB.prepare('UPDATE moderation_rule_entries SET pattern=?,decision=?,active=?,updated_at=? WHERE id=?').bind(pattern,decision,active,new Date().toISOString(),id),
   env.DB.prepare('INSERT INTO moderation_admin_audit(id,admin_user_id,action,target_type,target_id,reason,metadata_json) VALUES(?,?,?,?,?,?,?)').bind(uid(),me.id,'rule_update','moderation_rule',id,reason,JSON.stringify({before:{pattern:old.pattern,decision:old.decision,active:old.active},after:{pattern,decision,active}}))
