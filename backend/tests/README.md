@@ -10,7 +10,7 @@ Na raiz do repositório:
 npm run test:safety
 ```
 
-O teste utiliza Node.js 22 e não precisa de credenciais Cloudflare.
+O teste utiliza Node.js 22 e não precisa de credenciais Cloudflare. O workflow GitHub Actions `Phase 1 Safety Tests` executa os testes e as verificações de sintaxe em cada atualização desta branch e nos Pull Requests para `main`.
 
 ## Cobertura automatizada atual
 
