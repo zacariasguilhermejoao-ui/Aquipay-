@@ -29,3 +29,13 @@ Não usar dados reais nem executar estes cenários na base de produção.
 ## Validação no Android (Capacitor WebView)
 
 A documentação Cloudflare exige JavaScript e DOM storage ativos, acesso de rede a `challenges.cloudflare.com`, suporte a `about:blank` e `about:srcdoc`, User-Agent estável e persistência de cookies/local storage. A configuração do projeto usa Capacitor com `androidScheme: https`; a validação final ainda exige teste num dispositivo Android real, incluindo o WebView mais antigo suportado pelo app. Não adicionar `server.allowNavigation` apenas para contornar o widget: a documentação do Capacitor assinala essa opção como não destinada a produção.
+
+## Atualização de cobertura
+
+- Testes do binding nativo Workers Rate Limiting: chave por utilizador, limite atingido, fallback D1 e indisponibilidade do binding.
+- Contratos de integração verificam a presença das rotas de denúncia, bloqueio e eliminação, a verificação Turnstile no servidor e a limpeza de ficheiros de portefólio durante a eliminação.
+- O binding `USER_ACTION_LIMITER` está declarado em `backend/wrangler.jsonc` (10 ações por 10 segundos). A configuração só entra em vigor depois de um deploy aprovado; a branch e os testes não alteram produção.
+- Denúncias, bloqueios e envio de mensagens também passam pelo limitador autenticado.
+- A eliminação agendada inclui agora os objetos de portefólio no R2, além dos documentos, imagens dos anúncios e ficheiros do perfil.
+
+Os testes de contrato são verificações automatizadas do código e não substituem uma execução HTTP end-to-end no Worker de staging nem o teste físico do CAPTCHA no Android.
