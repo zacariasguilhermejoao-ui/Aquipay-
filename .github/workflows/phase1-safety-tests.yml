@@ -33,5 +33,7 @@ jobs:
         run: |
           node --check backend/src/moderation.mjs
           node --check backend/tests/phase1-deterministic.test.mjs
+          node --check backend/tests/phase1-integration-contracts.test.mjs
+          node --check backend/src/security-limits.mjs
           node --input-type=module --check < backend/src/index.js
           node --check site/app.js
