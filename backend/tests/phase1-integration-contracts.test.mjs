@@ -67,7 +67,7 @@ test('contratos de integração da Fase 1 continuam ligados às rotas reais', as
   assert.match(source, /p==='\/api\/blocks'&&m==='POST'/);
   const proposalRoute = source.slice(source.indexOf("if(p==='/api/proposals'&&m==='POST'"), source.indexOf("if(p==='/api/proposals'&&m==='PATCH'"));
   assert.doesNotMatch(proposalRoute, /verifyTurnstile/);
-  assert.match(proposalRoute, /if\(await env\.DB\.prepare\('SELECT 1 x FROM blocks'/);
+  assert.match(proposalRoute, /if\(await env\.DB\.prepare\(["']SELECT 1 x FROM blocks/);
   assert.match(proposalRoute, /const moderation=await deterministicTextCheck/);
   assert.doesNotMatch(proposalRoute, /\/\/[^\n]*if\(await env\.DB\.prepare/);
   assert.match(source, /p==='\/api\/account-deletion\/request'&&m==='POST'/);
