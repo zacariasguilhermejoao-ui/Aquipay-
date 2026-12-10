@@ -18,7 +18,7 @@ async function deterministicTextCheck(env,userId,contentType,text){
   ['alcohol_tobacco','phrase','vapes','block'],['alcohol_tobacco','phrase','cigarrosparavenda','block'],['alcohol_tobacco','phrase','tabaco','review']
  ];
  const rules=await env.DB.prepare("SELECT category,rule_type,pattern,decision FROM moderation_rule_entries WHERE active=1").all().catch(()=>({results:[]}));
- const entries=[...defaults,...(rules.results||[]).map(x=>[x.category,x.rule_type,x.rule_type==='domain'?String(x.pattern||'').toLowerCase().replace(/^www\\./,''):normalizeModerationText(x.pattern),x.decision])];
+ const entries=[...defaults,...(rules.results||[]).map(x=>[x.category,x.rule_type,x.rule_type==='domain'?(String(x.pattern||'').toLowerCase().startsWith('www.')?String(x.pattern||'').toLowerCase().slice(4):String(x.pattern||'').toLowerCase()):normalizeModerationText(x.pattern),x.decision])];
  let found=null;
  for(const [category,type,pattern,decision] of entries){
   if(!pattern)continue;
