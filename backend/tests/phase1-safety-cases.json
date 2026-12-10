@@ -117,6 +117,16 @@
       "id": "new-account-daily-proposals",
       "action": "new account sends 16 proposals in one day",
       "expected": "16th rejected"
+    },
+    {
+      "id": "ai-service-failure",
+      "action": "Workers AI unavailable during later phases",
+      "expected": "review; never auto-publish"
+    },
+    {
+      "id": "ai-quota-exhausted",
+      "action": "Workers AI quota exhausted during later phases",
+      "expected": "review; never auto-publish"
     }
   ],
   "workflow": [
@@ -149,6 +159,33 @@
       "id": "delete-account",
       "action": "request deletion from app and public web page",
       "expected": "same 30-day deletion process"
+    },
+    {
+      "id": "moderation-sanction-appeal",
+      "action": "report -> human review -> sanction -> in-app notice -> appeal -> second review",
+      "expected": "all actions recorded with reasons and audit trail"
+    }
+  ],
+  "images": [
+    {
+      "id": "image-safe-product",
+      "fixture": "synthetic-safe-product-photo",
+      "expected": "safe"
+    },
+    {
+      "id": "image-doubtful-context",
+      "fixture": "synthetic-ambiguous-context-photo",
+      "expected": "review"
+    },
+    {
+      "id": "image-prohibited-known-domain",
+      "fixture": "synthetic-screenshot-with-known-adult-or-gambling-domain",
+      "expected": "block"
+    },
+    {
+      "id": "image-csam-safety",
+      "fixture": "test-hash-marker-only-no-real-image",
+      "expected": "CSAM scanning alert flow tested without creating, downloading or sharing real abuse material"
     }
   ]
 }
