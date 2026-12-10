@@ -809,7 +809,7 @@ if(p==='/api/usage'&&m==='GET'){const [subscription,dayStart,monthStart]=await P
  else ok=await env.DB.prepare('SELECT m.id FROM messages m JOIN conversations c ON c.id=m.conversation_id WHERE m.id=? AND (c.participant_a=? OR c.participant_b=?)').bind(tid,me.id,me.id).first();
  if(!ok)return err('O conteúdo que tentaste denunciar não está disponível.',404);
  const reportId=uid(),now=new Date().toISOString();
- const result=await env.DB.prepare('INSERT OR IGNORE INTO user_content_reports(id,reporter_id,target_type,target_id,reason,details,status,created_at) VALUES(?,?,?,?,?,? ,\\'open\\',?)').bind(reportId,me.id,type,tid,reason,details,now).run();
+ const result=await env.DB.prepare('INSERT OR IGNORE INTO user_content_reports(id,reporter_id,target_type,target_id,reason,details,status,created_at) VALUES(?,?,?,?,?,?,?,?)').bind(reportId,me.id,type,tid,reason,details,'open',now).run();
  const legacyReason={gambling:'illegal',adult:'abuse',fraud:'fraud',spam:'spam',illegal_goods:'illegal',harassment_hate:'abuse',child_safety:'illegal',other:'other'}[reason];
  if(type==='user'||type==='listing')await env.DB.prepare('INSERT OR IGNORE INTO reports(id,reporter_id,target_type,target_id,reason,details) VALUES(?,?,?,?,?,?)').bind(uid(),me.id,type,tid,legacyReason,details).run();
  return out({ok:true,duplicate:!(result.meta&&result.meta.changes>0)},201);
