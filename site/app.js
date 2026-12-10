@@ -263,7 +263,18 @@ function renderNovaSettings(root){
   const googlePanel='<div class="settings-action-list">'+
    '<button type="button" class="settings-action-row" data-settings-action="review"><span class="settings-action-symbol settings-review-icon" aria-hidden="true"><img src="/icone-avaliar-contorno.svg" width="22" height="22" alt="" aria-hidden="true" loading="eager"></span><span><strong>Avaliar o @Pay</strong><small>Partilha a tua experiência na Google Play</small></span><span aria-hidden="true">›</span></button>'+
    '<a class="settings-action-row" href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer"><span class="settings-action-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7m0-7-9 9"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg></span><span><strong>Gerir subscrições</strong><small>Abrir as subscrições da Google Play</small></span><span aria-hidden="true">›</span></a></div>';
-  novaFramePost('novaSettingsFrame','render-data',{countries,currencies,country:S.st.profileCountry||'AO',currency:S.st.currency||'AOA',language:LANG||'pt',theme:S.st.theme||'light',fontFamily:S.st.font||'padrao',fontSize:String(S.st.size||100),animations:S.st.motion||'auto',nativeApp:isAndroidApp(),panels:{conta:accountPanel,googlePlay:googlePanel}});
+
+  const contentPanel='<div class="preference-list">'+
+   '<p class="preference-intro">Escolhe que tipos de oportunidades queres ver no teu feed. Estas opções podem ser alteradas a qualquer momento.</p>'+
+   '<label class="preference-option"><span><strong>Serviços pontuais</strong><small>Trabalhos e serviços de curta duração.</small></span><input type="checkbox" data-preference-group="content" data-preference-key="biscato" '+(S.st.feedKinds?.biscato!==false?'checked':'')+'></label>'+
+   '<label class="preference-option"><span><strong>Projectos freelance</strong><small>Projectos para profissionais independentes.</small></span><input type="checkbox" data-preference-group="content" data-preference-key="freelancer" '+(S.st.feedKinds?.freelancer!==false?'checked':'')+'></label>'+
+   '<label class="preference-option"><span><strong>Empregos</strong><small>Ofertas de emprego e oportunidades profissionais.</small></span><input type="checkbox" data-preference-group="content" data-preference-key="emprego" '+(S.st.feedKinds?.emprego!==false?'checked':'')+'></label>'+
+   '<button type="button" class="btn btn-secondary preference-reset" data-preference-reset="content">Mostrar todas as categorias</button></div>';
+  const interactionPanel='<div class="preference-list">'+
+   '<p class="preference-intro">Controla os sinais emitidos pela aplicação quando utilizas os seus controlos.</p>'+
+   '<label class="preference-option"><span><strong>Sons da interface</strong><small>Reproduz sons discretos ao tocar e ao receber confirmações.</small></span><input type="checkbox" data-preference-group="interaction" data-preference-key="sound" '+(S.st.feedback?.sound!==false?'checked':'')+'></label>'+
+   '<label class="preference-option"><span><strong>Resposta tátil</strong><small>Activa uma vibração curta ao interagir com os controlos.</small></span><input type="checkbox" data-preference-group="interaction" data-preference-key="haptics" '+(S.st.feedback?.haptics!==false?'checked':'')+'></label></div>';
+  novaFramePost('novaSettingsFrame','render-data',{countries,currencies,country:S.st.profileCountry||'AO',currency:S.st.currency||'AOA',language:LANG||'pt',theme:S.st.theme||'light',fontFamily:S.st.font||'padrao',fontSize:String(S.st.size||100),animations:S.st.motion||'auto',nativeApp:isAndroidApp(),panels:{conta:accountPanel,googlePlay:googlePanel,conteudo:contentPanel,interacao:interactionPanel}});
  },{once:true});
 }
 function renderNovaGiftBox(root){root.innerHTML='<iframe id="novaGiftBoxFrame" title="Ofertas e presentes @Pay" src="nova-interface-caixa-presentes.html" style="display:block;width:100%;height:var(--vvh,100dvh);min-height:0;border:0;background:#F7F8FA"></iframe>';const f=$('novaGiftBoxFrame');f.addEventListener('load',()=>novaGiftBoxData(),{once:true})}
@@ -296,6 +307,25 @@ window.addEventListener('message',async function(e){if(e.origin!==location.origi
  else if(event==='aquipay:use-country-currency'){await novaSaveCurrency(detail.country,'',true);const f=$('novaSettingsFrame');if(f)novaFramePost('novaSettingsFrame','render-data',{country:S.st.profileCountry,currency:S.st.currency})}
  else if(event==='aquipay:save-currency'){await novaSaveCurrency(detail.country,detail.currency,false)}
  else if(event==='aquipay:setting-change'){novaApplySetting(detail.key,detail.value)}
+ else if(event==='aquipay:preferences-change'){
+  const group=String(detail.group||''),key=String(detail.key||''),value=!!detail.value;
+  if(group==='content'&&key==='all'){
+   S.st.feedKinds={biscato:true,freelancer:true,emprego:true};
+   await put('kv',S.st);
+   const frame=$('novaSettingsFrame');
+   if(frame)novaFramePost('novaSettingsFrame','render-data',{panels:{conteudo:'<div class="preference-list"><p class="preference-intro">Escolhe que tipos de oportunidades queres ver no teu feed. Estas opções podem ser alteradas a qualquer momento.</p><label class="preference-option"><span><strong>Serviços pontuais</strong><small>Trabalhos e serviços de curta duração.</small></span><input type="checkbox" checked data-preference-group="content" data-preference-key="biscato"></label><label class="preference-option"><span><strong>Projectos freelance</strong><small>Projectos para profissionais independentes.</small></span><input type="checkbox" checked data-preference-group="content" data-preference-key="freelancer"></label><label class="preference-option"><span><strong>Empregos</strong><small>Ofertas de emprego e oportunidades profissionais.</small></span><input type="checkbox" checked data-preference-group="content" data-preference-key="emprego"></label><button type="button" class="btn btn-secondary preference-reset" data-preference-reset="content">Mostrar todas as categorias</button></div>'}});
+   toast('Todas as categorias foram activadas.');
+  }else if(group==='content'&&['biscato','freelancer','emprego'].includes(key)){
+   S.st.feedKinds={...(S.st.feedKinds||{biscato:true,freelancer:true,emprego:true}),[key]:value};
+   await put('kv',S.st);
+   toast('Preferência de conteúdo guardada.');
+  }else if(group==='interaction'&&['sound','haptics'].includes(key)){
+   S.st.feedback={...(S.st.feedback||{sound:true,haptics:true}),[key]:value};
+   await put('kv',S.st);
+   if(value)buttonFeedback('tap');
+   toast('Preferência de interação guardada.');
+  }
+ }
  else if(event==='aquipay:settings-action'){const actions={'edit-profile':()=>A.open({dataset:{id:'me'}}),coins:()=>A.open({dataset:{id:'coins'}}),security:()=>A.openSecurity(),deactivate:()=>A.askDeactivate(),delete:()=>A.askDelete(),review:()=>A.requestPlayReview()};if(detail.action==='review'&&!isAndroidApp())return toast('A avaliação pela Google Play só está disponível na aplicação Android.');const run=actions[String(detail.action||'')];if(run)await run()}
  }catch(err){toast(err.message||'Não foi possível concluir a operação.')}
 });
