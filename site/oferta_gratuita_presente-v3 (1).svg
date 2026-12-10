@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 64" width="340" height="64" role="img" aria-label="Oferta gratuita">
+  <defs>
+    <!-- Gradiente animado que caminha do início ao fim do texto -->
+    <linearGradient id="ondaAzul" x1="0%" y1="0%" x2="100%" y2="0%" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111827">
+        <animate attributeName="stop-color" values="#2563EB;#111827;#111827;#111827;#2563EB" keyTimes="0;0.35;0.75;0.9;1" dur="2.8s" repeatCount="indefinite" />
+      </stop>
+      <stop offset="35%" stop-color="#111827">
+        <animate attributeName="stop-color" values="#111827;#2563EB;#111827;#111827;#111827" keyTimes="0;0.35;0.7;0.9;1" dur="2.8s" repeatCount="indefinite" />
+      </stop>
+      <stop offset="70%" stop-color="#111827">
+        <animate attributeName="stop-color" values="#111827;#111827;#2563EB;#111827;#111827" keyTimes="0;0.35;0.7;0.95;1" dur="2.8s" repeatCount="indefinite" />
+      </stop>
+      <stop offset="100%" stop-color="#2563EB">
+        <animate attributeName="stop-color" values="#111827;#111827;#111827;#2563EB;#111827" keyTimes="0;0.45;0.75;0.92;1" dur="2.8s" repeatCount="indefinite" />
+      </stop>
+    </linearGradient>
+
+    <!-- Caixa de presente vermelha -->
+    <linearGradient id="caixaVermelha" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EF4444" />
+      <stop offset="60%" stop-color="#DC2626" />
+      <stop offset="100%" stop-color="#991B1B" />
+    </linearGradient>
+
+    <linearGradient id="tampaVermelha" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F87171" />
+      <stop offset="100%" stop-color="#DC2626" />
+    </linearGradient>
+
+    <!-- Fita e laço azul -->
+    <linearGradient id="fitaAzul" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="50%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+
+    <linearGradient id="lacoAzul" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+
+    <filter id="sombraSuave" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#7F1D1D" flood-opacity="0.22" />
+    </filter>
+  </defs>
+
+  <!-- Ícone de Presente Vermelho com Fita Azul -->
+  <g transform="translate(12, 10)" filter="url(#sombraSuave)">
+    <!-- Corpo da caixa vermelha -->
+    <rect x="6" y="18" width="32" height="24" rx="4" fill="url(#caixaVermelha)" />
+    <!-- Sombra interna logo abaixo da tampa -->
+    <rect x="6" y="18" width="32" height="3.5" fill="#7F1D1D" opacity="0.28" />
+    <!-- Fita vertical azul no corpo -->
+    <rect x="19" y="18" width="6" height="24" fill="url(#fitaAzul)" />
+
+    <!-- Tampa da caixa vermelha -->
+    <rect x="3" y="12" width="38" height="7" rx="2.5" fill="url(#tampaVermelha)" />
+    <!-- Fita vertical azul na tampa -->
+    <rect x="19" y="12" width="6" height="7" fill="url(#fitaAzul)" />
+
+    <!-- Laço azul superior esquerdo -->
+    <path d="M22 12 C17 4, 8 4, 9 10 C10 13, 17 12.5, 22 12 Z" fill="url(#lacoAzul)" stroke="#1E40AF" stroke-width="0.6" />
+    <!-- Laço azul superior direito -->
+    <path d="M22 12 C27 4, 36 4, 35 10 C34 13, 27 12.5, 22 12 Z" fill="url(#lacoAzul)" stroke="#1E40AF" stroke-width="0.6" />
+    <!-- Nó central do laço azul -->
+    <rect x="19.5" y="9.5" width="5" height="4.5" rx="2" fill="#3B82F6" stroke="#1E40AF" stroke-width="0.6" />
+  </g>
+
+  <!-- Texto editável (mude o conteúdo da tag <text> para qualquer idioma no seu app) -->
+  <text id="texto-oferta"
+        x="64"
+        y="39"
+        font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+        font-size="22"
+        font-weight="700"
+        letter-spacing="-0.3"
+        fill="url(#ondaAzul)">Oferta gratuita</text>
+</svg>
