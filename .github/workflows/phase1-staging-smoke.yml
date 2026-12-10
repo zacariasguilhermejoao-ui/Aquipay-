@@ -1,0 +1,45 @@
+name: Phase 1 staging HTTP smoke test
+
+on:
+  push:
+    branches:
+      - feature/phase-1-safety
+    paths:
+      - ".github/workflows/phase1-staging-smoke.yml"
+      - "backend/src/**"
+      - "backend/migrations/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  staging-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check staging health endpoint
+        env:
+          STAGING_HEALTH_URL: https://aquipay-api-phase1-staging.osamariches.workers.dev/api/health
+        run: |
+          node --input-type=module <<'NODE'
+          const url = process.env.STAGING_HEALTH_URL;
+          let lastError;
+          for (let attempt = 1; attempt <= 8; attempt++) {
+            try {
+              const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+              const body = await response.json();
+              if (!response.ok || body?.ok !== true || body?.service !== 'aquipay-api') {
+                throw new Error(`Unexpected response: HTTP ${response.status} ${JSON.stringify(body)}`);
+              }
+              console.log('Staging health check passed:', JSON.stringify(body));
+              process.exit(0);
+            } catch (error) {
+              lastError = error;
+              console.log(`Attempt ${attempt}/8 failed: ${error.message}`);
+              await new Promise(resolve => setTimeout(resolve, 5000));
+            }
+          }
+          console.error('Staging HTTP health check failed:', lastError?.message || 'unknown error');
+          process.exit(1);
+          NODE
