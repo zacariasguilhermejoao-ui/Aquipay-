@@ -534,6 +534,9 @@ html,body{overflow-x:hidden}
 .home-offer-row .plan-seal img{display:block;width:100%;height:100%;object-fit:contain}
 .offer-fab{display:flex;align-items:center;justify-content:flex-end;flex:0 1 180px;width:min(50%,180px);min-width:0;padding:0;border:0;background:transparent;box-shadow:none;cursor:pointer}
 .offer-fab img{display:block;width:100%;height:auto;max-height:40px;object-fit:contain}
+.gift-fab{position:fixed;right:max(1rem,env(safe-area-inset-right));bottom:calc(5.25rem + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;justify-content:center;width:64px;height:64px;padding:0;border:0;background:transparent;box-shadow:none;cursor:pointer}
+.gift-fab img{display:block;width:100%;height:100%;object-fit:contain}
+@media(max-width:360px){.gift-fab{width:56px;height:56px;right:.75rem}}
 .gift-plan-card{align-items:stretch;flex-direction:column;gap:.75rem;padding:1rem}
 .gift-plan-card.featured{border:1.5px solid #1877f2;background:#fafdff}
 .gift-plan-copy{display:flex;flex-direction:column;gap:.3rem;min-width:0}
