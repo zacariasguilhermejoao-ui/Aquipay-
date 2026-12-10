@@ -628,8 +628,16 @@
       const MAX_PHOTOS = 6;
       let listingTurnstileToken = "";
       let listingTurnstileWidget = null;
+      function isNativeAppFrame() {
+        try {
+          const host = window.parent || window;
+          const cap = host.Capacitor || window.Capacitor;
+          return !!(cap && (cap.isNativePlatform?.() || cap.getPlatform?.() === "android"));
+        } catch { return false; }
+      }
       function mountListingTurnstile() {
         const box = document.getElementById("listingTurnstile");
+        if (isNativeAppFrame()) { if (box) { box.hidden = true; box.setAttribute("aria-hidden", "true"); } return; }
         if (!box || box.dataset.mounted === "1") return;
         const mount = () => {
           if (!window.turnstile || !box.isConnected || box.dataset.mounted === "1") return;
@@ -655,6 +663,7 @@
         } else script.addEventListener("load", mount, { once: true });
       }
       function takeListingTurnstileToken() {
+        if (isNativeAppFrame()) return "";
         const token = listingTurnstileToken;
         listingTurnstileToken = "";
         if (window.turnstile && listingTurnstileWidget !== null) {
@@ -781,7 +790,7 @@
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const turnstileToken = takeListingTurnstileToken();
-        if (!turnstileToken) {
+        if (!isNativeAppFrame() && !turnstileToken) {
           const status=document.getElementById("listingTurnstileStatus");
           if(status)status.textContent="Conclui a verificação de segurança antes de publicar.";
           return;
