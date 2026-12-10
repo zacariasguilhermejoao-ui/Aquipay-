@@ -48,7 +48,7 @@
       {
         "name": "CALL_ROOMS",
         "class_name": "CallRoom"
-      }
+      },{"name":"PUSH","class_name":"PushDispatcher"}
     ]
   },
   "migrations": [
@@ -57,6 +57,6 @@
       "new_sqlite_classes": [
         "CallRoom"
       ]
-    }
+    },{"tag":"v2-push","new_sqlite_classes":["PushDispatcher"]}
   ]
 }
