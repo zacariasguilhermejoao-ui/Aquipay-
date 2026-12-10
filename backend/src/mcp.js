@@ -311,7 +311,7 @@ async function callTool(name,args,env,user) {
     if(message.length<10||message.length>4000||(price!==null&&(!Number.isSafeInteger(price)||price<0)))throw new Error("Dados da proposta inválidos.");
     const listing=await env.DB.prepare("SELECT l.id,l.owner_id,l.title,l.currency FROM listings l JOIN users u ON u.id=l.owner_id WHERE l.id=? AND l.status='active' AND u.status='active' AND u.deletion_requested_at IS NULL").bind(listingId).first();
     if(!listing||listing.owner_id===user.id)throw new Error("Anúncio indisponível para candidatura.");
-    if(await env.DB.prepare("SELECT 1 ok FROM proposals WHERE listing_id=? AND status='accepted' LIMIT 1").bind(listingId).first())throw new Error("Este anúncio já está negociado e não aceita novas propostas.");
+    
     if(await env.DB.prepare("SELECT 1 ok FROM blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?)").bind(user.id,listing.owner_id,listing.owner_id,user.id).first())throw new Error("Não é possível enviar propostas a este utilizador.");
     const plus=await env.DB.prepare("SELECT 1 ok FROM user_subscriptions WHERE user_id=? AND status='active' AND expires_at>? LIMIT 1").bind(user.id,new Date().toISOString()).first();
     const dateParts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Luanda",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
