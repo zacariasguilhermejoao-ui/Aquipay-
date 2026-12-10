@@ -996,9 +996,10 @@ async function purgeExpiredAccounts(env){
  for(const row of due.results||[]){
   const id=row.id;
   try{
-   const [docsResult,listingsResult,profile]=await Promise.all([
+   const [docsResult,listingsResult,portfolioResult,profile]=await Promise.all([
     env.DB.prepare('SELECT object_key FROM documents WHERE user_id=?').bind(id).all(),
     env.DB.prepare('SELECT id,media_json FROM listings WHERE owner_id=?').bind(id).all(),
+    env.DB.prepare('SELECT object_key FROM portfolio_items WHERE user_id=?').bind(id).all(),
     env.DB.prepare('SELECT avatar_key,resume_key,intro_video_key FROM profiles WHERE user_id=?').bind(id).first()
    ]);
    const docs=docsResult.results||[],listings=listingsResult.results||[],listingKeys=[];
