@@ -47,6 +47,7 @@ async function verifyTotp(secret,code){const c=String(code||'').replace(/\s/g,''
 async function verifyAccountCode(user,code,env){if(user.totp_enabled&&user.totp_secret){const secret=await decryptTotpSecret(user.totp_secret,env);if(await verifyTotp(secret,code))return {ok:true,recovery:false}}let hashes=[];try{hashes=JSON.parse(user.totp_recovery_hashes||'[]')}catch{}const normalized=String(code||'').toUpperCase().replace(/[^A-Z2-7]/g,''),h=normalized?await digest(normalized):'';const i=hashes.indexOf(h);if(i>=0){hashes.splice(i,1);await env.DB.prepare('UPDATE users SET totp_recovery_hashes=? WHERE id=?').bind(JSON.stringify(hashes),user.id).run();return {ok:true,recovery:true}}return {ok:false,recovery:false}}
 function makeRecoveryCodes(){return Array.from({length:10},()=>{const s=base32Encode(crypto.getRandomValues(new Uint8Array(10)));return s.slice(0,5)+'-'+s.slice(5,10)+'-'+s.slice(10,16)})}
 async function issueLoginChallenge(userId,env){const id=b64(crypto.getRandomValues(new Uint8Array(24)));await env.DB.prepare('INSERT INTO auth_challenges(id,user_id,expires_at) VALUES(?,?,?)').bind(id,userId,new Date(Date.now()+5*60000).toISOString()).run();return out({requiresTwoFactor:true,challengeId:id,expiresIn:300})}
+function angolaDayKey(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Luanda',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day}
 function angolaPeriodStart(period){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Luanda',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));const date=period==='month'?`${parts.year}-${parts.month}-01`:`${parts.year}-${parts.month}-${parts.day}`;return new Date(`${date}T00:00:00+01:00`).toISOString()}
 function angolaNextPeriod(period){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Luanda',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));if(period==='month'){let y=Number(parts.year),mo=Number(parts.month)+1;if(mo>12){mo=1;y+=1}return new Date(`${y}-${String(mo).padStart(2,'0')}-01T00:00:00+01:00`).toISOString()}return new Date(Date.parse(`${parts.year}-${parts.month}-${parts.day}T00:00:00+01:00`)+864e5).toISOString()}
 async function plusIsActive(env,userId){const r=await env.DB.prepare("SELECT 1 active FROM user_subscriptions WHERE user_id=? AND status='active' AND expires_at>? LIMIT 1").bind(userId,new Date().toISOString()).first();return !!r}
@@ -107,12 +108,12 @@ async function limitedUserAction(env,userId){
 async function newAccountDailyLimit(env,userId,action,max){
  const user=await env.DB.prepare('SELECT created_at FROM users WHERE id=?').bind(userId).first();
  if(!user?.created_at||Date.now()-Date.parse(user.created_at)>7*86400000)return null;
- const day=angolaPeriodStart('day').slice(0,10);
+ const day=angolaDayKey();
  const row=await env.DB.prepare('SELECT count FROM daily_action_counters WHERE user_id=? AND action=? AND day=?').bind(userId,action,day).first();
  return Number(row?.count||0)>=max?err('A tua conta é recente e atingiu o limite diário de segurança. Tenta novamente amanhã.',429):null;
 }
 async function incrementDailyAction(env,userId,action){
- const day=angolaPeriodStart('day').slice(0,10);
+ const day=angolaDayKey();
  await env.DB.prepare('INSERT INTO daily_action_counters(user_id,action,day,count) VALUES(?,?,?,1) ON CONFLICT(user_id,action,day) DO UPDATE SET count=count+1').bind(userId,action,day).run();
 }
 const b64d=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
