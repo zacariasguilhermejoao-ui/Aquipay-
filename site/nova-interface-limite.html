@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>@Pay — Limite atingido</title>
+  <style>
+    /* ==========================================================================
+       @PAY — ECRÃ DE LIMITE ATINGIDO (candidaturas por dia / anúncios por mês)
+       Baseado em aquipay-ui-modelo-limite-diario.html, sem alterar o desenho.
+       REGRAS:
+       1. TIPOGRAFIA: exclusivamente a fonte nativa de cada dispositivo/SO.
+       2. ZERO DADOS SIMULADOS: começa vazio e recebe tudo do app através de
+          window.openLimiteModal({ kind, used, max, resetAt, balance, costCoins,
+          plans, currency, rate, rateUpdatedAt, lang, native }).
+       3. Não conhece IDs de produtos da Google Play. Só emite escolhas
+          ('start' | 'plus' | 'coins' | 'buy-coins' | 'all-plans' | 'terms'),
+          e o app decide como as executar.
+       ========================================================================== */
+    :root {
+      --bg-overlay: rgba(15, 23, 42, 0.52);
+      --surface: #ffffff;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border-default: #e5e7eb;
+      --border-active: #2563eb;
+      --bg-active: #eff6ff;
+      --badge-bg: #dbeafe;
+      --badge-text: #1d4ed8;
+      --btn-dark: #18181b;
+      --btn-dark-hover: #27272a;
+      --aq-font-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--aq-font-system);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: transparent;
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-overlay);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      z-index: 100;
+    }
+
+    .overlay[hidden] {
+      display: none;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 410px;
+      max-height: 92vh;
+      max-height: 92dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 24px 22px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+      position: relative;
+      animation: slideUp 0.22s ease-out;
+      outline: none;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal-card { animation: none; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+
+    .close-btn:hover {
+      background: #f3f4f6;
+      color: var(--text-primary);
+    }
+
+    .modal-subtitle {
+      font-size: 14.5px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .modal-subtitle strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .benefits-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .benefit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14.5px;
+      line-height: 1.4;
+      color: var(--text-primary);
+    }
+
+    .benefit-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .plans-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .plan-option {
+      border: 1.5px solid var(--border-default);
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #ffffff;
+      position: relative;
+    }
+
+    .plan-option:hover {
+      border-color: #cbd5e1;
+    }
+
+    .plan-option:focus-visible {
+      outline: 2px solid var(--border-active);
+      outline-offset: 2px;
+    }
+
+    .plan-option.selected {
+      border-color: var(--border-active);
+      background: var(--bg-active);
+    }
+
+    .plan-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plan-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .radio-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #ffffff;
+      transition: border-color 0.15s ease;
+    }
+
+    .plan-option.selected .radio-circle {
+      border-color: var(--border-active);
+      border-width: 6px;
+    }
+
+    .plan-name {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .plan-price-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      text-align: right;
+    }
+
+    .price-old {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .price-current {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .plan-details {
+      padding-left: 32px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .discount-badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .plan-subnote {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .plan-local {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .renewal-note {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .renewal-note a {
+      color: var(--text-primary);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .limit-notice {
+      font-size: 13px;
+      line-height: 1.4;
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+
+    .limit-notice[hidden] {
+      display: none;
+    }
+
+    .btn-upgrade {
+      width: 100%;
+      background: var(--btn-dark);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-upgrade:hover {
+      background: var(--btn-dark-hover);
+    }
+
+    .btn-upgrade:active {
+      transform: scale(0.99);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 13.5px;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      color: var(--border-active);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .footer-dot {
+      color: var(--text-muted);
+    }
+
+    .disclaimer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="limiteOverlay" role="dialog" aria-modal="true" aria-labelledby="limiteTitle" hidden>
+    <div class="modal-card" id="limiteCard" tabindex="-1">
+      <div class="modal-header">
+        <h2 class="modal-title" id="limiteTitle"></h2>
+        <button class="close-btn" id="limiteClose" type="button" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p class="modal-subtitle" id="limiteSubtitle"></p>
+
+      <ul class="benefits-list">
+        <li class="benefit-item">
+          <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <line x1="8" y1="9" x2="16" y2="9"></line>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="12" y2="17"></line>
+          </svg>
+          <span id="limiteB1"></span>
+        </li>
+        <li class="benefit-item">
+          <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+          <span id="limiteB2"></span>
+        </li>
+        <li class="benefit-item">
+          <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v10M9.5 9.5c0-1 1-1.7 2.5-1.7s2.5.7 2.5 1.7-1 1.5-2.5 1.9-2.5.9-2.5 2 1 1.7 2.5 1.7 2.5-.7 2.5-1.7"></path>
+          </svg>
+          <span id="limiteB3"></span>
+        </li>
+      </ul>
+
+      <div class="plans-group" id="limitePlans" role="radiogroup"></div>
+
+      <p class="renewal-note" id="limiteRenewal"></p>
+
+      <p class="limit-notice" id="limiteNotice" role="alert" hidden></p>
+
+      <button class="btn-upgrade" id="limiteAction" type="button"></button>
+
+      <div class="footer-links">
+        <button type="button" id="limiteAllPlans"></button>
+        <span class="footer-dot">•</span>
+        <button type="button" id="limiteNotNow"></button>
+      </div>
+
+      <p class="disclaimer" id="limiteDisclaimer"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var TEXTS = {
+        pt: {
+          close: "Fechar",
+          titleProposal: "Continue a negociar com o @Pay",
+          titleListing: "Continue a anunciar com o @Pay",
+          subDay: "Atingiste o teu limite gratuito de hoje ({used} de {max} candidaturas). As tuas ações gratuitas voltam às <strong>{when}</strong>, ou continua agora sem interrupções.",
+          subMonth: "Atingiste o teu limite gratuito deste mês ({used} de {max} anúncios). As tuas ações gratuitas voltam a <strong>{when}</strong>, ou continua agora sem interrupções.",
+          b1: "Candidaturas ilimitadas, sem limite diário",
+          b2: "Anúncios sem limite mensal",
+          b3: "Sem gastar moedas nas ações abrangidas pelo plano",
+          planStart: "Plano Start",
+          planPlus: "Plano Plus",
+          nameStart: "Start",
+          namePlus: "Plus",
+          today: "hoje",
+          freeToday: "Grátis hoje",
+          badgeStart: "Só {price} no primeiro mês",
+          badgePlus: "1.º mês grátis",
+          then: "Depois, {price}/mês",
+          localStart: "≈ {a} hoje · depois ≈ {b}/mês",
+          localPlus: "depois ≈ {b}/mês",
+          coinsName: "Pagar com moedas",
+          coinsPrice: "{n} moedas",
+          coinsBadge: "Só desta vez",
+          coinsBal: "O teu saldo: {n} moedas",
+          coinsMiss: "O teu saldo: {n} moedas · faltam {m}",
+          renew: "A subscrição renova todos os meses até a cancelares nas definições da Google Play.",
+          terms: "Sujeito aos termos.",
+          coinsNote: "As moedas só são descontadas do teu saldo quando a ação for concluída.",
+          btnUp: "Fazer upgrade para {plan}",
+          btnCoins: "Usar {n} moedas",
+          btnBuy: "Comprar moedas",
+          allPlans: "Ver todos os planos",
+          notNow: "Agora não",
+          disclaimer: "Preços em dólares (US$). O valor em moeda local é aproximado, e a Google Play cobra no preço da tua loja.",
+          rateAt: "Taxa de câmbio de {date}.",
+          androidOnly: "As subscrições só estão disponíveis na app @Pay instalada pela Google Play."
+        },
+        en: {
+          close: "Close",
+          titleProposal: "Keep negotiating with @Pay",
+          titleListing: "Keep advertising with @Pay",
+          subDay: "You have reached your free limit for today ({used} of {max} applications). Your free actions come back at <strong>{when}</strong>, or keep going now without interruptions.",
+          subMonth: "You have reached your free limit for this month ({used} of {max} listings). Your free actions come back on <strong>{when}</strong>, or keep going now without interruptions.",
+          b1: "Unlimited applications, no daily limit",
+          b2: "Listings with no monthly limit",
+          b3: "No coins spent on actions covered by the plan",
+          planStart: "Start plan",
+          planPlus: "Plus plan",
+          nameStart: "Start",
+          namePlus: "Plus",
+          today: "today",
+          freeToday: "Free today",
+          badgeStart: "Only {price} for the first month",
+          badgePlus: "First month free",
+          then: "Then {price}/month",
+          localStart: "≈ {a} today · then ≈ {b}/month",
+          localPlus: "then ≈ {b}/month",
+          coinsName: "Pay with coins",
+          coinsPrice: "{n} coins",
+          coinsBadge: "Just this once",
+          coinsBal: "Your balance: {n} coins",
+          coinsMiss: "Your balance: {n} coins · {m} short",
+          renew: "The subscription renews every month until you cancel it in Google Play settings.",
+          terms: "Subject to the terms.",
+          coinsNote: "Coins are only deducted from your balance once the action is completed.",
+          btnUp: "Upgrade to {plan}",
+          btnCoins: "Use {n} coins",
+          btnBuy: "Buy coins",
+          allPlans: "See all plans",
+          notNow: "Not now",
+          disclaimer: "Prices are in US dollars (US$). The local-currency amount is approximate, and Google Play charges the price in your store.",
+          rateAt: "Exchange rate from {date}.",
+          androidOnly: "Subscriptions are only available in the @Pay app installed from Google Play."
+        },
+        fr: {
+          close: "Fermer",
+          titleProposal: "Continuez à négocier avec @Pay",
+          titleListing: "Continuez à publier avec @Pay",
+          subDay: "Vous avez atteint votre limite gratuite du jour ({used} candidatures sur {max}). Vos actions gratuites reviennent à <strong>{when}</strong>, ou continuez maintenant sans interruption.",
+          subMonth: "Vous avez atteint votre limite gratuite du mois ({used} annonces sur {max}). Vos actions gratuites reviennent le <strong>{when}</strong>, ou continuez maintenant sans interruption.",
+          b1: "Candidatures illimitées, sans limite quotidienne",
+          b2: "Annonces sans limite mensuelle",
+          b3: "Aucune pièce dépensée pour les actions couvertes par l’offre",
+          planStart: "Offre Start",
+          planPlus: "Offre Plus",
+          nameStart: "Start",
+          namePlus: "Plus",
+          today: "aujourd’hui",
+          freeToday: "Gratuit aujourd’hui",
+          badgeStart: "Seulement {price} le premier mois",
+          badgePlus: "1er mois gratuit",
+          then: "Ensuite, {price}/mois",
+          localStart: "≈ {a} aujourd’hui · puis ≈ {b}/mois",
+          localPlus: "puis ≈ {b}/mois",
+          coinsName: "Payer avec des pièces",
+          coinsPrice: "{n} pièces",
+          coinsBadge: "Pour cette fois seulement",
+          coinsBal: "Votre solde : {n} pièces",
+          coinsMiss: "Votre solde : {n} pièces · il en manque {m}",
+          renew: "L’abonnement se renouvelle chaque mois jusqu’à son annulation dans les paramètres de Google Play.",
+          terms: "Soumis aux conditions.",
+          coinsNote: "Les pièces ne sont déduites de votre solde qu’une fois l’action terminée.",
+          btnUp: "Passer à {plan}",
+          btnCoins: "Utiliser {n} pièces",
+          btnBuy: "Acheter des pièces",
+          allPlans: "Voir toutes les offres",
+          notNow: "Pas maintenant",
+          disclaimer: "Prix en dollars américains (US$). Le montant en devise locale est approximatif, et Google Play facture au prix de votre boutique.",
+          rateAt: "Taux de change du {date}.",
+          androidOnly: "Les abonnements ne sont disponibles que dans l’app @Pay installée depuis Google Play."
+        },
+        zh: {
+          close: "关闭",
+          titleProposal: "继续通过 @Pay 洽谈业务",
+          titleListing: "继续通过 @Pay 发布信息",
+          subDay: "你今天的免费额度已用完（{max} 次申请中已用 {used} 次）。免费次数将在 <strong>{when}</strong> 恢复，也可以现在升级，继续使用。",
+          subMonth: "你本月的免费额度已用完（{max} 条信息中已用 {used} 条）。免费次数将在 <strong>{when}</strong> 恢复，也可以现在升级，继续使用。",
+          b1: "申请次数不限，没有每日上限",
+          b2: "发布信息没有每月上限",
+          b3: "方案涵盖的操作无需消耗金币",
+          planStart: "Start 方案",
+          planPlus: "Plus 方案",
+          nameStart: "Start",
+          namePlus: "Plus",
+          today: "今天",
+          freeToday: "今天免费",
+          badgeStart: "首月仅需 {price}",
+          badgePlus: "首月免费",
+          then: "之后每月 {price}",
+          localStart: "≈ {a}（今天）· 之后约 {b}/月",
+          localPlus: "之后约 {b}/月",
+          coinsName: "用金币支付",
+          coinsPrice: "{n} 个金币",
+          coinsBadge: "仅此一次",
+          coinsBal: "你的余额：{n} 个金币",
+          coinsMiss: "你的余额：{n} 个金币 · 还差 {m} 个",
+          renew: "订阅每月自动续订，可随时在 Google Play 设置中取消。",
+          terms: "须遵守相关条款。",
+          coinsNote: "只有操作完成后才会从余额中扣除金币。",
+          btnUp: "升级到 {plan}",
+          btnCoins: "使用 {n} 个金币",
+          btnBuy: "购买金币",
+          allPlans: "查看所有方案",
+          notNow: "以后再说",
+          disclaimer: "价格以美元（US$）计。当地货币金额仅供参考，Google Play 将按你所在商店的价格收费。",
+          rateAt: "汇率日期：{date}。",
+          androidOnly: "订阅仅在通过 Google Play 安装的 @Pay 应用中可用。"
+        }
+      };
+      var LOCALES = { pt: "pt-PT", en: "en-GB", fr: "fr-FR", zh: "zh-CN" };
+
+      var overlay = document.getElementById("limiteOverlay");
+      var card = document.getElementById("limiteCard");
+      var titleEl = document.getElementById("limiteTitle");
+      var subtitleEl = document.getElementById("limiteSubtitle");
+      var plansEl = document.getElementById("limitePlans");
+      var renewalEl = document.getElementById("limiteRenewal");
+      var noticeEl = document.getElementById("limiteNotice");
+      var actionBtn = document.getElementById("limiteAction");
+      var disclaimerEl = document.getElementById("limiteDisclaimer");
+
+      var ctx = null;
+      var lang = "pt";
+      var selected = "start";
+
+      function esc(value) {
+        return String(value).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      function t(key, vars) {
+        var dict = TEXTS[lang] || TEXTS.pt;
+        var raw = dict[key] != null ? dict[key] : (TEXTS.pt[key] != null ? TEXTS.pt[key] : key);
+        return String(raw).replace(/\{(\w+)\}/g, function (_, name) {
+          return vars && vars[name] != null ? esc(vars[name]) : "";
+        });
+      }
+
+      function locale() {
+        return LOCALES[lang] || "pt-PT";
+      }
+
+      function num(value, digits) {
+        return new Intl.NumberFormat(locale(), { maximumFractionDigits: digits == null ? 2 : digits }).format(value);
+      }
+
+      function usd(value) {
+        return "US$ " + num(value, 2);
+      }
+
+      function local(usdAmount) {
+        if (!ctx || !ctx.currency || ctx.currency === "USD" || !(Number(ctx.rate) > 0)) return "";
+        var value = usdAmount * Number(ctx.rate);
+        var digits = value >= 100 ? 0 : 2;
+        try {
+          return new Intl.NumberFormat(ctx.currency === "AOA" ? "pt-AO" : locale(), {
+            style: "currency", currency: ctx.currency, maximumFractionDigits: digits
+          }).format(value);
+        } catch (e) {
+          return num(value, digits) + " " + ctx.currency;
+        }
+      }
+
+      function whenText() {
+        var date = new Date(ctx.resetAt);
+        if (isNaN(date.getTime())) return "";
+        var options = ctx.kind === "listing"
+          ? { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }
+          : { hour: "2-digit", minute: "2-digit" };
+        return new Intl.DateTimeFormat(locale(), options).format(date);
+      }
+
+      function planCard(id, name, priceOld, priceNow, badge, subnote, localLine) {
+        return '<div class="plan-option" role="radio" tabindex="0" data-plan="' + id + '" aria-checked="false">' +
+          '<div class="plan-top-row"><div class="plan-left"><div class="radio-circle"></div>' +
+          '<span class="plan-name">' + esc(name) + '</span></div>' +
+          '<div class="plan-price-wrap">' + (priceOld ? '<span class="price-old">' + esc(priceOld) + '</span>' : '') +
+          '<span class="price-current">' + esc(priceNow) + '</span></div></div>' +
+          '<div class="plan-details">' + (badge ? '<span class="discount-badge">' + esc(badge) + '</span>' : '') +
+          (subnote ? '<span class="plan-subnote">' + esc(subnote) + '</span>' : '') +
+          (localLine ? '<span class="plan-local">' + esc(localLine) + '</span>' : '') + '</div></div>';
+      }
+
+      function stripTags(html) {
+        return String(html).replace(/<[^>]*>/g, "");
+      }
+
+      function render() {
+        var plans = ctx.plans || {};
+        var start = plans.start, plus = plans.plus;
+        var listing = ctx.kind === "listing";
+        var cost = Number(ctx.costCoins) || 0;
+        var balance = Number(ctx.balance) || 0;
+
+        document.documentElement.lang = lang;
+        document.getElementById("limiteClose").setAttribute("aria-label", t("close"));
+        titleEl.textContent = stripTags(t(listing ? "titleListing" : "titleProposal"));
+        subtitleEl.innerHTML = t(listing ? "subMonth" : "subDay", { used: ctx.used, max: ctx.max, when: whenText() });
+        document.getElementById("limiteB1").textContent = t("b1");
+        document.getElementById("limiteB2").textContent = t("b2");
+        document.getElementById("limiteB3").textContent = t("b3");
+
+        var html = "";
+        if (start) {
+          var startNow = start.intro > 0 ? usd(start.intro) + " " + stripTags(t("today")) : stripTags(t("freeToday"));
+          var startLocal = local(start.regular) ? stripTags(t("localStart", { a: local(start.intro), b: local(start.regular) })) : "";
+          if (!(start.intro > 0)) startLocal = local(start.regular) ? stripTags(t("localPlus", { b: local(start.regular) })) : "";
+          html += planCard("start", stripTags(t("planStart")), usd(start.regular), startNow,
+            start.intro > 0 ? stripTags(t("badgeStart", { price: usd(start.intro) })) : "",
+            stripTags(t("then", { price: usd(start.regular) })), startLocal);
+        }
+        if (plus) {
+          var plusNow = plus.intro > 0 ? usd(plus.intro) + " " + stripTags(t("today")) : stripTags(t("freeToday"));
+          html += planCard("plus", stripTags(t("planPlus")), usd(plus.regular), plusNow,
+            plus.intro > 0 ? stripTags(t("badgeStart", { price: usd(plus.intro) })) : stripTags(t("badgePlus")),
+            stripTags(t("then", { price: usd(plus.regular) })),
+            local(plus.regular) ? stripTags(t("localPlus", { b: local(plus.regular) })) : "");
+        }
+        if (cost > 0) {
+          var missing = Math.max(0, cost - balance);
+          html += planCard("coins", stripTags(t("coinsName")), "", stripTags(t("coinsPrice", { n: cost })),
+            stripTags(t("coinsBadge")),
+            stripTags(missing > 0 ? t("coinsMiss", { n: balance, m: missing }) : t("coinsBal", { n: balance })), "");
+        }
+        plansEl.innerHTML = html;
+
+        if (!plansEl.querySelector('[data-plan="' + selected + '"]')) {
+          var first = plansEl.querySelector("[data-plan]");
+          selected = first ? first.getAttribute("data-plan") : "start";
+        }
+
+        var disclaimer = stripTags(t("disclaimer"));
+        if (ctx.rateUpdatedAt && local(1)) {
+          var rateDate = new Date(ctx.rateUpdatedAt);
+          if (!isNaN(rateDate.getTime())) {
+            disclaimer += " " + stripTags(t("rateAt", { date: new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short" }).format(rateDate) }));
+          }
+        }
+        disclaimerEl.textContent = disclaimer;
+        document.getElementById("limiteAllPlans").textContent = stripTags(t("allPlans"));
+        document.getElementById("limiteNotNow").textContent = stripTags(t("notNow"));
+        applySelection();
+      }
+
+      function applySelection() {
+        var options = plansEl.querySelectorAll("[data-plan]");
+        for (var i = 0; i < options.length; i++) {
+          var on = options[i].getAttribute("data-plan") === selected;
+          options[i].classList.toggle("selected", on);
+          options[i].setAttribute("aria-checked", on ? "true" : "false");
+        }
+        var cost = Number(ctx.costCoins) || 0;
+        var enough = (Number(ctx.balance) || 0) >= cost;
+        if (selected === "coins") {
+          actionBtn.textContent = stripTags(enough ? t("btnCoins", { n: cost }) : t("btnBuy"));
+          renewalEl.textContent = stripTags(t("coinsNote"));
+        } else {
+          actionBtn.textContent = stripTags(t("btnUp", { plan: t(selected === "plus" ? "namePlus" : "nameStart") }));
+          renewalEl.innerHTML = t("renew") + ' <a href="#" id="limiteTerms" role="link">' + t("terms") + "</a>";
+          var terms = document.getElementById("limiteTerms");
+          if (terms) {
+            terms.addEventListener("click", function (event) {
+              event.preventDefault();
+              emit("aquipay:limit-choice", { choice: "terms", kind: ctx.kind });
+            });
+          }
+        }
+      }
+
+      function emit(name, detail) {
+        window.dispatchEvent(new CustomEvent(name, { detail: detail || {} }));
+      }
+
+      function closeModal() {
+        overlay.hidden = true;
+        emit("aquipay:limit-close", { kind: ctx ? ctx.kind : "" });
+      }
+
+      window.openLimiteModal = function (data) {
+        ctx = data || {};
+        lang = TEXTS[ctx.lang] ? ctx.lang : "pt";
+        noticeEl.hidden = true;
+        selected = "start";
+        render();
+        overlay.hidden = false;
+        card.focus({ preventScroll: true });
+      };
+
+      plansEl.addEventListener("click", function (event) {
+        var option = event.target.closest("[data-plan]");
+        if (!option || !ctx) return;
+        selected = option.getAttribute("data-plan");
+        noticeEl.hidden = true;
+        applySelection();
+      });
+
+      plansEl.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        var option = event.target.closest("[data-plan]");
+        if (!option || !ctx) return;
+        event.preventDefault();
+        selected = option.getAttribute("data-plan");
+        applySelection();
+      });
+
+      actionBtn.addEventListener("click", function () {
+        if (!ctx) return;
+        var choice = selected;
+        if (selected === "coins") {
+          choice = (Number(ctx.balance) || 0) >= (Number(ctx.costCoins) || 0) ? "coins" : "buy-coins";
+        }
+        emit("aquipay:limit-choice", { choice: choice, kind: ctx.kind });
+      });
+
+      document.getElementById("limiteAllPlans").addEventListener("click", function () {
+        if (ctx) emit("aquipay:limit-choice", { choice: "all-plans", kind: ctx.kind });
+      });
+      document.getElementById("limiteNotNow").addEventListener("click", closeModal);
+      document.getElementById("limiteClose").addEventListener("click", closeModal);
+
+      overlay.addEventListener("click", function (event) {
+        if (event.target === overlay) closeModal();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !overlay.hidden) closeModal();
+      });
+
+      window.addEventListener("message", function (event) {
+        if (event.origin !== location.origin || !event.data || event.data.source !== "atpay-app") return;
+        var message = event.data;
+        if (message.type === "render-data") {
+          window.openLimiteModal(message.data);
+        } else if (message.type === "notice" && ctx) {
+          if (message.data && message.data.code === "android-only") {
+            noticeEl.textContent = stripTags(t("androidOnly"));
+            noticeEl.hidden = false;
+          }
+        }
+      });
+
+      ["aquipay:limit-close", "aquipay:limit-choice"].forEach(function (name) {
+        window.addEventListener(name, function (event) {
+          parent.postMessage({ source: "atpay-model", event: name, detail: event.detail || {} }, location.origin);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

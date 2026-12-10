@@ -547,6 +547,8 @@ const DICT = [
   ['Deixaste de seguir este perfil.', 'You unfollowed this profile.', 'Vous ne suivez plus ce profil.', '你已取消关注此个人资料。'],
   ['Plano gratuito', 'Free plan', 'Offre gratuite', '免费方案'],
   ['Este mês: {n} de 10 anúncios disponíveis no plano gratuito.', 'This month: {n} of 10 listings available on the free plan.', 'Ce mois-ci : {n} annonces sur 10 disponibles avec l’offre gratuite.', '本月免费方案可发布 10 条信息，剩余 {n} 条。'],
+  ['Proposta enviada. Foram usadas {n} moedas.', 'Proposal sent. {n} coins were used.', 'Proposition envoyée. {n} pièces ont été utilisées.', '提案已发送，已使用 {n} 个金币。'],
+  ['Anúncio publicado. Foram usadas {n} moedas.', 'Listing published. {n} coins were used.', 'Annonce publiée. {n} pièces ont été utilisées.', '信息已发布，已使用 {n} 个金币。'],
   ['Rendimentos confirmados', 'Confirmed earnings', 'Revenus confirmés', '已确认收入'],
   ['{n} trabalho ou serviço concluído e confirmado', '{n} completed and confirmed job or service', '{n} travail ou prestation terminé et confirmé', '已完成并确认 {n} 项工作或服务'],
   ['{n} trabalhos ou serviços concluídos e confirmados', '{n} completed and confirmed jobs or services', '{n} travaux ou prestations terminés et confirmés', '已完成并确认 {n} 项工作或服务'],
