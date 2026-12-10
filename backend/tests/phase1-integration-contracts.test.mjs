@@ -61,5 +61,5 @@ test('contratos de integração da Fase 1 continuam ligados às rotas reais', as
   assert.match(source, /SELECT object_key FROM portfolio_items WHERE user_id=\?/);
   assert.match(source, /portfolioKeys=\(portfolioResult\.results\|\|\[\]\)\.map/);
   assert.match(source, /if\(blocked\)return err\('Não é possível enviar mensagens porque existe um bloqueio entre estas contas\.'/);
-  assert.match(source, /if\(blocked\)return err\('Não é possível enviar propostas a este utilizador\.'/);
+  assert.match(source, /return err\('Não é possível enviar propostas a este utilizador\.',403\)/);
 });
