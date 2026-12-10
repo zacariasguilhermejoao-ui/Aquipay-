@@ -55,7 +55,7 @@ for (const [textValue, expected] of cases) {
   });
 }
 
-test('texto duplicado da mesma conta fica em revisão', async () => {
+test('texto duplicado publicado anteriormente fica em revisão', async () => {
   const result = await deterministicTextCheck(mockEnv({ duplicate: true }), 'test-user', 'listing', 'Oferta profissional');
   assert.equal(result.decision, 'review');
   assert.equal(result.category, 'spam');
