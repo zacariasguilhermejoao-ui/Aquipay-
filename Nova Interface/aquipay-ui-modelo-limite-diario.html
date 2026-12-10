@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aquipay — Limite Diário Atingido</title>
+  <style>
+    :root {
+      --bg-overlay: rgba(15, 23, 42, 0.52);
+      --surface: #ffffff;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border-default: #e5e7eb;
+      --border-active: #2563eb;
+      --bg-active: #eff6ff;
+      --badge-bg: #dbeafe;
+      --badge-text: #1d4ed8;
+      --btn-dark: #18181b;
+      --btn-dark-hover: #27272a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f3f4f6;
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-overlay);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 410px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 24px 22px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+      position: relative;
+      animation: slideUp 0.22s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+
+    .close-btn:hover {
+      background: #f3f4f6;
+      color: var(--text-primary);
+    }
+
+    .modal-subtitle {
+      font-size: 14.5px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .modal-subtitle strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .benefits-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .benefit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14.5px;
+      line-height: 1.4;
+      color: var(--text-primary);
+    }
+
+    .benefit-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .plans-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .plan-option {
+      border: 1.5px solid var(--border-default);
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #ffffff;
+      position: relative;
+    }
+
+    .plan-option:hover {
+      border-color: #cbd5e1;
+    }
+
+    .plan-option.selected {
+      border-color: var(--border-active);
+      background: var(--bg-active);
+    }
+
+    .plan-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plan-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .radio-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #ffffff;
+      transition: border-color 0.15s ease;
+    }
+
+    .plan-option.selected .radio-circle {
+      border-color: var(--border-active);
+      border-width: 6px;
+    }
+
+    .plan-name {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .plan-price-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      text-align: right;
+    }
+
+    .price-old {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .price-current {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .plan-details {
+      padding-left: 32px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .discount-badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .plan-subnote {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .renewal-note {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .renewal-note a {
+      color: var(--text-primary);
+      text-decoration: underline;
+    }
+
+    .btn-upgrade {
+      width: 100%;
+      background: var(--btn-dark);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-upgrade:hover {
+      background: var(--btn-dark-hover);
+    }
+
+    .btn-upgrade:active {
+      transform: scale(0.99);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 13.5px;
+    }
+
+    .footer-links button,
+    .footer-links a {
+      background: none;
+      border: none;
+      color: var(--border-active);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .footer-dot {
+      color: var(--text-muted);
+    }
+
+    .disclaimer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .reopen-wrapper {
+      text-align: center;
+    }
+
+    .btn-reopen {
+      background: var(--border-active);
+      color: #ffffff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="reopen-wrapper">
+    <p style="margin-bottom: 12px; color: #4b5563; font-size: 14px;">Notificação fechada.</p>
+    <button class="btn-reopen" onclick="abrirModal()">Mostrar aviso de limite diário</button>
+  </div>
+
+  <div class="overlay" id="limiteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Continue a negociar com o Aquipay Plus</h2>
+        <button class="close-btn" onclick="fecharModal()" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p class="modal-subtitle">
+        Atingiste o teu limite gratuito de hoje. As tuas ações gratuitas voltam às <strong id="resetTime">00:00</strong>, ou continua agora sem interrupções.
+      </p>
+
+      <ul class="benefits-list">
+        <li class="benefit-item">
+          <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <line x1="8" y1="9" x2="16" y2="9"></line>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="12" y2="17"></line>
+          </svg>
+          <span>Limite diário maior para propostas e anúncios</span>
+        </li>
+        <li class="benefit-item">
+          <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+          <span>Selo verificado e maior destaque nas buscas</span>
+        </li>
+        <li class="benefit-item">
+          <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Mensagens diretas e contratos sem espera</span>
+        </li>
+        <li class="benefit-item">
+          <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+          <span>Acesso ao relatório completo de desempenho</span>
+        </li>
+      </ul>
+
+      <div class="plans-group">
+        <div class="plan-option selected" data-plan="Start" onclick="selecionarPlano(this)">
+          <div class="plan-top-row">
+            <div class="plan-left">
+              <div class="radio-circle"></div>
+              <span class="plan-name">Plano Start</span>
+            </div>
+            <div class="plan-price-wrap">
+              <span class="price-old">5.000 Kz</span>
+              <span class="price-current">2.500 Kz hoje</span>
+            </div>
+          </div>
+          <div class="plan-details">
+            <span class="discount-badge">50% de desconto no primeiro mês</span>
+            <span class="plan-subnote">Depois, 5.000 Kz/mês</span>
+          </div>
+        </div>
+
+        <div class="plan-option" data-plan="Plus" onclick="selecionarPlano(this)">
+          <div class="plan-top-row">
+            <div class="plan-left">
+              <div class="radio-circle"></div>
+              <span class="plan-name">Plano Plus</span>
+            </div>
+            <div class="plan-price-wrap">
+              <span class="price-current">12.000 Kz/mês</span>
+            </div>
+          </div>
+          <div class="plan-details">
+            <span class="discount-badge">Recomendado para profissionais</span>
+            <span class="plan-subnote">Uso ilimitado + prioridade máxima</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="renewal-note">
+        A assinatura é renovada mensalmente até cancelares nas Definições da conta.
+        <a href="#termos">Sujeito aos termos.</a>
+      </p>
+
+      <button class="btn-upgrade" id="btnUpgrade" onclick="confirmarUpgrade()">
+        Fazer upgrade para Start
+      </button>
+
+      <div class="footer-links">
+        <a href="nova-interface-moedas-plano.html">Ver todos os planos</a>
+        <span class="footer-dot">•</span>
+        <button type="button" onclick="fecharModal()">Agora não</button>
+      </div>
+
+      <p class="disclaimer">
+        Preços e limites sujeitos às condições vigentes do Aquipay.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    let planoSelecionado = "Start";
+
+    function selecionarPlano(elemento) {
+      document.querySelectorAll(".plan-option").forEach((card) => {
+        card.classList.remove("selected");
+      });
+      elemento.classList.add("selected");
+      planoSelecionado = elemento.getAttribute("data-plan");
+      document.getElementById("btnUpgrade").textContent = `Fazer upgrade para ${planoSelecionado}`;
+    }
+
+    function fecharModal() {
+      document.getElementById("limiteModal").classList.add("hidden");
+    }
+
+    function abrirModal() {
+      document.getElementById("limiteModal").classList.remove("hidden");
+    }
+
+    function confirmarUpgrade() {
+      window.location.href = `nova-interface-moedas-plano.html?plano=${planoSelecionado.toLowerCase()}`;
+    }
+  </script>
+</body>
+</html>
