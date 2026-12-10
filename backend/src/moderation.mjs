@@ -3,7 +3,7 @@ async function hashText(text){
  return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 function normalizeModerationText(value){
- const swaps={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','8':'b'};
+ const swaps={'0':'o','1':'i','2':'z','3':'e','4':'a','5':'s','6':'g','7':'t','8':'b','9':'g'};
  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[0134578]/g,c=>swaps[c]).replace(/[^a-z0-9]/g,'');
 }
 async function deterministicTextCheck(env,userId,contentType,text){
