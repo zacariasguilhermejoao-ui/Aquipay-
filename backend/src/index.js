@@ -713,12 +713,13 @@ if(p==='/api/usage'&&m==='GET'){const plusActive=await plusIsActive(env,me.id),d
    const selectedId=clean(b.proposalId,80);
    const selected=await env.DB.prepare("SELECT id,sender_id FROM proposals WHERE id=? AND listing_id=? AND receiver_id=? AND status='accepted'").bind(selectedId,listing.id,me.id).first();
    if(!selected)return err('Para encerrar a publicação, escolhe primeiro uma proposta e inicia a negociação com essa pessoa.',409);
-   const others=await env.DB.prepare("SELECT DISTINCT sender_id FROM proposals WHERE listing_id=? AND id<>? AND status IN ('sent','accepted')").bind(listing.id,selected.id).all();
+   const others=await env.DB.prepare("SELECT DISTINCT sender_id FROM proposals WHERE listing_id=? AND id<>? AND sender_id<>? AND status IN ('sent','accepted')").bind(listing.id,selected.id,selected.sender_id).all();
    const now=new Date().toISOString();
-   await env.DB.batch([
+   const changes=await env.DB.batch([
     env.DB.prepare("UPDATE listings SET status='closed',updated_at=? WHERE id=? AND owner_id=? AND status='active'").bind(now,listing.id,me.id),
     env.DB.prepare("UPDATE proposals SET status='cancelled',updated_at=? WHERE listing_id=? AND id<>? AND status IN ('sent','accepted')").bind(now,listing.id,selected.id)
    ]);
+   if(!Number(changes?.[0]?.meta?.changes||0))return err('Esta publicação já foi encerrada. Atualiza a página.',409);
    const notified=new Set();
    for(const row of others.results||[]){if(!row.sender_id||notified.has(row.sender_id))continue;notified.add(row.sender_id);await notice(env,row.sender_id,'listing_closed','Publicação encerrada',`A publicação «${listing.title}» foi encerrada pelo proprietário e já não aceita novas propostas.`,{listingId:listing.id,proposalId:selected.id,url:'/'})}
    await notice(env,selected.sender_id,'proposal_status','Foste selecionado',`O proprietário selecionou-te para «${listing.title}» e encerrou a publicação.`,{listingId:listing.id,proposalId:selected.id,status:'selected',url:'/'});
