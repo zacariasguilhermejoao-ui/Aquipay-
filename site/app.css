@@ -1132,3 +1132,12 @@ button,input,textarea,select{font-family:var(--ff)}
 /* @Pay: o atalho de mensagens não usa ripple, flash, escala nem cor lilás ao tocar. */
 .top .top-icon-action[data-a="messages"],.top .top-icon-action[data-a="messages"]:active,.top .top-icon-action[data-a="messages"]:focus,.top .top-icon-action[data-a="messages"]:focus-visible{background:transparent!important;box-shadow:none!important;transform:none!important;filter:none!important;transition:none!important;outline:none!important}
 .top .top-icon-action[data-a="messages"] .rp{display:none!important}
+
+/* Sem piscar ao atualizar; folga para o selo no topo */
+.main .card{animation:none}
+.home-offer-row{padding-top:.6rem}
+
+/* Oferta gratuita maior */
+.offer-fab{flex:0 1 250px;width:min(66%,250px)}
+.offer-fab img{max-height:60px}
+@media(max-width:360px){.offer-fab{flex-basis:210px}}
