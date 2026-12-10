@@ -493,6 +493,45 @@ if(p==='/api/terms/accept'&&m==='POST'){
  return out({ok:true,accepted:true,version:TERMS_VERSION,acceptedAt:now});
 }
 const adminEmails=String(env.ADMIN_EMAILS||env.ADMIN_EMAIL||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);const isAdmin=adminEmails.includes(String(me.email||'').trim().toLowerCase());
+if(p==='/api/admin/moderation/rules'&&m==='GET'){
+ if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
+ const rows=await env.DB.prepare('SELECT id,category,rule_type,pattern,decision,active,created_at,updated_at FROM moderation_rule_entries ORDER BY category,rule_type,pattern').all();
+ return out({rules:rows.results||[]});
+}
+if(p==='/api/admin/moderation/rules'&&m==='POST'){
+ if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
+ const b=await json(req,2000),categories=['gambling','adult','fraud','drugs','weapons','alcohol_tobacco','external_link','other'],types=['word','phrase','domain'],decisions=['review','block'],category=String(b.category||''),ruleType=String(b.ruleType||''),pattern=clean(b.pattern,120).toLowerCase(),decision=String(b.decision||'review'),reason=clean(b.reason,500);
+ if(!categories.includes(category)||!types.includes(ruleType)||!decisions.includes(decision)||pattern.length<2||!reason)return err('Regra inválida. Indica categoria, tipo, padrão, decisão e motivo.',400);
+ if(ruleType==='domain'&&!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(pattern))return err('Indica um domínio válido, sem protocolo ou caminho.',400);
+ const id=uid(),now=new Date().toISOString();
+ await env.DB.batch([
+  env.DB.prepare('INSERT INTO moderation_rule_entries(id,category,rule_type,pattern,decision,active,created_at,updated_at) VALUES(?,?,?,?,?,1,?,?)').bind(id,category,ruleType,pattern,decision,now,now),
+  env.DB.prepare('INSERT INTO moderation_admin_audit(id,admin_user_id,action,target_type,target_id,reason,metadata_json) VALUES(?,?,?,?,?,?,?)').bind(uid(),me.id,'rule_create','moderation_rule',id,reason,JSON.stringify({category,ruleType,pattern,decision}))
+ ]);
+ return out({ok:true,id},201);
+}
+const moderationRule=p.match(/^\/api\/admin\/moderation\/rules\/([\w-]+)$/);
+if(moderationRule&&(m==='PATCH'||m==='DELETE')){
+ if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
+ const id=moderationRule[1],old=await env.DB.prepare('SELECT * FROM moderation_rule_entries WHERE id=?').bind(id).first();
+ if(!old)return err('Regra não encontrada.',404);
+ const b=m==='PATCH'?await json(req,2000):{},reason=clean(b.reason,500)|| (m==='DELETE'?'Regra desativada pela equipa.':'Regra atualizada pela equipa.');
+ if(m==='DELETE'){
+  await env.DB.batch([
+   env.DB.prepare("UPDATE moderation_rule_entries SET active=0,updated_at=? WHERE id=?").bind(new Date().toISOString(),id),
+   env.DB.prepare('INSERT INTO moderation_admin_audit(id,admin_user_id,action,target_type,target_id,reason,metadata_json) VALUES(?,?,?,?,?,?,?)').bind(uid(),me.id,'rule_disable','moderation_rule',id,reason,'{}')
+  ]);
+  return out({ok:true,active:false});
+ }
+ const decision=b.decision===undefined?old.decision:String(b.decision),active=b.active===undefined?old.active:(b.active?1:0),pattern=b.pattern===undefined?old.pattern:clean(b.pattern,120).toLowerCase();
+ if(!['review','block'].includes(decision)||pattern.length<2)return err('Alteração de regra inválida.',400);
+ await env.DB.batch([
+  env.DB.prepare('UPDATE moderation_rule_entries SET pattern=?,decision=?,active=?,updated_at=? WHERE id=?').bind(pattern,decision,active,new Date().toISOString(),id),
+  env.DB.prepare('INSERT INTO moderation_admin_audit(id,admin_user_id,action,target_type,target_id,reason,metadata_json) VALUES(?,?,?,?,?,?,?)').bind(uid(),me.id,'rule_update','moderation_rule',id,reason,JSON.stringify({before:{pattern:old.pattern,decision:old.decision,active:old.active},after:{pattern,decision,active}}))
+ ]);
+ return out({ok:true,id,pattern,decision,active});
+}
+
 const ensureSubscriptionPlans=async()=>{await env.DB.prepare("CREATE TABLE IF NOT EXISTS subscription_plan_settings (plan_id TEXT PRIMARY KEY,active INTEGER NOT NULL DEFAULT 1,promo_text TEXT NOT NULL DEFAULT '',updated_at TEXT NOT NULL)").run();const now=new Date().toISOString();await env.DB.prepare("INSERT OR IGNORE INTO subscription_plan_settings(plan_id,active,promo_text,updated_at) VALUES('start_monthly',1,?,?)").bind('Primeiro mês por US$ 2; depois US$ 8/mês. Renovação automática; cancela no Google Play.',now).run();await env.DB.prepare("UPDATE subscription_plan_settings SET promo_text=?,updated_at=? WHERE plan_id='start_monthly' AND promo_text=''").bind('Primeiro mês por US$ 2; depois US$ 8/mês. Renovação automática; cancela no Google Play.',now).run()};
 if(p==='/api/plans'&&m==='GET'){await ensureSubscriptionPlans();const rows=await env.DB.prepare("SELECT plan_id,active,promo_text FROM subscription_plan_settings WHERE active=1 AND plan_id='start_monthly'").all();return out({plans:rows.results||[]})}
 if(p==='/api/admin/plans'||p.startsWith('/api/admin/plans/')){if(!isAdmin)return err('Acesso reservado à administração.',403);await ensureSubscriptionPlans();if(p==='/api/admin/plans'&&m==='GET'){const rows=await env.DB.prepare("SELECT plan_id,active,promo_text FROM subscription_plan_settings WHERE plan_id='start_monthly'").all();return out({plans:rows.results||[]})}const planId=p.startsWith('/api/admin/plans/')?p.slice('/api/admin/plans/'.length):'';if(planId&&m==='PATCH'){if(!['start_monthly'].includes(planId))return err('Plano inválido.');const b=await json(req,1000);if(typeof b.active!=='boolean'||typeof b.promoText!=='string'||b.promoText.length>120)return err('Dados do plano inválidos.');await env.DB.prepare("UPDATE subscription_plan_settings SET active=?,promo_text=?,updated_at=? WHERE plan_id=?").bind(b.active?1:0,clean(b.promoText,120),new Date().toISOString(),planId).run();return out({ok:true})}return err('Operação de administração inválida.',405)}
