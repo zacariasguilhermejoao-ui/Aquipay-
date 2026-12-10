@@ -16,7 +16,7 @@ export const PLAY_PRODUCTS = {
     { id: 'aquipay_coins_650', coins: 500, bonus: 150, priceUsd: 49.99 },
   ],
   // Plus existente: produto e preço preservados (US$ 20/mês no Play Console).
-  plus: { id: 'apay_plus', plans: [{ id: 'monthly', label: 'Mensal' }], legacyIds: ['aquipay_plus_monthly'] },
+  plus: { id: 'apay_plus', plans: [{ id: 'monthly', label: 'Mensal', offerId: 'plus_welcome_free' }], legacyIds: ['aquipay_plus_monthly'] },
   // Novo produto separado, com preço introdutório e renovação próprios.
   start: { id: 'apay_start', plans: [{ id: 'start_monthly', label: 'Start', offerId: 'start_welcome_2' }] },
 };
@@ -128,7 +128,7 @@ export async function buyPlus(basePlanId, api) {
   const product = plan?.offerId
     ? matches.find(p => p.offerId === plan.offerId && p.offerToken)
     : matches.find(p => !p.offerId) || matches[0];
-  if (!product) throw new Error('O produto @Pay Plus (apay_plus), plano mensal (monthly), não foi devolvido pela Google Play. Confirma o ID e a disponibilidade para os testadores.');
+  if (!product) throw new Error('A oferta de 1 mês gratuito do @Pay Plus não está disponível para esta conta. Não será iniciada uma cobrança sem o período gratuito. Confirma a elegibilidade e a oferta plus_welcome_free na Google Play.');
   if (plan?.offerId && !product.offerToken) throw new Error('A Google Play não devolveu o token da oferta selecionada para o Plus.');
 
   const transaction = await NativePurchases.purchaseProduct({
