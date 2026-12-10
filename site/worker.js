@@ -1,6 +1,6 @@
 const ORIGIN = "https://aquipay.isabstudio.dev";
 const API_SITEMAP = "https://api.aquipay.isabstudio.dev/api/public/sitemap";
-const STATIC_PATHS = ["/", "/termos", "/privacidade", "/reembolso", "/cookies", "/conduta", "/seguranca", "/ajuda", "/sobre"];
+const STATIC_PATHS = ["/", "/termos", "/privacidade", "/reembolso", "/cookies", "/conduta", "/seguranca", "/ajuda", "/sobre", "/termos.html", "/politica-conteudo.html", "/privacidade.html", "/eliminacao-conta.html", "/denuncias-moderacao.html", "/pagamentos-fora-plataforma.html", "/seguranca-infantil.html", "/delete-account.html"];
 function xmlEscape(value) {
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
