@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { consumeUserActionLimit } from '../src/security-limits.mjs';
+import { requiresTurnstile } from '../src/moderation.mjs';
 
 function fallbackEnv(count = 1) {
   let seenKey = '';
@@ -48,14 +49,24 @@ test('não aceita ações sem identificador autenticado', async () => {
   assert.equal(await consumeUserActionLimit({}, ''), true);
 });
 
+test('Turnstile distingue a origem web da WebView nativa sem alterar os limites do servidor', () => {
+  assert.equal(requiresTurnstile(new Request('https://api.aquipay.isabstudio.dev/api/auth/register', { headers: { origin: 'https://aquipay.isabstudio.dev' } })), true);
+  assert.equal(requiresTurnstile(new Request('https://api.aquipay.isabstudio.dev/api/auth/register', { headers: { origin: 'https://localhost' } })), false);
+  assert.equal(requiresTurnstile(new Request('https://api.aquipay.isabstudio.dev/api/auth/register', { headers: { origin: 'capacitor://localhost' } })), false);
+  assert.equal(requiresTurnstile(new Request('https://api.aquipay.isabstudio.dev/api/auth/register')), true);
+});
+
 test('contratos de integração da Fase 1 continuam ligados às rotas reais', async () => {
   const source = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
   assert.match(source, /siteverify/);
+  assert.match(source, /verifyTurnstileForRequest\(req,env,b\.turnstileToken\)/);
   assert.match(source, /isAllowedTurnstileHostname\(result\.hostname\)/);
   assert.match(source, /p==='\/api\/reports'&&m==='POST'/);
   const reportRoute = source.slice(source.indexOf("if(p==='/api/reports'"), source.indexOf("if(p==='/api/blocks'"));
   assert.match(reportRoute, /limitedUserAction\(env,me\.id\)/);
   assert.match(source, /p==='\/api\/blocks'&&m==='POST'/);
+  const proposalRoute = source.slice(source.indexOf("if(p==='/api/proposals'&&m==='POST'"), source.indexOf("if(p==='/api/proposals'&&m==='PATCH'"));
+  assert.doesNotMatch(proposalRoute, /verifyTurnstile/);
   assert.match(source, /p==='\/api\/account-deletion\/request'&&m==='POST'/);
   assert.match(source, /p==='\/api\/me'&&m==='DELETE'/);
   assert.match(source, /SELECT object_key FROM portfolio_items WHERE user_id=\?/);
