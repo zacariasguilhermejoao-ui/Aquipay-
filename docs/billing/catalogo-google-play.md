@@ -4,7 +4,7 @@
 >
 > **Regra:** este ficheiro documenta as decisões e os valores de referência. A Google Play Console é a fonte de verdade para preços efetivamente publicados, disponibilidade por país, ofertas e estado de ativação. Não assumir que uma configuração está ativa sem a verificar na consola.
 
-Última atualização: 2026-12-06
+Última atualização: 2026-12-10
 
 ## 1. Pacotes de créditos (compras únicas)
 
@@ -25,10 +25,10 @@ Os IDs seguem o formato `aquipay_coins_<quantidade>`. São produtos de compra ú
 
 | Plano | Product ID | Base plan ID | Offer ID | Preço / condição | Renovação |
 |---|---|---|---|---|---|
-| @Pay Plus | `apay_plus` | `monthly` | — | US$ 20/mês | Automática, mensal |
+| @Pay Plus | `apay_plus` | `monthly` | `plus_welcome_free` | 1 mês grátis; depois US$ 20/mês | Automática, mensal |
 | @Pay Start | `apay_start` | `start_monthly` | `start_welcome_2` | US$ 2 no primeiro mês; depois US$ 8/mês | Automática, mensal |
 
-O @Pay Plus é um plano existente e não deve ser alterado sem autorização explícita. A oferta de boas-vindas do Start deve ser validada quanto à elegibilidade e configuração na Google Play. A aplicação não deve substituir silenciosamente a oferta de US$ 2 por uma cobrança inicial de US$ 8 quando a oferta não estiver disponível.
+O @Pay Plus mantém o mesmo produto `apay_plus`, o base plan `monthly` e o preço base de US$ 20/mês. A oferta `plus_welcome_free` concede um mês gratuito a novos subscritores elegíveis; depois renova a US$ 20/mês. O Start mantém a oferta `start_welcome_2`: US$ 2 no primeiro mês e US$ 8/mês nas renovações. A aplicação exige o token da oferta correspondente e não inicia uma compra sem a condição promocional anunciada.
 
 ## 3. Regras de manutenção
 
@@ -49,7 +49,7 @@ O @Pay Plus é um plano existente e não deve ser alterado sem autorização exp
 - [ ] Confirmar preços base e preços regionais de cada pacote.
 - [ ] Confirmar título, descrição, estado e regiões de disponibilidade.
 - [ ] Confirmar que os pacotes de créditos são consumíveis, se compras repetidas forem pretendidas.
-- [ ] Confirmar @Pay Plus: `apay_plus` / `monthly` / US$ 20 por mês.
+- [ ] Confirmar @Pay Plus: `apay_plus` / `monthly` / oferta `plus_welcome_free` (1 mês grátis) / US$ 20 por mês nas renovações.
 - [ ] Confirmar @Pay Start: `apay_start` / `start_monthly` / `start_welcome_2`, com US$ 2 no primeiro mês e US$ 8 nos seguintes.
 - [ ] Verificar que o Android e o backend usam os mesmos identificadores.
 - [ ] Fazer a verificação sem alterar a disponibilidade pública nem mover a aplicação de produção.
@@ -59,3 +59,4 @@ O @Pay Plus é um plano existente e não deve ser alterado sem autorização exp
 | Data | Alteração | Estado |
 |---|---|---|
 | 2026-12-06 | Registado preço pretendido de US$ 0,50 para `aquipay_coins_5`. | Decisão do responsável; confirmar publicação na Play Console. |
+| 2026-12-10 | Adicionada a oferta `plus_welcome_free`: 1 mês gratuito no Plus, depois US$ 20/mês. | Requer configuração e validação no Play Console. |
