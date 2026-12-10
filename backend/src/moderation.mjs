@@ -52,4 +52,11 @@ async function saveModerationDecision(env,userId,contentType,contentId,result){
  ]);
 }
 export function isAllowedTurnstileHostname(hostname){return new Set(['aquipay.isabstudio.dev','api.aquipay.isabstudio.dev','localhost']).has(String(hostname||'').toLowerCase())}
+// Capacitor Android serves local app assets from https://localhost (androidScheme: https).
+// This origin selects the native UX path only; authenticated rate limits and daily caps still apply.
+const NATIVE_APP_ORIGINS = new Set(['https://localhost','http://localhost','capacitor://localhost']);
+export function requiresTurnstile(req){
+ const origin=String(req?.headers?.get('origin')||'').trim().toLowerCase();
+ return !NATIVE_APP_ORIGINS.has(origin);
+}
 export { normalizeModerationText, deterministicTextCheck, saveModerationDecision };
