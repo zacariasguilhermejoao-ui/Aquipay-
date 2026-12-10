@@ -1072,13 +1072,11 @@
       document.addEventListener("click", (event) => {
         const link = event.target.closest("[data-legal]");
         if (!link) return;
-        const id = link.dataset.legal === "terms" ? "termos" : link.dataset.legal === "privacy" ? "privacidade" : "";
-        if (!id) return;
+        const url = link.dataset.legal === "terms" ? "/termos.html" : link.dataset.legal === "privacy" ? "/privacidade.html" : "";
+        if (!url) return;
         event.preventDefault();
         event.stopPropagation();
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ source: "atpay-auth-ui", name: "aquipay:legal-open", detail: { id } }, window.location.origin);
-        }
+        window.open(url, "_blank", "noopener");
       }, true);
 
       // API Pública para integração direta com o site/app.js
