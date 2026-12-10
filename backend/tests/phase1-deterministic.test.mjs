@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeModerationText, deterministicTextCheck } from '../src/moderation.mjs';
+import { normalizeModerationText, deterministicTextCheck, isAllowedTurnstileHostname } from '../src/moderation.mjs';
 
 const rules = [
   { category: 'gambling', rule_type: 'domain', pattern: 'betano.com', decision: 'block' },
@@ -60,3 +60,5 @@ test('texto duplicado publicado anteriormente fica em revisão', async () => {
   assert.equal(result.decision, 'review');
   assert.equal(result.category, 'spam');
 });
+
+test('Turnstile aceita apenas os hostnames autorizados, incluindo localhost do Capacitor', () => { assert.equal(isAllowedTurnstileHostname('localhost'), true); assert.equal(isAllowedTurnstileHostname('aquipay.isabstudio.dev'), true); assert.equal(isAllowedTurnstileHostname('api.aquipay.isabstudio.dev'), true); assert.equal(isAllowedTurnstileHostname('evil-localhost.example'), false); assert.equal(isAllowedTurnstileHostname('attacker.example'), false); assert.equal(isAllowedTurnstileHostname('LOCALHOST'), true); });
