@@ -108,15 +108,12 @@ async function deterministicTextCheck(env,userId,contentType,text){
   ['alcohol_tobacco','phrase','vapes','block'],['alcohol_tobacco','phrase','cigarrosparavenda','block'],['alcohol_tobacco','phrase','tabaco','review']
  ];
  const rules=await env.DB.prepare("SELECT category,rule_type,pattern,decision FROM moderation_rule_entries WHERE active=1").all().catch(()=>({results:[]}));
- const entries=[...defaults,...(rules.results||[]).map(x=>[x.category,x.rule_type,normalizeModerationText(x.pattern),x.decision])];
- const blockedDomains=['betano.com','bet365.com','1xbet.com','casino.com','pornhub.com','xvideos.com','xnxx.com','xhamster.com','onlyfans.com'];
+ const entries=[...defaults,...(rules.results||[]).map(x=>[x.category,x.rule_type,x.rule_type==='domain'?String(x.pattern||'').toLowerCase().replace(/^www\\./,''):normalizeModerationText(x.pattern),x.decision])];
  let found=null;
  for(const [category,type,pattern,decision] of entries){
   if(!pattern)continue;
-  if(type==='domain'){
-   const host=raw.toLowerCase().match(/(?:https?:\/\/)?(?:www\.)?([a-z0-9.-]+\.[a-z]{2,})/i)?.[1]||'';
-   if(host&&(host===pattern.toLowerCase()||host.endsWith('.'+pattern.toLowerCase()))){if(!found||decision==='block')found={category,decision,reason:'O conteúdo contém um domínio associado a conteúdo proibido.'}}
-  }else{
+  if(type==='domain')continue;
+  else{
    if(category==='gambling'&&safeContext&&pattern==='aposta')continue;
    if(normalized.includes(pattern)){if(!found||decision==='block')found={category,decision,reason:'O texto contém uma expressão associada a uma categoria não permitida.'}}
   }
@@ -127,11 +124,12 @@ async function deterministicTextCheck(env,userId,contentType,text){
  for(const link of urls){
   try{
    const u=new URL(link.startsWith('www.')?'https://'+link:link),host=u.hostname.toLowerCase().replace(/^www\./,'');
-   if(blockedDomains.some(d=>host===d||host.endsWith('.'+d)))blockedLink=true;
+   const domainRule=entries.find(([category,type,pattern,decision])=>type==='domain'&&decision==='block'&&(host===pattern||host.endsWith('.'+pattern)));
+   if(domainRule){blockedLink=true;found={category:domainRule[0],decision:'block',reason:'O link aponta para um domínio proibido.'};}
    else if(!allowedDomains.some(d=>host===d||host.endsWith('.'+d)))unknownLink=true;
   }catch{unknownLink=true}
  }
- if(blockedLink)found={category:'gambling',decision:'block',reason:'O link aponta para um domínio proibido.'};
+ if(blockedLink)found=found||{category:'other',decision:'block',reason:'O link aponta para um domínio proibido.'};
  else if(!found&&unknownLink)found={category:'external_link',decision:'review',reason:'O link externo ainda não está na lista de domínios conhecidos e precisa de revisão.'};
  const duplicate=await env.DB.prepare('SELECT 1 found FROM moderation_content_hashes WHERE content_hash=? AND owner_id=? LIMIT 1').bind(hash,userId).first();
  if(duplicate&&!found)found={category:'spam',decision:'review',reason:'Este texto é muito semelhante a uma publicação anterior da tua conta.'};
