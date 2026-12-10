@@ -56,6 +56,19 @@ test('Turnstile distingue a origem web da WebView nativa sem alterar os limites 
   assert.equal(requiresTurnstile(new Request('https://api.aquipay.isabstudio.dev/api/auth/register')), true);
 });
 
+test('interfaces nativas não montam nem exigem CAPTCHA; a web mantém Turnstile em registo e anúncios', async () => {
+  const auth = await readFile(new URL('../../site/nova-interface-auth.html', import.meta.url), 'utf8');
+  const listing = await readFile(new URL('../../site/nova-interface-novo-anuncio.html', import.meta.url), 'utf8');
+  const proposal = await readFile(new URL('../../site/nova-interface-enviar-proposta.html', import.meta.url), 'utf8');
+  assert.match(auth, /function isNativeAppFrame\(\)/);
+  assert.match(auth, /if \(isNativeAppFrame\(\)\).*box\.hidden = true/s);
+  assert.match(auth, /if \(!isNativeAppFrame\(\) && !turnstileToken\)/);
+  assert.match(listing, /function isNativeAppFrame\(\)/);
+  assert.match(listing, /if \(isNativeAppFrame\(\)\).*box\.hidden = true/s);
+  assert.match(listing, /if \(!isNativeAppFrame\(\) && !turnstileToken\)/);
+  assert.doesNotMatch(proposal, /proposalTurnstile|mountProposalTurnstile|challenges\.cloudflare\.com/);
+});
+
 test('contratos de integração da Fase 1 continuam ligados às rotas reais', async () => {
   const source = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
   assert.match(source, /siteverify/);
