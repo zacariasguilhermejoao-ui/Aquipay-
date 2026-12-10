@@ -492,10 +492,6 @@
         <span class="aq-quota-badge" id="aqQuotaBadge"></span>
       </section>
 
-      <div class="aq-field" style="margin-top:14px">
-        <div id="proposalTurnstile" aria-label="Verificação de segurança"></div>
-        <p id="proposalTurnstileStatus" role="status" style="margin:5px 0;color:#64748b;font-size:12px">Confirma a verificação para enviar a proposta.</p>
-      </div>
       <!-- Alerta de Validação / API -->
       <div class="aq-feedback" id="aqProposalFeedback" role="alert"></div>
     </main>
@@ -512,32 +508,7 @@
 
   <script>
     (function () {
-      let proposalTurnstileToken = "";
-      let proposalTurnstileWidget = null;
-      function mountProposalTurnstile() {
-        const box=document.getElementById("proposalTurnstile");
-        if(!box||box.dataset.mounted==="1")return;
-        const mount=()=>{
-          if(!window.turnstile||!box.isConnected||box.dataset.mounted==="1")return;
-          proposalTurnstileWidget=window.turnstile.render(box,{
-            sitekey:"0x4AAAAAAGpnzNChYs8aqy-O",theme:"light",size:"flexible",
-            callback:token=>{proposalTurnstileToken=token;const status=document.getElementById("proposalTurnstileStatus");if(status)status.textContent="Verificação concluída.";},
-            "expired-callback":()=>{proposalTurnstileToken="";const status=document.getElementById("proposalTurnstileStatus");if(status)status.textContent="A verificação expirou. Confirma novamente.";},
-            "error-callback":()=>{proposalTurnstileToken="";const status=document.getElementById("proposalTurnstileStatus");if(status)status.textContent="Não foi possível carregar a verificação. Tenta novamente.";}
-          });
-          box.dataset.mounted="1";
-        };
-        if(window.turnstile){mount();return}
-        let script=document.querySelector("script[data-atpay-turnstile]");
-        if(!script){script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.defer=true;script.dataset.atpayTurnstile="1";script.onload=mount;script.onerror=()=>{const status=document.getElementById("proposalTurnstileStatus");if(status)status.textContent="Não foi possível carregar a verificação."};document.head.appendChild(script)}
-        else script.addEventListener("load",mount,{once:true});
-      }
-      function takeProposalTurnstileToken(){
-        const token=proposalTurnstileToken;proposalTurnstileToken="";
-        if(window.turnstile&&proposalTurnstileWidget!==null){try{window.turnstile.reset(proposalTurnstileWidget)}catch{}}
-        return token;
-      }
-      mountProposalTurnstile();
+      function takeProposalTurnstileToken(){ return ""; }
       const screenEl = document.getElementById('aqProposalScreen');
       const closeBtn = document.getElementById('aqProposalCloseBtn');
       const formEl = document.getElementById('aqProposalForm');
@@ -584,7 +555,6 @@
       formEl.addEventListener('submit', function (event) {
         event.preventDefault();
         const turnstileToken=takeProposalTurnstileToken();
-        if(!turnstileToken){const status=document.getElementById("proposalTurnstileStatus");if(status)status.textContent="Conclui a verificação de segurança antes de enviar.";return;}
         const message = (messageEl.value || '').trim();
         if (!message) {
           showFeedback('Escreve uma mensagem explicando a tua proposta antes de enviar.');
