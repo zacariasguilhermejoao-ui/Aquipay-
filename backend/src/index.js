@@ -118,7 +118,7 @@ async function deterministicTextCheck(env,userId,contentType,text){
    if(normalized.includes(pattern)){if(!found||decision==='block')found={category,decision,reason:'O texto contém uma expressão associada a uma categoria não permitida.'}}
   }
  }
- const urls=[...raw.matchAll(/(?:https?:\/\/|www\.)[^\s<>"']+/gi)].map(m=>m[0].replace(/[),.;!?]+$/,''));
+ const urlText=raw.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'');const urls=[...urlText.matchAll(/(?:https?:\/\/|www\.)?[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s<>"']*)?/gi)].map(m=>m[0].replace(/[),.;!?]+$/,''));
  let unknownLink=false,blockedLink=false;
  const allowedDomains=['linkedin.com','facebook.com','instagram.com','youtube.com','youtu.be','github.com','behance.net','dribbble.com','tiktok.com','x.com','twitter.com','google.com','microsoft.com','isabstudio.dev','aquipay.isabstudio.dev'];
  for(const link of urls){
