@@ -757,8 +757,16 @@
       const views = document.querySelectorAll(".aq-view");
       let registrationTurnstileToken = "";
       let registrationWidgetId = null;
+      function isNativeAppFrame() {
+        try {
+          const host = window.parent || window;
+          const cap = host.Capacitor || window.Capacitor;
+          return !!(cap && (cap.isNativePlatform?.() || cap.getPlatform?.() === "android"));
+        } catch { return false; }
+      }
       function mountRegistrationTurnstile() {
         const box = document.getElementById("regTurnstile");
+        if (isNativeAppFrame()) { if (box) { box.hidden = true; box.setAttribute("aria-hidden", "true"); } return; }
         if (!box || box.dataset.mounted === "1") return;
         const mount = () => {
           if (!window.turnstile || !box.isConnected || box.dataset.mounted === "1") return;
@@ -784,6 +792,7 @@
         } else script.addEventListener("load", mount, { once: true });
       }
       function takeRegistrationToken() {
+        if (isNativeAppFrame()) return "";
         const token = registrationTurnstileToken;
         registrationTurnstileToken = "";
         if (window.turnstile && registrationWidgetId !== null) {
@@ -1007,7 +1016,7 @@
           return;
         }
         const turnstileToken = takeRegistrationToken();
-        if (!turnstileToken) {
+        if (!isNativeAppFrame() && !turnstileToken) {
           if (legalError) legalError.textContent = "Conclui a verificação de segurança antes de criar a conta.";
           return;
         }
@@ -1048,7 +1057,7 @@
           return;
         }
         const turnstileToken = takeRegistrationToken();
-        if (!turnstileToken) {
+        if (!isNativeAppFrame() && !turnstileToken) {
           if (legalError) legalError.textContent = "Conclui a verificação de segurança antes de criar a conta.";
           return;
         }
