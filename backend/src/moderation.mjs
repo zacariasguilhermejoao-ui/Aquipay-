@@ -7,7 +7,7 @@ function normalizeModerationText(value){
  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[0134578]/g,c=>swaps[c]).replace(/[^a-z0-9]/g,'');
 }
 async function deterministicTextCheck(env,userId,contentType,text){
- const raw=String(text||'').slice(0,12000),normalized=normalizeModerationText(raw),hash=await digest(normalized);
+ const raw=String(text||'').slice(0,12000),normalized=normalizeModerationText(raw),hash=await hashText(normalized);
  const safeContext=normalized.includes('apostanaformacao');
  const defaults=[
   ['gambling','phrase','casadeapostas','block'],['gambling','phrase','apostasesportivas','block'],['gambling','phrase','palpitesesportivos','block'],['gambling','phrase','cassino','block'],['gambling','phrase','casino','block'],['gambling','phrase','betano','block'],['gambling','phrase','bet365','block'],['gambling','phrase','1xbet','block'],['gambling','phrase','odds','review'],['gambling','phrase','tipster','block'],
