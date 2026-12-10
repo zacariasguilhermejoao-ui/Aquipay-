@@ -51,4 +51,5 @@ async function saveModerationDecision(env,userId,contentType,contentId,result){
   ...(result.decision==='publish'?[env.DB.prepare('INSERT OR IGNORE INTO moderation_content_hashes(content_hash,owner_id,content_type,content_id) VALUES(?,?,?,?)').bind(result.hash,userId,contentType,contentId)]:[])
  ]);
 }
+export function isAllowedTurnstileHostname(hostname){return new Set(['aquipay.isabstudio.dev','api.aquipay.isabstudio.dev','localhost']).has(String(hostname||'').toLowerCase())}
 export { normalizeModerationText, deterministicTextCheck, saveModerationDecision };
