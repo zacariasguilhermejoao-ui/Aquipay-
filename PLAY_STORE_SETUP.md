@@ -15,7 +15,17 @@ Criar os seguintes produtos como **produtos únicos consumíveis** no Google Pla
 
 ## @Pay Plus — subscrição existente
 
-**Não alterar o produto @Pay Plus já utilizado.** A aplicação mantém o produto configurado como `apay_plus`, com o único base plan mensal `monthly`. O preço existente de **US$ 20/mês** deve permanecer exatamente como está no Google Play Console. Não criar ofertas promocionais neste produto nem alterar o seu preço.
+**Manter o produto e o plano-base existentes:**
+
+- **Product ID:** `apay_plus`
+- **Base plan ID:** `monthly`
+- **Preço base:** **US$ 20,00/mês** (não alterar)
+- **Offer ID:** `plus_welcome_free`
+- **Oferta introdutória:** **1 mês gratuito**; depois aplica-se o preço base de US$ 20,00 por mês.
+- **Elegibilidade:** novos subscritores elegíveis, através da opção de aquisição de novos clientes no Play Console.
+- **Renovação:** automática, mensal, pelo preço base de US$ 20,00 após o período gratuito.
+
+A oferta deve ser adicionada ao base plan `monthly` do produto existente `apay_plus`; não criar outro produto nem outro base plan. Configurar um período gratuito de um mês e manter o preço de renovação em US$ 20,00/mês. A aplicação só inicia a compra quando a Google Play devolver o token da oferta `plus_welcome_free`; se a conta não for elegível ou a oferta não estiver ativa, não inicia uma cobrança sem o mês gratuito. O ecrã oficial da Google Play apresenta as condições finais antes da confirmação.
 
 ## Novo plano @Pay Start — subscrição separada
 
