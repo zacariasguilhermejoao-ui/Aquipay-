@@ -1,6 +1,7 @@
 import { handleOAuthRequest } from "./oauth.js";
 import { handleAquiPayMcp } from "./mcp.js";
 import { handleGooglePlayBilling } from "./google-play-billing.js";
+import { deterministicTextCheck, saveModerationDecision } from './moderation.mjs';
 export { CallRoom } from "./call-room.js";
 const H={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","x-frame-options":"DENY","referrer-policy":"strict-origin-when-cross-origin","strict-transport-security":"max-age=63072000; includeSubDomains; preload"};
 const enc=new TextEncoder();
@@ -91,55 +92,6 @@ async function limited(req,env,name,max,sec){
   const r=await env.DB.prepare('INSERT INTO rate_limits(k,n,exp) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n').bind(k,now+sec*2000).first();
   if(Math.random()<0.02)await env.DB.prepare('DELETE FROM rate_limits WHERE exp<?').bind(now).run();
   return r&&r.n>max?err('Demasiadas tentativas. Tenta novamente mais tarde.',429):null;
-}
-function normalizeModerationText(value){
- const swaps={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','8':'b'};
- return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[0134578]/g,c=>swaps[c]).replace(/[^a-z0-9]/g,'');
-}
-async function deterministicTextCheck(env,userId,contentType,text){
- const raw=String(text||'').slice(0,12000),normalized=normalizeModerationText(raw),hash=await digest(normalized);
- const safeContext=normalized.includes('apostanaformacao');
- const defaults=[
-  ['gambling','phrase','casadeapostas','block'],['gambling','phrase','apostasesportivas','block'],['gambling','phrase','palpitesesportivos','block'],['gambling','phrase','cassino','block'],['gambling','phrase','casino','block'],['gambling','phrase','betano','block'],['gambling','phrase','bet365','block'],['gambling','phrase','1xbet','block'],['gambling','phrase','odds','review'],['gambling','phrase','tipster','block'],
-  ['adult','phrase','pornografia','block'],['adult','phrase','conteudoadulto','block'],['adult','phrase','onlyfans','block'],['adult','phrase','prostituicao','block'],['adult','phrase','servicossexuais','block'],['adult','phrase','nudezsexual','block'],
-  ['fraud','phrase','lucrogarantido','block'],['fraud','phrase','rendagarantida','block'],['fraud','phrase','dinheirofacil','review'],['fraud','phrase','taxadeinscricao','block'],['fraud','phrase','pagueantesparaconseguirtrabalho','block'],['fraud','phrase','piramidefinanceira','block'],
-  ['drugs','phrase','cocaina','block'],['drugs','phrase','heroina','block'],['drugs','phrase','metanfetamina','block'],['drugs','phrase','vendailegaldecannabis','block'],
-  ['weapons','phrase','vendailegaldearmas','block'],['weapons','phrase','municoesilegais','block'],
-  ['alcohol_tobacco','phrase','vapes','block'],['alcohol_tobacco','phrase','cigarrosparavenda','block'],['alcohol_tobacco','phrase','tabaco','review']
- ];
- const rules=await env.DB.prepare("SELECT category,rule_type,pattern,decision FROM moderation_rule_entries WHERE active=1").all().catch(()=>({results:[]}));
- const entries=[...defaults,...(rules.results||[]).map(x=>[x.category,x.rule_type,x.rule_type==='domain'?String(x.pattern||'').toLowerCase().replace(/^www\\./,''):normalizeModerationText(x.pattern),x.decision])];
- let found=null;
- for(const [category,type,pattern,decision] of entries){
-  if(!pattern)continue;
-  if(type==='domain')continue;
-  else{
-   if(category==='gambling'&&safeContext&&pattern==='aposta')continue;
-   if(normalized.includes(pattern)){if(!found||decision==='block')found={category,decision,reason:'O texto contém uma expressão associada a uma categoria não permitida.'}}
-  }
- }
- const urlText=raw.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'');const urls=[...urlText.matchAll(/(?:https?:\/\/|www\.)?[a-z0-9.-]+\.[a-z]{2,}(?:\/[^\s<>"']*)?/gi)].map(m=>m[0].replace(/[),.;!?]+$/,''));
- let unknownLink=false,blockedLink=false;
- const allowedDomains=['linkedin.com','facebook.com','instagram.com','youtube.com','youtu.be','github.com','behance.net','dribbble.com','tiktok.com','x.com','twitter.com','google.com','microsoft.com','isabstudio.dev','aquipay.isabstudio.dev'];
- for(const link of urls){
-  try{
-   const lowerLink=link.toLowerCase(),urlForParse=lowerLink.startsWith('http://')||lowerLink.startsWith('https://')?link:'https://'+link,u=new URL(urlForParse),rawHost=u.hostname.toLowerCase(),host=rawHost.startsWith('www.')?rawHost.slice(4):rawHost;
-   const domainRule=entries.find(([category,type,pattern,decision])=>type==='domain'&&decision==='block'&&(host===pattern||host.endsWith('.'+pattern)));
-   if(domainRule){blockedLink=true;found={category:domainRule[0],decision:'block',reason:'O link aponta para um domínio proibido.'};}
-   else if(!allowedDomains.some(d=>host===d||host.endsWith('.'+d)))unknownLink=true;
-  }catch{unknownLink=true}
- }
- if(blockedLink)found=found||{category:'other',decision:'block',reason:'O link aponta para um domínio proibido.'};
- else if(!found&&unknownLink)found={category:'external_link',decision:'review',reason:'O link externo ainda não está na lista de domínios conhecidos e precisa de revisão.'};
- const duplicate=await env.DB.prepare('SELECT 1 found FROM moderation_content_hashes WHERE content_hash=? AND owner_id=? LIMIT 1').bind(hash,userId).first();
- if(duplicate&&!found)found={category:'spam',decision:'review',reason:'Este texto é muito semelhante a uma publicação anterior da tua conta.'};
- return {decision:found?.decision||'publish',category:found?.category||'other',reason:found?.reason||'Sem correspondências nos filtros determinísticos.',hash};
-}
-async function saveModerationDecision(env,userId,contentType,contentId,result){
- await env.DB.batch([
-  env.DB.prepare('INSERT INTO moderation_decisions(id,content_type,content_id,owner_id,decision,category,reason,layer,confidence) VALUES(?,?,?,?,?,?,?,?,?)').bind(uid(),contentType,contentId,userId,result.decision,result.category,result.reason,'deterministic',1),
-  ...(result.decision==='publish'?[env.DB.prepare('INSERT OR IGNORE INTO moderation_content_hashes(content_hash,owner_id,content_type,content_id) VALUES(?,?,?,?)').bind(result.hash,userId,contentType,contentId)]:[])
- ]);
 }
 async function limitedUserAction(env,userId){
  try{
