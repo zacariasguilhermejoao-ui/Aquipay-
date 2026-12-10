@@ -53,6 +53,8 @@ test('contratos de integração da Fase 1 continuam ligados às rotas reais', as
   assert.match(source, /siteverify/);
   assert.match(source, /isAllowedTurnstileHostname\(result\.hostname\)/);
   assert.match(source, /p==='\/api\/reports'&&m==='POST'/);
+  const reportRoute = source.slice(source.indexOf("if(p==='/api/reports'"), source.indexOf("if(p==='/api/blocks'"));
+  assert.match(reportRoute, /limitedUserAction\(env,me\.id\)/);
   assert.match(source, /p==='\/api\/blocks'&&m==='POST'/);
   assert.match(source, /p==='\/api\/account-deletion\/request'&&m==='POST'/);
   assert.match(source, /p==='\/api\/me'&&m==='DELETE'/);
