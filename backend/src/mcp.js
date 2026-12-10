@@ -323,6 +323,8 @@ async function callTool(name,args,env,user) {
     if(!inserted)throw new Error("Atingiste as 5 candidaturas gratuitas de hoje. Volta amanhã ou ativa o Plus.");
     await env.DB.prepare("INSERT INTO conversations(id,proposal_id,participant_a,participant_b) VALUES(?,?,?,?)").bind(conversationId,proposalId,user.id,listing.owner_id).run();
     await env.DB.prepare("INSERT INTO notifications(id,user_id,kind,title,body,data_json) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),listing.owner_id,"proposal","Nova proposta","Foi recebida uma nova proposta para «"+listing.title+"».",JSON.stringify({proposalId,conversationId,url:"/?conversation="+encodeURIComponent(conversationId)})).run();
+    await env.DB.prepare("INSERT OR IGNORE INTO pending_pushes(notification_id,user_id,kind,title,body,data_json,attempts,created_at) SELECT id,user_id,kind,title,body,data_json,0,? FROM notifications WHERE user_id=? AND kind='proposal' ORDER BY created_at DESC LIMIT 1").bind(new Date().toISOString(),listing.owner_id).run();
+    await env.PUSH.get(env.PUSH.idFromName('main')).fetch('https://push/kick');
     return {ok:true,proposalId,conversationId,status:"sent",plusActive:!!plus,message:"Proposta enviada com sucesso."};
   }
   if (name==="aquipay_update_proposal_status") {
@@ -411,6 +413,8 @@ async function callTool(name,args,env,user) {
       env.DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body) VALUES(?,?,?,?)").bind(messageId,id,user.id,body),
       env.DB.prepare("INSERT INTO notifications(id,user_id,kind,title,body,data_json) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),recipient,"message","Nova mensagem","Recebeste uma nova mensagem no @Pay.",JSON.stringify({conversationId:id,url:"/?conversation="+encodeURIComponent(id)}))
     ]);
+    await env.DB.prepare("INSERT OR IGNORE INTO pending_pushes(notification_id,user_id,kind,title,body,data_json,attempts,created_at) SELECT id,user_id,kind,title,body,data_json,0,? FROM notifications WHERE user_id=? AND kind='message' ORDER BY created_at DESC LIMIT 1").bind(new Date().toISOString(),recipient).run();
+    await env.PUSH.get(env.PUSH.idFromName('main')).fetch('https://push/kick');
     return {ok:true,messageId,conversationId:id,message:"Mensagem enviada."};
   }
   if (name==="aquipay_get_subscription") {
