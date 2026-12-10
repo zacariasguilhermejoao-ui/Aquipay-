@@ -123,7 +123,7 @@ async function deterministicTextCheck(env,userId,contentType,text){
  const allowedDomains=['linkedin.com','facebook.com','instagram.com','youtube.com','youtu.be','github.com','behance.net','dribbble.com','tiktok.com','x.com','twitter.com','google.com','microsoft.com','isabstudio.dev','aquipay.isabstudio.dev'];
  for(const link of urls){
   try{
-   const u=new URL(/^https?:\/\//i.test(link)?link:'https://'+link),host=u.hostname.toLowerCase().replace(/^www\./,'');
+   const lowerLink=link.toLowerCase(),urlForParse=lowerLink.startsWith('http://')||lowerLink.startsWith('https://')?link:'https://'+link,u=new URL(urlForParse),rawHost=u.hostname.toLowerCase(),host=rawHost.startsWith('www.')?rawHost.slice(4):rawHost;
    const domainRule=entries.find(([category,type,pattern,decision])=>type==='domain'&&decision==='block'&&(host===pattern||host.endsWith('.'+pattern)));
    if(domainRule){blockedLink=true;found={category:domainRule[0],decision:'block',reason:'O link aponta para um domínio proibido.'};}
    else if(!allowedDomains.some(d=>host===d||host.endsWith('.'+d)))unknownLink=true;
