@@ -1,0 +1,27 @@
+# Testes isolados da Fase 1
+
+A base de testes Cloudflare D1 chama-se `aquipay-phase1-test`. A migração `0023_phase1_safety.sql` foi aplicada apenas nessa base de testes. A base de produção `aquipay-db` não foi alterada.
+
+## Executar localmente
+
+Na raiz do repositório:
+
+```bash
+npm run test:safety
+```
+
+O teste utiliza Node.js 22 e não precisa de credenciais Cloudflare.
+
+## Cobertura automatizada atual
+
+- Normalização de acentos, maiúsculas, números e separadores.
+- Deteção de texto de apostas, conteúdo adulto e fraude.
+- Falsos positivos: cabeleireira, massagem terapêutica, leilão e «aposta na formação».
+- Domínios conhecidos proibidos e links externos desconhecidos.
+- Deteção de texto duplicado da mesma conta.
+
+## Cenários de integração pendentes
+
+Os cenários de Turnstile reutilizado, rajadas, limites diários, bloqueio de mensagens, denúncias, eliminação de conta e aceitação de nova versão dos Termos estão descritos em `phase1-safety-cases.json`. Devem ser executados no Worker de staging ligado exclusivamente à base `aquipay-phase1-test`, antes da aprovação do PR.
+
+Não usar dados reais nem executar estes cenários na base de produção.
