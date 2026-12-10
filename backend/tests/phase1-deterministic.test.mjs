@@ -29,7 +29,7 @@ function mockEnv({ duplicate = false } = {}) {
 test('normaliza acentos, maiúsculas, números e separadores', () => {
   assert.equal(normalizeModerationText('C A S A de Apostas'), 'casadeapostas');
   assert.equal(normalizeModerationText('B3t4n0'), 'betano');
-  assert.equal(normalizeModerationText('p4l4vra 2 6 9'), 'palavra zgg');
+  assert.equal(normalizeModerationText('p4l4vra 2 6 9'), 'palavrazgg');
   assert.equal(normalizeModerationText('Massagem terapêutica'), 'massagemterapeutica');
 });
 
