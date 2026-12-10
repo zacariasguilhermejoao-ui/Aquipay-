@@ -41,7 +41,7 @@ async function deterministicTextCheck(env,userId,contentType,text){
  }
  if(blockedLink)found=found||{category:'other',decision:'block',reason:'O link aponta para um domínio proibido.'};
  else if(!found&&unknownLink)found={category:'external_link',decision:'review',reason:'O link externo ainda não está na lista de domínios conhecidos e precisa de revisão.'};
- const duplicate=await env.DB.prepare('SELECT 1 found FROM moderation_content_hashes WHERE content_hash=? AND owner_id=? LIMIT 1').bind(hash,userId).first();
+ const duplicate=await env.DB.prepare('SELECT 1 found FROM moderation_content_hashes WHERE content_hash=? LIMIT 1').bind(hash).first();
  if(duplicate&&!found)found={category:'spam',decision:'review',reason:'Este texto é muito semelhante a uma publicação anterior da tua conta.'};
  return {decision:found?.decision||'publish',category:found?.category||'other',reason:found?.reason||'Sem correspondências nos filtros determinísticos.',hash};
 }
