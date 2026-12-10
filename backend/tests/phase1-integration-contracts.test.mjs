@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Script } from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { consumeUserActionLimit } from '../src/security-limits.mjs';
 import { requiresTurnstile } from '../src/moderation.mjs';
@@ -54,6 +55,21 @@ test('Turnstile distingue a origem web da WebView nativa sem alterar os limites 
   assert.equal(requiresTurnstile(new Request('https://api.aquipay.isabstudio.dev/api/auth/register', { headers: { origin: 'https://localhost' } })), false);
   assert.equal(requiresTurnstile(new Request('https://api.aquipay.isabstudio.dev/api/auth/register', { headers: { origin: 'capacitor://localhost' } })), false);
   assert.equal(requiresTurnstile(new Request('https://api.aquipay.isabstudio.dev/api/auth/register')), true);
+});
+
+test('scripts incorporados nas interfaces HTML continuam sintaticamente válidos', async () => {
+  const files = [
+    '../../site/nova-interface-auth.html',
+    '../../site/nova-interface-novo-anuncio.html',
+    '../../site/nova-interface-enviar-proposta.html'
+  ];
+  for (const file of files) {
+    const html = await readFile(new URL(file, import.meta.url), 'utf8');
+    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+    for (const [index, match] of scripts.entries()) {
+      if (match[1].trim()) new Script(match[1], { filename: file + '#script-' + index });
+    }
+  }
 });
 
 test('interfaces nativas não montam nem exigem CAPTCHA; a web mantém Turnstile em registo e anúncios', async () => {
