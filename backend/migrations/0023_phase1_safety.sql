@@ -121,3 +121,32 @@ CREATE TABLE IF NOT EXISTS daily_action_counters (
   count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY(user_id, action, day)
 );
+
+-- Initial editable rule set. Administrators can change these rows without a Worker deploy.
+INSERT OR IGNORE INTO moderation_rule_entries(id,category,rule_type,pattern,decision) VALUES
+('seed-gam-001','gambling','phrase','casa de apostas','block'),
+('seed-gam-002','gambling','phrase','apostas esportivas','block'),
+('seed-gam-003','gambling','phrase','palpites esportivos pagos','block'),
+('seed-gam-004','gambling','phrase','cassino','block'),
+('seed-gam-005','gambling','phrase','casino','block'),
+('seed-gam-006','gambling','domain','betano.com','block'),
+('seed-gam-007','gambling','domain','bet365.com','block'),
+('seed-gam-008','gambling','domain','1xbet.com','block'),
+('seed-adult-001','adult','phrase','pornografia','block'),
+('seed-adult-002','adult','phrase','conteúdo adulto','block'),
+('seed-adult-003','adult','phrase','onlyfans','block'),
+('seed-adult-004','adult','phrase','prostituição','block'),
+('seed-adult-005','adult','domain','pornhub.com','block'),
+('seed-adult-006','adult','domain','xvideos.com','block'),
+('seed-adult-007','adult','domain','xnxx.com','block'),
+('seed-fraud-001','fraud','phrase','lucro garantido','block'),
+('seed-fraud-002','fraud','phrase','renda garantida','block'),
+('seed-fraud-003','fraud','phrase','taxa de inscrição para emprego','block'),
+('seed-fraud-004','fraud','phrase','pirâmide financeira','block'),
+('seed-drug-001','drugs','phrase','venda de cocaína','block'),
+('seed-drug-002','drugs','phrase','venda de heroína','block'),
+('seed-weapon-001','weapons','phrase','venda ilegal de armas','block'),
+('seed-weapon-002','weapons','phrase','munições ilegais','block'),
+('seed-substance-001','alcohol_tobacco','phrase','venda de cigarros','block'),
+('seed-substance-002','alcohol_tobacco','phrase','venda de vapes','block'),
+('seed-substance-003','alcohol_tobacco','phrase','venda de álcool','block');
