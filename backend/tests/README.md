@@ -25,3 +25,7 @@ O teste utiliza Node.js 22 e não precisa de credenciais Cloudflare. O workflow 
 Os cenários de Turnstile reutilizado, rajadas, limites diários, bloqueio de mensagens, denúncias, eliminação de conta e aceitação de nova versão dos Termos estão descritos em `phase1-safety-cases.json`. Devem ser executados no Worker de staging ligado exclusivamente à base `aquipay-phase1-test`, antes da aprovação do PR.
 
 Não usar dados reais nem executar estes cenários na base de produção.
+
+## Validação no Android (Capacitor WebView)
+
+A documentação Cloudflare exige JavaScript e DOM storage ativos, acesso de rede a `challenges.cloudflare.com`, suporte a `about:blank` e `about:srcdoc`, User-Agent estável e persistência de cookies/local storage. A configuração do projeto usa Capacitor com `androidScheme: https`; a validação final ainda exige teste num dispositivo Android real, incluindo o WebView mais antigo suportado pelo app. Não adicionar `server.allowNavigation` apenas para contornar o widget: a documentação do Capacitor assinala essa opção como não destinada a produção.
