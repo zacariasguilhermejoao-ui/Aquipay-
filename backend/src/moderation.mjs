@@ -4,7 +4,7 @@ async function hashText(text){
 }
 function normalizeModerationText(value){
  const swaps={'0':'o','1':'i','2':'z','3':'e','4':'a','5':'s','6':'g','7':'t','8':'b','9':'g'};
- return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[0134578]/g,c=>swaps[c]).replace(/[^a-z0-9]/g,'');
+ return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[0-9]/g,c=>swaps[c]).replace(/[^a-z0-9]/g,'');
 }
 async function deterministicTextCheck(env,userId,contentType,text){
  const raw=String(text||'').slice(0,12000),normalized=normalizeModerationText(raw),hash=await hashText(normalized);
