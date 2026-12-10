@@ -85,7 +85,7 @@ async function verifyTurnstile(req,env,token){
  let response;try{response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:form,signal:AbortSignal.timeout(5000)})}catch{return {ok:false,reason:'unavailable'}}
  if(!response.ok)return {ok:false,reason:'unavailable'};
  let result;try{result=await response.json()}catch{return {ok:false,reason:'invalid'}}
- return {ok:result.success===true&&result.hostname==='aquipay.isabstudio.dev',reason:result.success===true?'hostname':'invalid'};
+ const allowedHostnames=new Set(['aquipay.isabstudio.dev','api.aquipay.isabstudio.dev','localhost']);return {ok:result.success===true&&allowedHostnames.has(String(result.hostname||'').toLowerCase()),reason:result.success===true?'hostname':'invalid'};
 }
 async function limited(req,env,name,max,sec){
   const ip=req.headers.get('cf-connecting-ip')||'unknown',now=Date.now(),k=name+':'+ip+':'+Math.floor(now/(sec*1000));
