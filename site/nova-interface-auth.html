@@ -677,6 +677,14 @@
           <div class="aq-courses-list" id="regCoursesList" aria-live="polite"></div>
         </div>
 
+        <div class="aq-field-wrap" style="display:flex;align-items:flex-start;gap:10px;padding:8px 2px">
+          <input type="checkbox" id="regTermsAccepted" style="width:18px;height:18px;flex:0 0 18px;margin-top:2px" />
+          <label for="regTermsAccepted" style="font-size:13px;line-height:1.5;color:var(--aq-text-secondary)">Confirmo que tenho 18 anos ou mais e aceito os <a href="/termos.html" target="_blank" rel="noopener">Termos de Uso</a>, a <a href="/politica-conteudo.html" target="_blank" rel="noopener">Política de Conteúdo</a> e a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</label>
+        </div>
+        <div class="aq-field-wrap">
+          <div id="regTurnstile" aria-label="Verificação de segurança"></div>
+          <p id="regLegalError" role="alert" style="margin:4px 0;color:var(--aq-danger);font-size:13px"></p>
+        </div>
         <button type="submit" class="aq-btn-primary">Criar conta</button>
 
         <button type="button" class="aq-btn-google" id="btnGoogleRegister">
@@ -747,12 +755,49 @@
   <script>
     (function () {
       const views = document.querySelectorAll(".aq-view");
+      let registrationTurnstileToken = "";
+      let registrationWidgetId = null;
+      function mountRegistrationTurnstile() {
+        const box = document.getElementById("regTurnstile");
+        if (!box || box.dataset.mounted === "1") return;
+        const mount = () => {
+          if (!window.turnstile || !box.isConnected || box.dataset.mounted === "1") return;
+          registrationWidgetId = window.turnstile.render(box, {
+            sitekey: "0x4AAAAAAGpnzNChYs8aqy-O",
+            theme: "light",
+            size: "flexible",
+            callback: token => { registrationTurnstileToken = token; const e=document.getElementById("regLegalError"); if(e)e.textContent=""; },
+            "expired-callback": () => { registrationTurnstileToken = ""; },
+            "error-callback": () => { registrationTurnstileToken = ""; const e=document.getElementById("regLegalError"); if(e)e.textContent="Não foi possível concluir a verificação. Tenta novamente."; }
+          });
+          box.dataset.mounted = "1";
+        };
+        if (window.turnstile) { mount(); return; }
+        let script = document.querySelector("script[data-atpay-register-turnstile]");
+        if (!script) {
+          script = document.createElement("script");
+          script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+          script.async = true; script.defer = true; script.dataset.atpayRegisterTurnstile = "1";
+          script.onload = mount;
+          script.onerror = () => { const e=document.getElementById("regLegalError"); if(e)e.textContent="Não foi possível carregar a verificação de segurança."; };
+          document.head.appendChild(script);
+        } else script.addEventListener("load", mount, { once: true });
+      }
+      function takeRegistrationToken() {
+        const token = registrationTurnstileToken;
+        registrationTurnstileToken = "";
+        if (window.turnstile && registrationWidgetId !== null) {
+          try { window.turnstile.reset(registrationWidgetId); } catch {}
+        }
+        return token;
+      }
 
       function showAuthView(viewId) {
         views.forEach((v) => {
           v.hidden = v.id !== viewId;
         });
         window.scrollTo({ top: 0, behavior: "instant" });
+        if (viewId === "viewRegister") mountRegistrationTurnstile();
         if (viewId === "viewExplore") {
           window.dispatchEvent(new CustomEvent("aquipay:public-explore-search", {
             detail: { query: document.getElementById("exploreSearchInput").value.trim() }
@@ -956,6 +1001,16 @@
 
       document.getElementById("formRegister").addEventListener("submit", (e) => {
         e.preventDefault();
+        const legalError = document.getElementById("regLegalError");
+        if (!document.getElementById("regTermsAccepted").checked) {
+          if (legalError) legalError.textContent = "Confirma que tens 18 anos ou mais e aceita os documentos para continuar.";
+          return;
+        }
+        const turnstileToken = takeRegistrationToken();
+        if (!turnstileToken) {
+          if (legalError) legalError.textContent = "Conclui a verificação de segurança antes de criar a conta.";
+          return;
+        }
         // Garante que qualquer curso preenchido antes de clicar em Criar conta também seja incluído
         const pendingCourse = document.getElementById("courseNameInput").value.trim();
         if (pendingCourse) {
@@ -969,7 +1024,11 @@
             professions: professionsController.getItems(),
             skills: skillsController.getItems(),
             courses: [...courses],
-            coursesFormatted: coursesHiddenEl.value
+            coursesFormatted: coursesHiddenEl.value,
+            ageConfirmed: true,
+            termsAccepted: true,
+            termsVersion: "1.0-2026-12-10",
+            turnstileToken
           }
         }));
       });
@@ -983,7 +1042,17 @@
       });
 
       document.getElementById("btnGoogleRegister").addEventListener("click", () => {
-        window.dispatchEvent(new CustomEvent("aquipay:auth-google", { detail: { mode: "register" } }));
+        const legalError = document.getElementById("regLegalError");
+        if (!document.getElementById("regTermsAccepted").checked) {
+          if (legalError) legalError.textContent = "Confirma que tens 18 anos ou mais e aceita os documentos para continuar.";
+          return;
+        }
+        const turnstileToken = takeRegistrationToken();
+        if (!turnstileToken) {
+          if (legalError) legalError.textContent = "Conclui a verificação de segurança antes de criar a conta.";
+          return;
+        }
+        window.dispatchEvent(new CustomEvent("aquipay:auth-google", { detail: { mode: "register", ageConfirmed: true, termsAccepted: true, termsVersion: "1.0-2026-12-10", turnstileToken } }));
       });
 
       document.getElementById("exploreSearchInput").addEventListener("input", (e) => {
