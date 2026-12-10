@@ -1,7 +1,7 @@
 'use strict';
 /* Conteúdo das páginas legais e de ajuda.
    Cada secção: [título, [parágrafo | ['item', 'item']]]. Um array dentro da lista é uma lista de pontos. */
-const LEGAL_UPDATED = '23 de novembro de 2026';
+const LEGAL_UPDATED = '10 de dezembro de 2026';
 
 const DOCS = {
   termos: {
@@ -12,7 +12,7 @@ const DOCS = {
       ['2. Conta e elegibilidade', [['Tens de ter pelo menos 18 anos para criar uma conta.', 'As informações que forneces devem ser verdadeiras e atualizadas.', 'És responsável pela segurança da tua palavra-passe e por tudo o que acontece na tua conta.', 'Cada pessoa pode ter uma única conta.']]],
       ['3. Anúncios e candidaturas', ['Quem publica um anúncio deve descrever o trabalho com clareza: tarefa, local, valor e condições. Quem se candidata deve fazê-lo de boa-fé e cumprir o que combinar.', 'O @Pay pode remover anúncios que sejam enganosos, ilegais ou que violem as Regras da Comunidade.']],
       ['4. Pagamentos entre utilizadores', ['O pagamento de um trabalho é combinado e feito diretamente entre as partes, fora do @Pay. A aplicação regista apenas a confirmação de quem recebeu ou não o pagamento, para construir o histórico de cada perfil.', 'O @Pay não garante o pagamento nem a qualidade de qualquer trabalho.']],
-      ['5. Perfis verificados e classificações', ['O selo visual junto ao nome identifica uma conta ativa no @Pay. Por si só, não comprova a identidade do utilizador nem garante pagamento, qualidade ou comportamento futuro. A verificação de identidade é um processo separado e é indicada nas respetivas definições da conta.', 'As classificações só podem ser feitas depois de uma interação concluída e devem refletir a experiência real. Avaliações falsas ou combinadas levam à suspensão da conta.']],
+      ['5. Perfis verificados e classificações', ['O selo visual junto ao nome identifica uma conta ativa no @Pay. Por si só, não comprova a identidade do utilizador nem garante pagamento, qualidade ou comportamento futuro. A verificação de identidade é um processo separado, opcional e feito manualmente pela administração. Exige foto de perfil e que o nome da conta corresponda ao do documento. O pedido pode ser recusado, e é proibido enviar documentos falsos ou de outra pessoa. A confirmação não garante pagamento, qualidade ou comportamento futuro.', 'As classificações só podem ser feitas depois de uma interação concluída e devem refletir a experiência real. Avaliações falsas ou combinadas levam à suspensão da conta.']],
       ['6. Moedas e plano Plus', ['Algumas ações, como candidaturas adicionais no mesmo dia, consomem moedas. O plano Plus permite candidaturas sem gastar moedas durante o período ativo. As regras de compra, cancelamento e devolução estão na página Pagamentos e Reembolsos.']],
       ['7. Conteúdo que publicas', ['Manténs a propriedade do que publicas (textos, fotografias, documentos). Dás ao @Pay a licença necessária para o mostrar na aplicação, no âmbito do serviço. Só podes publicar conteúdo que tenhas o direito de usar.']],
       ['8. Condutas proibidas', [['Fraude, burla ou pedidos de pagamento adiantado para conceder um trabalho.', 'Assédio, ameaças, discriminação ou conteúdo ofensivo.', 'Publicar trabalhos ilegais ou que envolvam exploração de pessoas.', 'Criar contas falsas, copiar perfis ou recolher dados de outros utilizadores.', 'Tentar aceder a áreas do serviço sem autorização ou prejudicar o seu funcionamento.']]],
@@ -36,7 +36,8 @@ const DOCS = {
       ['6. Os teus direitos', [['Aceder aos dados que temos sobre ti e obter uma cópia (Definições, Exportar os meus dados).', 'Corrigir dados incorretos (Editar perfil).', 'Pedir a eliminação da conta e dos dados na aplicação ou em https://aquipay.isabstudio.dev/delete-account.html.', 'Opor-te a certos tratamentos e retirar consentimentos dados.', 'Apresentar reclamação à Agência de Proteção de Dados de Angola.']]],
       ['7. Segurança', ['Usamos ligação cifrada, controlo de acesso e armazenamento protegido. Nenhum sistema é infalível; se ocorrer um incidente que afete os teus dados, avisamos-te e às autoridades, conforme a lei.']],
       ['8. Menores', ['O @Pay destina-se a maiores de 18 anos. Se descobrirmos uma conta de menor, encerramo-la e apagamos os dados.']],
-      ['9. Contacto e pedidos de privacidade', ['Para exercer os teus direitos, pedir acesso, correção ou eliminação de dados, ou esclarecer dúvidas sobre esta política, escreve diretamente para {{PRIVACY_EMAIL}}. Para apoio técnico relacionado com a conta, utiliza {{SUPPORT_EMAIL}}.']]
+      ['9. Verificação de identidade', ['A verificação de identidade é opcional. Se a pedires, recolhemos fotografias da frente e do verso do Bilhete de Identidade e uma selfie a segurar o documento, e comparamo-las com o nome e a foto de perfil da tua conta.', 'A análise é feita manualmente pela administração do @Pay, que é quem tem acesso a essas fotografias. São guardadas de forma privada na infraestrutura da Cloudflare e apagadas depois da decisão. Se eliminares a conta antes disso, são apagadas com ela.', 'Depois da decisão conservamos o estado do pedido, as datas e o registo do teu consentimento. Podes pedir o cancelamento de um pedido pendente pelo contacto de privacidade.']],
+      ['10. Contacto e pedidos de privacidade', ['Para exercer os teus direitos, pedir acesso, correção ou eliminação de dados, ou esclarecer dúvidas sobre esta política, escreve diretamente para {{PRIVACY_EMAIL}}. Para apoio técnico relacionado com a conta, utiliza {{SUPPORT_EMAIL}}.']]
     ]
   },
 
