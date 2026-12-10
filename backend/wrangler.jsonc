@@ -20,6 +20,16 @@
     "ADMIN_EMAILS": "isabstudio19@gmail.com,zacariasguilhermejoao@gmail.com,leshevibe@gmail.com",
     "GOOGLE_PLAY_PLUS_LEGACY_PRODUCT_IDS": "[\"aquipay_plus_monthly\"]"
   },
+  "ratelimits": [
+    {
+      "name": "USER_ACTION_LIMITER",
+      "namespace_id": "20261210",
+      "simple": {
+        "limit": 10,
+        "period": 10
+      }
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
