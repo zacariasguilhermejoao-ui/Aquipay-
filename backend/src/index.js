@@ -570,13 +570,47 @@ if(p.startsWith('/api/follows/')&&(m==='POST'||m==='DELETE')){
 }
 if(p==='/api/onboarding/complete'&&m==='POST'){const now=new Date().toISOString();await env.DB.prepare('UPDATE users SET onboarding_completed_at=COALESCE(onboarding_completed_at,?) WHERE id=?').bind(now,me.id).run();return out({ok:true,completedAt:now})}
 if(p==='/api/usage'&&m==='GET'){const [subscription,dayStart,monthStart]=await Promise.all([env.DB.prepare("SELECT product_id FROM user_subscriptions WHERE user_id=? AND status='active' AND expires_at>? LIMIT 1").bind(me.id,new Date().toISOString()).first(),Promise.resolve(angolaPeriodStart('day')),Promise.resolve(angolaPeriodStart('month'))]);const plusActive=!!subscription,plan=subscription?.product_id==='apay_start'?'start':subscription?'plus':'free';const [a,l]=await Promise.all([env.DB.prepare('SELECT COUNT(*) n FROM proposals WHERE sender_id=? AND created_at>=?').bind(me.id,dayStart).first(),env.DB.prepare('SELECT COUNT(*) n FROM listings WHERE owner_id=? AND created_at>=?').bind(me.id,monthStart).first()]);return out({plusActive,plan,applicationsToday:Number(a?.n||0),postsThisMonth:Number(l?.n||0),freeApplicationsPerDay:5,freePostsPerMonth:10,proposalCostCoins:COIN_COST.proposal,listingCostCoins:COIN_COST.listing,coins:await walletBalance(env,me.id),dayResetsAt:angolaNextPeriod('day'),monthResetsAt:angolaNextPeriod('month')})}
+ // Verificação manual: fotos privadas no R2, apagadas depois da decisão.
+ const admins=String(env.ADMIN_EMAILS||env.ADMIN_EMAIL||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),sides=['front','back','selfie'];
+ if(p==='/api/identity/manual'&&m==='POST'){
+  const rl=await limited(req,env,'identity_manual',3,3600);if(rl)return rl;
+  const f=await req.formData();if(f.get('consent')!=='true')return err('É necessário aceitar o consentimento.',403);
+  const files=sides.map(x=>f.get(x));
+  if(files.some(x=>!x||typeof x==='string'||!['image/jpeg','image/png','image/webp'].includes(x.type)||x.size>6e6))return err('Envia as três fotografias (JPG, PNG ou WebP, até 6 MB cada).',400);
+  const open=await env.DB.prepare("SELECT 1 ok FROM users u WHERE u.id=?1 AND (u.identity_verified_at IS NOT NULL OR EXISTS(SELECT 1 FROM identity_verifications v WHERE v.user_id=?1 AND v.session_id LIKE 'manual-%' AND v.status='In Review'))").bind(me.id).first();
+  if(open)return err('Já tens um pedido em análise ou a identidade confirmada.',409);
+  if(!(await env.DB.prepare('SELECT avatar_key FROM profiles WHERE user_id=?').bind(me.id).first())?.avatar_key)return err('Adiciona primeiro a tua foto de perfil. Sem ela a identidade não é aprovada.',400);
+  const id=uid(),session='manual-'+id;
+  for(let i=0;i<3;i++)await env.MEDIA.put(`identity/${session}/${sides[i]}`,files[i].stream(),{httpMetadata:{contentType:files[i].type}});
+  await env.DB.prepare("INSERT INTO identity_verifications(id,user_id,session_id,status,consent_at,consent_version) VALUES(?,?,?,'In Review',?,'manual-1')").bind(id,me.id,session,new Date().toISOString()).run();
+  for(const email of admins){const a=await env.DB.prepare('SELECT id FROM users WHERE lower(email)=?').bind(email).first();if(a)await notice(env,a.id,'identity','Novo pedido de verificação','Há uma identidade por analisar.',{url:'/'})}
+  return out({ok:true,status:'In Review'});
+ }
+ const review=p.match(/^\/api\/admin\/identity(?:\/([\w-]+)(?:\/(front|back|selfie))?)?$/);
+ if(review){
+  if(!admins.includes(String(me.email||'').trim().toLowerCase()))return err('Acesso reservado à administração.',403);
+  const[,id,side]=review;
+  if(!id&&m==='GET'){const r=await env.DB.prepare("SELECT v.id,v.created_at,v.user_id,u.email,u.name,p.avatar_key IS NOT NULL has_photo FROM identity_verifications v JOIN users u ON u.id=v.user_id LEFT JOIN profiles p ON p.user_id=u.id WHERE v.session_id LIKE 'manual-%' AND v.status='In Review' ORDER BY v.created_at LIMIT 100").all();return out({requests:r.results||[]})}
+  const row=await env.DB.prepare("SELECT user_id,session_id FROM identity_verifications WHERE id=? AND session_id LIKE 'manual-%' AND status='In Review'").bind(id).first();
+  if(!row)return err('Pedido não encontrado ou já decidido.',404);
+  if(side&&m==='GET'){const o=await env.MEDIA.get(`identity/${row.session_id}/${side}`);if(!o)return err('Imagem não encontrada.',404);return new Response(o.body,{headers:{'content-type':o.httpMetadata?.contentType||'image/jpeg','cache-control':'private, no-store','access-control-allow-origin':req.headers.get('origin')||'*','x-content-type-options':'nosniff'}})}
+  if(!side&&m==='POST'){
+   const ok=(await json(req,500)).approve===true,now=new Date().toISOString();
+   if(ok&&!(await env.DB.prepare('SELECT avatar_key FROM profiles WHERE user_id=?').bind(row.user_id).first())?.avatar_key)return err('Esta conta não tem foto de perfil. Não pode ser aprovada.',409);
+   await env.DB.prepare('UPDATE identity_verifications SET status=?,updated_at=? WHERE id=?').bind(ok?'Approved':'Declined',now,id).run();
+   if(ok)await env.DB.prepare('UPDATE users SET identity_verified_at=COALESCE(identity_verified_at,?) WHERE id=?').bind(now,row.user_id).run();
+   await env.MEDIA.delete(sides.map(x=>`identity/${row.session_id}/${x}`));
+   await notice(env,row.user_id,'identity',ok?'Identidade confirmada':'Verificação recusada',ok?'O selo de identidade já está na tua conta.':'Envia novas fotografias, nítidas e completas.',{url:'/'});
+   return out({ok:true});
+  }
+ }
  if(p==='/api/identity/status'&&m==='GET'){
   const [v,user]=await Promise.all([
    env.DB.prepare('SELECT session_id,status,session_url,created_at,updated_at FROM identity_verifications WHERE user_id=? ORDER BY created_at DESC LIMIT 1').bind(me.id).first(),
    env.DB.prepare('SELECT identity_verified_at FROM users WHERE id=?').bind(me.id).first()
   ]);
   const active=v&&['Not Started','In Progress','Awaiting User','In Review','Resubmitted'].includes(v.status);
-  return out({verified:!!user?.identity_verified_at,verifiedAt:user?.identity_verified_at||null,status:v?.status||'Not Started',createdAt:v?.created_at||null,updatedAt:v?.updated_at||null,sessionUrl:active?v.session_url||null:null,canStart:!user?.identity_verified_at&&!active});
+  return out({admin:String(env.ADMIN_EMAILS||env.ADMIN_EMAIL||'').toLowerCase().split(',').map(x=>x.trim()).includes(String(me.email||'').trim().toLowerCase()),verified:!!user?.identity_verified_at,verifiedAt:user?.identity_verified_at||null,status:v?.status||'Not Started',createdAt:v?.created_at||null,updatedAt:v?.updated_at||null,sessionUrl:active?v.session_url||null:null,canStart:!user?.identity_verified_at&&!active});
  }
  if(p==='/api/identity/start'&&m==='POST'){
   const rl=await limited(req,env,'identity_start',3,3600);if(rl)return rl;
@@ -875,6 +909,7 @@ async function purgeExpiredAccounts(env){
    let failed=false;
    if(env.MEDIA){for(const key of keys){try{await env.MEDIA.delete(key)}catch(e){failed=true;console.error('account media purge',id,e)}}}
    if(failed)continue;
+    for(const v of (await env.DB.prepare("SELECT session_id FROM identity_verifications WHERE user_id=? AND session_id LIKE 'manual-%'").bind(id).all()).results||[])await env.MEDIA.delete(['front','back','selfie'].map(x=>`identity/${v.session_id}/${x}`));
    await env.DB.batch([
     env.DB.prepare('DELETE FROM messages WHERE sender_id=? OR conversation_id IN (SELECT id FROM conversations WHERE participant_a=? OR participant_b=?)').bind(id,id,id),
     env.DB.prepare('DELETE FROM conversations WHERE participant_a=? OR participant_b=?').bind(id,id),
