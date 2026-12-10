@@ -604,6 +604,12 @@
       </section>
     </form>
 
+      <div class="aq-field" style="padding:10px 0">
+        <div id="listingTurnstile" aria-label="Verificação de segurança"></div>
+        <p id="listingTurnstileStatus" role="status" style="margin:5px 0;color:#64748b;font-size:12px">Confirma a verificação para publicar.</p>
+      </div>
+    </form>
+
     <!-- Rodapé Fixo com Botão Principal -->
     <footer class="bottom-action-bar">
       <div class="bottom-action-inner">
@@ -622,6 +628,43 @@
     (function () {
       const selectedFiles = [];
       const MAX_PHOTOS = 6;
+      let listingTurnstileToken = "";
+      let listingTurnstileWidget = null;
+      function mountListingTurnstile() {
+        const box = document.getElementById("listingTurnstile");
+        if (!box || box.dataset.mounted === "1") return;
+        const mount = () => {
+          if (!window.turnstile || !box.isConnected || box.dataset.mounted === "1") return;
+          listingTurnstileWidget = window.turnstile.render(box, {
+            sitekey: "0x4AAAAAAGpnzNChYs8aqy-O",
+            theme: "light",
+            size: "flexible",
+            callback: token => { listingTurnstileToken = token; const status=document.getElementById("listingTurnstileStatus"); if(status)status.textContent="Verificação concluída."; },
+            "expired-callback": () => { listingTurnstileToken = ""; const status=document.getElementById("listingTurnstileStatus"); if(status)status.textContent="A verificação expirou. Confirma novamente."; },
+            "error-callback": () => { listingTurnstileToken = ""; const status=document.getElementById("listingTurnstileStatus"); if(status)status.textContent="Não foi possível carregar a verificação. Tenta novamente."; }
+          });
+          box.dataset.mounted = "1";
+        };
+        if (window.turnstile) { mount(); return; }
+        let script = document.querySelector("script[data-atpay-turnstile]");
+        if (!script) {
+          script = document.createElement("script");
+          script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+          script.async = true; script.defer = true; script.dataset.atpayTurnstile = "1";
+          script.onload = mount;
+          script.onerror = () => { const status=document.getElementById("listingTurnstileStatus"); if(status)status.textContent="Não foi possível carregar a verificação."; };
+          document.head.appendChild(script);
+        } else script.addEventListener("load", mount, { once: true });
+      }
+      function takeListingTurnstileToken() {
+        const token = listingTurnstileToken;
+        listingTurnstileToken = "";
+        if (window.turnstile && listingTurnstileWidget !== null) {
+          try { window.turnstile.reset(listingTurnstileWidget); } catch {}
+        }
+        return token;
+      }
+      mountListingTurnstile();
 
       const inputTitulo = document.getElementById("inputTituloAnuncio");
       const contadorTitulo = document.getElementById("contadorTitulo");
@@ -739,6 +782,12 @@
 
       form.addEventListener("submit", (e) => {
         e.preventDefault();
+        const turnstileToken = takeListingTurnstileToken();
+        if (!turnstileToken) {
+          const status=document.getElementById("listingTurnstileStatus");
+          if(status)status.textContent="Conclui a verificação de segurança antes de publicar.";
+          return;
+        }
         const payload = {
           title: inputTitulo.value.trim(),
           type: document.getElementById("selectTipoAnuncio").value,
@@ -750,7 +799,8 @@
           province: selectProvincia.value,
           city: document.getElementById("inputCidadeAnuncio").value.trim(),
           description: document.getElementById("textareaDescricaoAnuncio").value.trim(),
-          photos: [...selectedFiles]
+          photos: [...selectedFiles],
+          turnstileToken
         };
 
         window.dispatchEvent(
