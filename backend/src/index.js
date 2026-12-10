@@ -92,6 +92,57 @@ async function limited(req,env,name,max,sec){
   if(Math.random()<0.02)await env.DB.prepare('DELETE FROM rate_limits WHERE exp<?').bind(now).run();
   return r&&r.n>max?err('Demasiadas tentativas. Tenta novamente mais tarde.',429):null;
 }
+function normalizeModerationText(value){
+ const swaps={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','8':'b'};
+ return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[0134578]/g,c=>swaps[c]).replace(/[^a-z0-9]/g,'');
+}
+async function deterministicTextCheck(env,userId,contentType,text){
+ const raw=String(text||'').slice(0,12000),normalized=normalizeModerationText(raw),hash=await digest(normalized);
+ const safeContext=normalized.includes('apostanaformacao');
+ const defaults=[
+  ['gambling','phrase','casadeapostas','block'],['gambling','phrase','apostasesportivas','block'],['gambling','phrase','palpitesesportivos','block'],['gambling','phrase','cassino','block'],['gambling','phrase','casino','block'],['gambling','phrase','betano','block'],['gambling','phrase','bet365','block'],['gambling','phrase','1xbet','block'],['gambling','phrase','odds','review'],['gambling','phrase','tipster','block'],
+  ['adult','phrase','pornografia','block'],['adult','phrase','conteudoadulto','block'],['adult','phrase','onlyfans','block'],['adult','phrase','prostituicao','block'],['adult','phrase','servicossexuais','block'],['adult','phrase','nudezsexual','block'],
+  ['fraud','phrase','lucrogarantido','block'],['fraud','phrase','rendagarantida','block'],['fraud','phrase','dinheirofacil','review'],['fraud','phrase','taxadeinscricao','block'],['fraud','phrase','pagueantesparaconseguirtrabalho','block'],['fraud','phrase','piramidefinanceira','block'],
+  ['drugs','phrase','cocaina','block'],['drugs','phrase','heroina','block'],['drugs','phrase','metanfetamina','block'],['drugs','phrase','vendailegaldecannabis','block'],
+  ['weapons','phrase','vendailegaldearmas','block'],['weapons','phrase','municoesilegais','block'],
+  ['alcohol_tobacco','phrase','vapes','block'],['alcohol_tobacco','phrase','cigarrosparavenda','block'],['alcohol_tobacco','phrase','tabaco','review']
+ ];
+ const rules=await env.DB.prepare("SELECT category,rule_type,pattern,decision FROM moderation_rule_entries WHERE active=1").all().catch(()=>({results:[]}));
+ const entries=[...defaults,...(rules.results||[]).map(x=>[x.category,x.rule_type,normalizeModerationText(x.pattern),x.decision])];
+ const blockedDomains=['betano.com','bet365.com','1xbet.com','casino.com','pornhub.com','xvideos.com','xnxx.com','xhamster.com','onlyfans.com'];
+ let found=null;
+ for(const [category,type,pattern,decision] of entries){
+  if(!pattern)continue;
+  if(type==='domain'){
+   const host=raw.toLowerCase().match(/(?:https?:\/\/)?(?:www\.)?([a-z0-9.-]+\.[a-z]{2,})/i)?.[1]||'';
+   if(host&&(host===pattern.toLowerCase()||host.endsWith('.'+pattern.toLowerCase()))){if(!found||decision==='block')found={category,decision,reason:'O conteúdo contém um domínio associado a conteúdo proibido.'}}
+  }else{
+   if(category==='gambling'&&safeContext&&pattern==='aposta')continue;
+   if(normalized.includes(pattern)){if(!found||decision==='block')found={category,decision,reason:'O texto contém uma expressão associada a uma categoria não permitida.'}}
+  }
+ }
+ const urls=[...raw.matchAll(/(?:https?:\/\/|www\.)[^\s<>"']+/gi)].map(m=>m[0].replace(/[),.;!?]+$/,''));
+ let unknownLink=false,blockedLink=false;
+ const allowedDomains=['linkedin.com','facebook.com','instagram.com','youtube.com','youtu.be','github.com','behance.net','dribbble.com','tiktok.com','x.com','twitter.com','google.com','microsoft.com','isabstudio.dev','aquipay.isabstudio.dev'];
+ for(const link of urls){
+  try{
+   const u=new URL(link.startsWith('www.')?'https://'+link:link),host=u.hostname.toLowerCase().replace(/^www\./,'');
+   if(blockedDomains.some(d=>host===d||host.endsWith('.'+d)))blockedLink=true;
+   else if(!allowedDomains.some(d=>host===d||host.endsWith('.'+d)))unknownLink=true;
+  }catch{unknownLink=true}
+ }
+ if(blockedLink)found={category:'gambling',decision:'block',reason:'O link aponta para um domínio proibido.'};
+ else if(!found&&unknownLink)found={category:'external_link',decision:'review',reason:'O link externo ainda não está na lista de domínios conhecidos e precisa de revisão.'};
+ const duplicate=await env.DB.prepare('SELECT 1 found FROM moderation_content_hashes WHERE content_hash=? AND owner_id=? LIMIT 1').bind(hash,userId).first();
+ if(duplicate&&!found)found={category:'spam',decision:'review',reason:'Este texto é muito semelhante a uma publicação anterior da tua conta.'};
+ return {decision:found?.decision||'publish',category:found?.category||'other',reason:found?.reason||'Sem correspondências nos filtros determinísticos.',hash};
+}
+async function saveModerationDecision(env,userId,contentType,contentId,result){
+ await env.DB.batch([
+  env.DB.prepare('INSERT INTO moderation_decisions(id,content_type,content_id,owner_id,decision,category,reason,layer,confidence) VALUES(?,?,?,?,?,?,?,?,?)').bind(uid(),contentType,contentId,userId,result.decision,result.category,result.reason,'deterministic',1),
+  ...(result.decision==='publish'?[env.DB.prepare('INSERT OR IGNORE INTO moderation_content_hashes(content_hash,owner_id,content_type,content_id) VALUES(?,?,?,?)').bind(result.hash,userId,contentType,contentId)]:[])
+ ]);
+}
 async function limitedUserAction(env,userId){
  try{
   if(env.USER_ACTION_LIMITER){
