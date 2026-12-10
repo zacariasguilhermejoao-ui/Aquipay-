@@ -45,7 +45,7 @@ O preço base do plano Start deve ser US$ 8,00/mês. A oferta aplica US$ 2,00 ap
 
 **Não criar planos semanal ou anual. Não alterar, substituir ou renomear o @Pay Plus.**
 
-A aplicação utiliza o token da oferta `start_welcome_2` devolvido pela Google Play quando a conta é elegível. Se não for elegível, a Google Play apresenta o preço aplicável sem a oferta. O preço final e as condições devem ser confirmados no ecrã oficial de compra.
+A aplicação só inicia a compra quando a Google Play devolver o token da oferta `start_welcome_2`. Se a conta não for elegível ou a oferta não estiver ativa, a aplicação bloqueia a compra e não cobra os US$ 8 logo no primeiro mês. O preço final e as condições devem ser confirmados no ecrã oficial de compra.
 
 ## Identificação técnica
 
