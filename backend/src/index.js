@@ -517,6 +517,20 @@ if(p==='/api/admin/moderation/metrics'&&m==='GET'){
  ]);
  return out({pendingCount:Number(pending?.count||0),decisions:decisions.results||[],appeals:appeals.results||[],adminActions30d:Number(actions?.count||0)});
 }
+if(p==='/api/admin/moderation/reports'&&m==='GET'){
+ if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
+ const rows=await env.DB.prepare("SELECT r.id,r.reporter_id,r.target_type,r.target_id,r.reason,r.details,r.status,r.created_at,u.name reporter_name,u.email reporter_email FROM user_content_reports r JOIN users u ON u.id=r.reporter_id WHERE r.status IN ('open','reviewing') ORDER BY CASE WHEN r.reason='child_safety' THEN 0 ELSE 1 END,r.created_at ASC LIMIT 100").all();
+ return out({reports:rows.results||[]});
+}
+const moderationReport=p.match(/^\/api\/admin\/moderation\/reports\/([\w-]+)$/);
+if(moderationReport&&m==='PATCH'){
+ if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
+ const b=await json(req,2000),status=String(b.status||''),reason=clean(b.reason,500),id=moderationReport[1];
+ if(!['reviewing','closed'].includes(status)||reason.length<8)return err('Atualização inválida.');
+ const old=await env.DB.prepare('SELECT id FROM user_content_reports WHERE id=?').bind(id).first();if(!old)return err('Denúncia não encontrada.',404);
+ await env.DB.batch([env.DB.prepare('UPDATE user_content_reports SET status=? WHERE id=?').bind(status,id),env.DB.prepare('INSERT INTO moderation_admin_audit(id,admin_user_id,action,target_type,target_id,reason) VALUES(?,?,?,?,?,?)').bind(uid(),me.id,'report_'+status,'report',id,reason)]);
+ return out({ok:true,status});
+}
 if(p==='/api/admin/moderation/queue'&&m==='GET'){
  if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
  const rows=await env.DB.prepare("SELECT p.id,p.owner_id,p.content_type,p.content_json,p.decision,p.reason,p.layer,p.created_at,u.name owner_name,u.email owner_email FROM pending_moderation_items p JOIN users u ON u.id=p.owner_id WHERE p.status='pending' ORDER BY p.created_at ASC LIMIT 100").all();
