@@ -1,0 +1,32 @@
+name: Phase 2 AI Moderation Tests
+on:
+  push:
+    branches: [feature/phase-2-ai-moderation]
+    paths:
+      - 'backend/src/**'
+      - 'backend/tests/**'
+      - 'backend/wrangler.jsonc'
+      - 'package.json'
+      - '.github/workflows/phase2-ai-moderation-tests.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/src/**'
+      - 'backend/tests/**'
+      - 'backend/wrangler.jsonc'
+      - 'package.json'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check syntax
+        run: |
+          node --check backend/src/index.js
+          node --check backend/src/moderation.mjs
+          node --check backend/src/moderation-ai.mjs
+      - name: Run safety and moderation tests
+        run: npm run test:safety
