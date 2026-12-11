@@ -16,9 +16,10 @@ permissions:
 jobs:
   staging-http:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - name: Inspect staging health endpoint
+        # Validates the isolated Worker after its staging-only bindings are configured.
         env:
           STAGING_HEALTH_URL: https://aquipay-api-phase1-staging.osamariches.workers.dev/api/health
         run: |
