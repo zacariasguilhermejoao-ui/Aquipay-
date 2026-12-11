@@ -40,7 +40,8 @@ async function deterministicTextCheck(env,userId,contentType,text){
   }catch{unknownLink=true}
  }
  if(blockedLink)found=found||{category:'other',decision:'block',reason:'O link aponta para um domínio proibido.'};
- else if(!found&&unknownLink)found={category:'external_link',decision:'review',reason:'O link externo ainda não está na lista de domínios conhecidos e precisa de revisão.'};
+ else if(!found&&unknownLink&&contentType!=='message')found={category:'external_link',decision:'review',reason:'O link externo ainda não está na lista de domínios conhecidos e precisa de revisão.'};
+ if(contentType==='listing'&&/(https?:\/\/|\bwww\.)[^\s]+|\b[a-z0-9-]+\.(com|net|org|ao|co|io|me|ly|app|dev|info|biz|link|site|online|shop|store|xyz|pt|br|gg)\b/i.test(urlText))found={category:'external_link',decision:'block',reason:'Não são permitidos links. Remove o link e tenta novamente.'};
  const duplicate=await env.DB.prepare('SELECT 1 found FROM moderation_content_hashes WHERE owner_id=? AND (content_hash=? OR content_hash=?) LIMIT 1').bind(userId,hash,legacyHash).first();
  if(duplicate&&!found)found={category:'spam',decision:'review',reason:'Este texto é muito semelhante a uma publicação anterior da tua conta.'};
  return {decision:found?.decision||'publish',category:found?.category||'other',reason:found?.reason||'Sem correspondências nos filtros determinísticos.',hash};

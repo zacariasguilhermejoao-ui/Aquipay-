@@ -62,6 +62,7 @@ export async function moderateImageWithAI(env,{bytes,contentType,context='imagem
   const ocr=await extractImageText(env,{bytes:data,contentType});
   if(!ocr.ok)return {decision:'review',category:'contact_number_review',reason:'Não foi possível ler com segurança o texto da fotografia; aguarda revisão humana.',layer:'image_ocr_unavailable'};
   const phone=phoneEvidence(ocr.text);
+  if(/(https?:\/\/|\bwww\.)[^\s]+|\b[a-z0-9-]+\.(com|net|org|ao|co|io|me|ly|app|dev|info|biz|link|site|online|shop|store|xyz|pt|br|gg)\b/i.test(ocr.text))return {decision:'block',category:'external_link',reason:'A fotografia contém um link. Não são permitidos links.',layer:'image_ocr_link'};
   if(phone.found&&phone.confidence==='high')return {decision:'block',category:'off_platform_contact',reason:'A fotografia contém um número de telefone ou WhatsApp. Retira os contactos da imagem para manter a negociação no AquiPay.',layer:'image_ocr_phone'};
   if(phone.found)return {decision:'review',category:'contact_number_review',reason:'A fotografia pode conter um número de telefone. Aguarda confirmação antes da publicação.',layer:'image_ocr_phone_review'};
  }

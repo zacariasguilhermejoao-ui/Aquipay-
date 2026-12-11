@@ -291,6 +291,7 @@ async function callTool(name,args,env,user) {
     const city=args.city===undefined?old.city:String(args.city).trim().slice(0,100);
     const country=args.country===undefined?old.country:String(args.country).toUpperCase();
     if(title.length<3||title.length>120||description.length<5||description.length>5000||(price!==null&&(!Number.isSafeInteger(price)||price<0))||!/^[A-Z]{3}$/.test(currency)||!/^[A-Z]{2}$/.test(country))throw new Error("Os dados enviados não são válidos.");
+    if(/(https?:\/\/|\bwww\.)[^\s]+|\b[a-z0-9-]+\.(com|net|org|ao|co|io|me|ly|app|dev|info|biz|link|site|online|shop|store|xyz|pt|br|gg)\b/i.test(String(title+' '+description||'').replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'')))throw new Error('Não são permitidos links nos anúncios.');
     await env.DB.prepare("UPDATE listings SET title=?,description=?,price_minor=?,currency=?,city=?,country=?,updated_at=? WHERE id=? AND owner_id=? AND status='active'").bind(title,description,price,currency,city,country,new Date().toISOString(),id,user.id).run();
     return {ok:true,listingId:id,message:"Anúncio atualizado."};
   }
@@ -372,6 +373,7 @@ async function callTool(name,args,env,user) {
     const name=args.name===undefined?current.name:String(args.name).trim();
     const city=args.city===undefined?current.city:String(args.city).trim().slice(0,100);
     const bio=args.bio===undefined?current.bio:String(args.bio).trim().slice(0,2000);
+    if(args.bio!==undefined&&/(https?:\/\/|\bwww\.)[^\s]+|\b[a-z0-9-]+\.(com|net|org|ao|co|io|me|ly|app|dev|info|biz|link|site|online|shop|store|xyz|pt|br|gg)\b/i.test(String(bio||'').replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'')))throw new Error('Não são permitidos links na biografia.');
     const professions=args.professions===undefined?current.professions_json:JSON.stringify(args.professions.map(x=>String(x).trim()).filter(Boolean).slice(0,20));
     const skills=args.skills===undefined?current.skills_json:JSON.stringify(args.skills.map(x=>String(x).trim()).filter(Boolean).slice(0,50));
     if(name.length<2||name.length>80)throw new Error("Nome inválido.");
