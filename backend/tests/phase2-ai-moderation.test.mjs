@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { moderateTextWithAI, parsePolicyResult } from '../src/moderation-ai.mjs';
 
 function fakeDb(ruleRows=[]) {
@@ -50,4 +51,13 @@ test('rotas administrativas e de recurso exigem identidade admin no Worker',()=>
  for(const route of ["/api/admin/moderation/queue","/api/admin/moderation/decide","/api/admin/moderation/appeals","/api/admin/moderation/appeals/resolve","/api/moderation/appeals"]) assert.ok(source.includes(route));
  assert.ok(source.includes("if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403)"));
  assert.ok(source.includes('activeSanction'));
+});
+
+test('páginas de administração e recursos têm JavaScript válido',()=>{
+ for (const file of ['../../site/admin-moderation.html','../../site/moderation-appeals.html']) {
+  const html=readFileSync(new URL(file,import.meta.url),'utf8');
+  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+  assert.ok(scripts.length>0,file+' deve conter script');
+  for(const script of scripts)new vm.Script(script[1],{filename:file});
+ }
 });
