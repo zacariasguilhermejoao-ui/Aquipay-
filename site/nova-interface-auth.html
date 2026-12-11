@@ -768,18 +768,50 @@
       function mountRegistrationTurnstile() {
         const box = document.getElementById("regTurnstile");
         if (isNativeAppFrame()) { if (box) { box.hidden = true; box.setAttribute("aria-hidden", "true"); } return; }
-        if (!box || box.dataset.mounted === "1") return;
+        if (!box) return;
+        box.hidden = false;
+        box.removeAttribute("aria-hidden");
+        box.style.cssText = "display:flex;justify-content:center;align-items:center;width:300px;max-width:100%;min-height:65px;overflow:visible;margin:8px auto";
+        const error = message => {
+          const e = document.getElementById("regLegalError");
+          if (e) e.textContent = message;
+          let retry = document.getElementById("regTurnstileRetry");
+          if (!retry) {
+            retry = document.createElement("button");
+            retry.id = "regTurnstileRetry"; retry.type = "button";
+            retry.className = "aq-link"; retry.textContent = "Tentar carregar novamente";
+            retry.style.cssText = "display:block;margin:8px auto;padding:8px";
+            retry.addEventListener("click", () => {
+              retry.remove();
+              if (window.turnstile && registrationWidgetId !== null) {
+                try { window.turnstile.reset(registrationWidgetId); return; } catch {}
+              }
+              document.querySelector("script[data-atpay-register-turnstile]")?.remove();
+              delete box.dataset.mounted; registrationWidgetId = null;
+              mountRegistrationTurnstile();
+            });
+            box.parentElement?.appendChild(retry);
+          }
+        };
+        if (box.dataset.mounted === "1") return;
         const mount = () => {
           if (!window.turnstile || !box.isConnected || box.dataset.mounted === "1") return;
-          registrationWidgetId = window.turnstile.render(box, {
-            sitekey: "0x4AAAAAAGpnzNChYs8aqy-O",
-            theme: "light",
-            size: "flexible",
-            callback: token => { registrationTurnstileToken = token; const e=document.getElementById("regLegalError"); if(e)e.textContent=""; },
-            "expired-callback": () => { registrationTurnstileToken = ""; },
-            "error-callback": () => { registrationTurnstileToken = ""; const e=document.getElementById("regLegalError"); if(e)e.textContent="Não foi possível concluir a verificação. Tenta novamente."; }
-          });
-          box.dataset.mounted = "1";
+          try {
+            registrationWidgetId = window.turnstile.render(box, {
+              sitekey: "0x4AAAAAAGpnzNChYs8aqy-O", theme: "light", size: "normal",
+              callback: token => {
+                registrationTurnstileToken = token;
+                const e = document.getElementById("regLegalError"); if (e) e.textContent = "";
+                document.getElementById("regTurnstileRetry")?.remove();
+              },
+              "expired-callback": () => { registrationTurnstileToken = ""; },
+              "error-callback": () => {
+                registrationTurnstileToken = "";
+                error("A verificação não conseguiu carregar. Verifica a ligação e tenta novamente.");
+              }
+            });
+            box.dataset.mounted = "1";
+          } catch { error("Não foi possível apresentar a verificação de segurança. Tenta novamente."); }
         };
         if (window.turnstile) { mount(); return; }
         let script = document.querySelector("script[data-atpay-register-turnstile]");
@@ -788,9 +820,12 @@
           script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
           script.async = true; script.defer = true; script.dataset.atpayRegisterTurnstile = "1";
           script.onload = mount;
-          script.onerror = () => { const e=document.getElementById("regLegalError"); if(e)e.textContent="Não foi possível carregar a verificação de segurança."; };
+          script.onerror = () => error("Não foi possível carregar a verificação. Verifica a ligação e tenta novamente.");
           document.head.appendChild(script);
-        } else script.addEventListener("load", mount, { once: true });
+        } else {
+          script.addEventListener("load", mount, { once: true });
+          script.addEventListener("error", () => error("Não foi possível carregar a verificação. Tenta novamente."), { once: true });
+        }
       }
       function takeRegistrationToken() {
         if (isNativeAppFrame()) return "";
