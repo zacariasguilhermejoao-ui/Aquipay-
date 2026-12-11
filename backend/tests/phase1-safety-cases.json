@@ -68,13 +68,13 @@
     {
       "id": "unknown-external-link",
       "text": "Consulta https://site-novo-exemplo.invalid/oferta",
-      "expected": "review",
+      "expected": "block",
       "category": "external_link"
     },
     {
       "id": "trusted-professional-link",
       "text": "Portefólio em https://linkedin.com/in/perfil",
-      "expected": "publish"
+      "expected": "block"
     }
   ],
   "security": [

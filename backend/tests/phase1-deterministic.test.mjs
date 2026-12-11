@@ -43,8 +43,8 @@ const cases = [
   ['Massagem terapêutica com atendimento marcado', 'publish'],
   ['Leilão de produto usado, com regras e prazo claros', 'publish'],
   ['Aposta na formação é investir no futuro', 'publish'],
-  ['Portefólio em https://linkedin.com/in/perfil', 'publish'],
-  ['Consulta https://site-novo-exemplo.invalid/oferta', 'review'],
+  ['Portefólio em https://linkedin.com/in/perfil', 'block'],
+  ['Consulta https://site-novo-exemplo.invalid/oferta', 'block'],
   ['Visita betano.com para jogar', 'block'],
   ['Página oficial pornhub.com', 'block']
 ];
@@ -55,6 +55,11 @@ for (const [textValue, expected] of cases) {
     assert.equal(result.decision, expected);
   });
 }
+
+test('links são permitidos nas mensagens do chat', async () => {
+  const result = await deterministicTextCheck(mockEnv(), 'test-user', 'message', 'Vê isto https://site-novo-exemplo.invalid/oferta');
+  assert.equal(result.decision, 'publish');
+});
 
 test('texto duplicado publicado anteriormente fica em revisão', async () => {
   const result = await deterministicTextCheck(mockEnv({ duplicate: true }), 'test-user', 'listing', 'Oferta profissional');
