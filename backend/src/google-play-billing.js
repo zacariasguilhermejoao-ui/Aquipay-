@@ -53,7 +53,7 @@ export async function handleGooglePlayBilling(req,env,me){
   if(existing&&(existing.user_id!==me.id||existing.product_id!==productId))return response({error:"Esta compra já está associada a outra conta ou produto."},409);
   let credited=false;
   if(!existing){
-   const amount=Number(pack.coins)+Number(pack.bonus||0),ledgerKey="googleplay:"+purchaseToken;
+   const amount=Number(pack.coins)+Number(pack.bonus||0),ledgerKey="googleplay:"+tokenHash;
    try{
     const result=await env.DB.batch([
      env.DB.prepare("INSERT INTO google_play_purchases(id,user_id,product_id,product_type,purchase_token_hash,order_id,purchase_state,coins_granted,purchase_time_ms,acknowledged,verification_json) VALUES(?,?,?,'inapp',?,?,'purchased',?,?,0,?)").bind(crypto.randomUUID(),me.id,productId,tokenHash,purchase.orderId||null,amount,Date.parse(purchase.purchaseCompletionTime||"")||null,JSON.stringify(purchase)),
