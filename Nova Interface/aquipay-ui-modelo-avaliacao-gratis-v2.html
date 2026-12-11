@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aquipay — Modal Semanal de Avaliação</title>
+  <style>
+    :root {
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --primary-light: #ede9fe;
+      --primary-muted: #c4b5fd;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border-default: #e5e7eb;
+      --surface: #ffffff;
+      --bg-page: #f3f4f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    /* Painel de controle apenas para simulação/teste no navegador */
+    .dev-panel {
+      background: #ffffff;
+      border: 1px solid var(--border-default);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      text-align: center;
+    }
+
+    .dev-panel h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .dev-status {
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: #f9fafb;
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .dev-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-sim {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sim.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    /* Overlay do Modal Semanal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 1000;
+    }
+
+    @media (min-width: 480px) {
+      .overlay {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .sheet-container {
+      width: 100%;
+      max-width: 420px;
+      height: 92vh;
+      max-height: 820px;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.16);
+      animation: slideUp 0.25s ease-out;
+    }
+
+    @media (min-width: 480px) {
+      .sheet-container {
+        border-radius: 24px;
+        height: 86vh;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(24px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .top-banner {
+      height: 54px;
+      background: linear-gradient(120deg, #99f6e4 0%, #c4b5fd 55%, #a78bfa 100%);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid var(--border-default);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-primary);
+      z-index: 20;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .close-btn:hover {
+      background: #f9fafb;
+      transform: scale(1.04);
+    }
+
+    .scroll-content {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      margin-top: -16px;
+      padding: 24px 20px 28px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .hero-title {
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      padding-right: 36px;
+      margin-bottom: 8px;
+    }
+
+    .hero-title span {
+      color: #2563eb;
+    }
+
+    .hero-subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .section-label {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .plan-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .plan-card {
+      border: 1.5px solid var(--border-default);
+      border-radius: 14px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #ffffff;
+    }
+
+    .plan-card:hover {
+      border-color: #d1d5db;
+    }
+
+    .plan-card.selected {
+      border: 2px solid var(--primary);
+      background: #faf5ff;
+    }
+
+    .plan-card-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .radio-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #9ca3af;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #ffffff;
+    }
+
+    .plan-card.selected .radio-dot {
+      border-color: var(--primary);
+      border-width: 6px;
+    }
+
+    .plan-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .plan-price-tag {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin-bottom: 28px;
+      padding-left: 4px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 23px;
+      top: 20px;
+      bottom: 24px;
+      width: 4px;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-muted) 100%);
+      border-radius: 4px;
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .timeline-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .timeline-icon.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.28);
+    }
+
+    .timeline-icon.upcoming {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .timeline-text {
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      padding-top: 2px;
+    }
+
+    .timeline-text strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .carousel-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .carousel-wrapper {
+      position: relative;
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .feature-card {
+      flex: 0 0 82%;
+      scroll-snap-align: start;
+      border: 1px solid var(--border-default);
+      border-radius: 16px;
+      padding: 12px;
+      background: #ffffff;
+    }
+
+    .feature-preview {
+      height: 124px;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-1 {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+
+    .preview-2 {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    }
+
+    .preview-3 {
+      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+    }
+
+    .preview-badge {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(4px);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .preview-heading {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .carousel-next-btn {
+      position: absolute;
+      right: 6px;
+      top: 52px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid var(--border-default);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+
+    .sticky-footer {
+      border-top: 1px solid var(--border-default);
+      background: var(--surface);
+      padding: 14px 20px 18px;
+      flex-shrink: 0;
+    }
+
+    .btn-cta {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-cta:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-cta:active {
+      transform: scale(0.99);
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Simulador da regra de sessão iniciada + 1x por semana -->
+  <div class="dev-panel">
+    <h3>Simulador — Modal Semanal Aquipay</h3>
+    <div class="dev-status" id="statusRegra">A verificar regra de exibição...</div>
+    <div class="dev-actions">
+      <button class="btn-sim" onclick="simularEntradaComSessao()">Simular abertura do app (sessão iniciada)</button>
+      <button class="btn-sim secondary" onclick="resetarSemana()">Resetar semana (forçar próxima exibição)</button>
+    </div>
+  </div>
+
+  <!-- Modal Semanal -->
+  <div class="overlay hidden" id="trialModal" role="dialog" aria-modal="true" aria-labelledby="heroTitle">
+    <div class="sheet-container">
+      <div class="top-banner">
+        <button class="close-btn" onclick="fecharModal()" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="scroll-content">
+        <h1 class="hero-title" id="heroTitle">Comece a sua avaliação por <span>0 Kz</span></h1>
+        <p class="hero-subtitle">30 dias grátis, cancele quando quiser.</p>
+
+        <p class="section-label">Escolha um plano</p>
+        <div class="plan-cards">
+          <div class="plan-card" data-plan="Aquipay Start" data-price="5.000 Kz/mês" onclick="selecionarPlano(this)">
+            <div class="plan-card-left">
+              <div class="radio-dot"></div>
+              <span class="plan-title">Aquipay Start</span>
+            </div>
+            <span class="plan-price-tag">5.000 Kz/mês</span>
+          </div>
+
+          <div class="plan-card selected" data-plan="Aquipay Plus" data-price="12.000 Kz/mês" onclick="selecionarPlano(this)">
+            <div class="plan-card-left">
+              <div class="radio-dot"></div>
+              <span class="plan-title">Aquipay Plus</span>
+            </div>
+            <span class="plan-price-tag">12.000 Kz/mês</span>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-icon active">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 12 20 22 4 22 4 12"></polyline>
+                <rect x="2" y="7" width="20" height="5"></rect>
+                <line x1="12" y1="22" x2="12" y2="7"></line>
+                <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+                <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+              </svg>
+            </div>
+            <div class="timeline-text">
+              <strong>Hoje:</strong> Comece o seu teste gratuito de 30 dias no <span id="planTimelineName">Aquipay Plus</span>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-icon upcoming">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <div class="timeline-text">
+              <strong>Antes de terminar o seu período de avaliação:</strong> Receberá uma notificação e e-mail com pelo menos 3 dias de antecedência
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-icon upcoming">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path>
+              </svg>
+            </div>
+            <div class="timeline-text">
+              <strong id="dataRenovacaoLabel">Daqui a 30 dias:</strong> O seu plano será renovado automaticamente (<span id="planTimelinePrice">12.000 Kz/mês</span>), a menos que cancele a sua subscrição com antecedência
+            </div>
+          </div>
+        </div>
+
+        <h2 class="carousel-title">Tenha acesso às nossas ferramentas mais populares:</h2>
+        <div class="carousel-wrapper">
+          <div class="carousel-track" id="carouselTrack">
+            <div class="feature-card">
+              <div class="feature-preview preview-1">
+                <span class="preview-badge">DESTAQUE PRO</span>
+                <div class="preview-heading">Propostas e anúncios sem limites diários</div>
+              </div>
+              <p class="feature-desc">Envie propostas ilimitadas e feche contratos todos os dias sem bloqueios.</p>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-preview preview-2">
+                <span class="preview-badge">CONFIANÇA</span>
+                <div class="preview-heading">Selo Verificado e topo nas buscas</div>
+              </div>
+              <p class="feature-desc">Apareça primeiro para clientes na sua província com selo oficial de verificação.</p>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-preview preview-3">
+                <span class="preview-badge">DESEMPENHO</span>
+                <div class="preview-heading">Relatório profissional completo</div>
+              </div>
+              <p class="feature-desc">Acompanhe visualizações, taxa de resposta e ganhos em tempo real.</p>
+            </div>
+          </div>
+
+          <button class="carousel-next-btn" onclick="avancarCarrossel()" aria-label="Próximo recurso">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sticky-footer">
+        <button class="btn-cta" onclick="ativarAvaliacao()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14v2H5v-2z"></path>
+          </svg>
+          <span>Experimente grátis por 30 dias</span>
+        </button>
+        <p class="footer-note">
+          Vamos enviar-lhe um lembrete antes do fim do período de teste. Cancele quando quiser com apenas alguns cliques.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_LAST_SHOWN = "aquipay_weekly_trial_modal_last_shown";
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    let planoAtual = "Aquipay Plus";
+
+    // Calcula automaticamente a data exata de renovação (+30 dias)
+    function atualizarDataRenovacao() {
+      const dataFutura = new Date();
+      dataFutura.setDate(dataFutura.getDate() + 30);
+      const formatador = new Intl.DateTimeFormat("pt-PT", {
+        month: "long",
+        day: "numeric"
+      });
+      document.getElementById("dataRenovacaoLabel").textContent = formatador.format(dataFutura) + ":";
+    }
+
+    // Verifica se o utilizador tem sessão iniciada, está no plano Free e se já passaram 7 dias
+    function verificarExibicaoSemanal({ sessaoIniciada, planoUsuario }) {
+      const statusEl = document.getElementById("statusRegra");
+
+      if (!sessaoIniciada) {
+        statusEl.textContent = "Bloqueado: o utilizador não tem sessão iniciada.";
+        return false;
+      }
+
+      if (planoUsuario !== "free") {
+        statusEl.textContent = "Bloqueado: o utilizador já possui plano pago (" + planoUsuario + ").";
+        return false;
+      }
+
+      const ultimaExibicao = Number(localStorage.getItem(STORAGE_KEY_LAST_SHOWN) || 0);
+      const agora = Date.now();
+      const tempoRestante = SEVEN_DAYS_MS - (agora - ultimaExibicao);
+
+      if (ultimaExibicao > 0 && tempoRestante > 0) {
+        const diasFaltam = Math.ceil(tempoRestante / (24 * 60 * 60 * 1000));
+        statusEl.textContent = `Já exibido esta semana. Próxima exibição automática em ~${diasFaltam} dia(s).`;
+        return false;
+      }
+
+      // Regista o momento da exibição semanal e abre o modal
+      localStorage.setItem(STORAGE_KEY_LAST_SHOWN, String(agora));
+      statusEl.textContent = "Exibido agora! Fica bloqueado pelos próximos 7 dias.";
+      abrirModal();
+      return true;
+    }
+
+    function simularEntradaComSessao() {
+      // No teu app real (app.js), substitui pelos dados reais da sessão do utilizador:
+      verificarExibicaoSemanal({
+        sessaoIniciada: true,
+        planoUsuario: "free"
+      });
+    }
+
+    function resetarSemana() {
+      localStorage.removeItem(STORAGE_KEY_LAST_SHOWN);
+      document.getElementById("statusRegra").textContent = "Registo limpo. Na próxima abertura com sessão iniciada o modal aparecerá.";
+    }
+
+    function selecionarPlano(card) {
+      document.querySelectorAll(".plan-card").forEach((el) => el.classList.remove("selected"));
+      card.classList.add("selected");
+
+      planoAtual = card.getAttribute("data-plan");
+      const preco = card.getAttribute("data-price");
+
+      document.getElementById("planTimelineName").textContent = planoAtual;
+      document.getElementById("planTimelinePrice").textContent = preco;
+    }
+
+    function avancarCarrossel() {
+      const track = document.getElementById("carouselTrack");
+      track.scrollBy({ left: 260, behavior: "smooth" });
+    }
+
+    function fecharModal() {
+      document.getElementById("trialModal").classList.add("hidden");
+    }
+
+    function abrirModal() {
+      atualizarDataRenovacao();
+      document.getElementById("trialModal").classList.remove("hidden");
+    }
+
+    function ativarAvaliacao() {
+      const slug = planoAtual.toLowerCase().includes("start") ? "start" : "plus";
+      window.location.href = `nova-interface-moedas-plano.html?trial=${slug}`;
+    }
+
+    // Executa automaticamente ao abrir a página com sessão iniciada
+    window.addEventListener("DOMContentLoaded", () => {
+      simularEntradaComSessao();
+    });
+  </script>
+</body>
+</html>
