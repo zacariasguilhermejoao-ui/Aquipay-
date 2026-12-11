@@ -8,6 +8,9 @@ on:
       - feature/phase-1-safety
     tags:
       - 'v*'
+  pull_request:
+    branches:
+      - main
 
 jobs:
   build:
