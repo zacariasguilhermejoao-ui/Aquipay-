@@ -42,7 +42,7 @@ test('regras determinísticas de bloqueio continuam a preceder a IA',async()=>{
 test('rotas administrativas e de recurso exigem identidade admin no Worker',()=>{
  const source=readFileSync(new URL('../src/index.js',import.meta.url),'utf8');
  for(const route of ['/api/admin/moderation/queue','/api/admin/moderation/decide','/api/admin/moderation/appeals','/api/admin/moderation/appeals/resolve','/api/moderation/appeals'])assert.ok(source.includes(route));
- assert.ok(source.includes("if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403)"));assert.ok(source.includes('activeSanction'));
+ assert.ok(source.includes("if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403)"));assert.ok(source.includes('activeSanction'));assert.ok(source.includes('/api/admin/moderation/reports'));
 });
 test('páginas de administração e recursos têm JavaScript válido',()=>{
  for(const file of ['../../site/admin-moderation.html','../../site/moderation-appeals.html']){const html=readFileSync(new URL(file,import.meta.url),'utf8');const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];assert.ok(scripts.length>0,file+' deve conter script');for(const script of scripts)new vm.Script(script[1],{filename:file});}
