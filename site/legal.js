@@ -110,7 +110,7 @@ const DOCS = {
         ['Para que servem as moedas?', 'As moedas são utilizadas em funcionalidades pagas do AquiPay, como candidaturas adicionais quando ultrapassas o limite gratuito.'],
         ['Como compro moedas?', 'Na aplicação Android, abre Moedas e plano, escolhe um pacote e conclui a compra através da Google Play.'],
         ['Como funciona o plano Plus?', 'O Plus é uma subscrição mensal que dá acesso às vantagens apresentadas na aplicação enquanto estiver ativa. Podes gerir ou cancelar a renovação na Google Play.'],
-        ['Como peço ajuda com uma compra?', 'Contacta contas@isabstudio.dev e indica o e-mail da conta, a data, o produto e a referência da compra. Nunca envies palavras-passe ou códigos de autenticação.']
+        ['Como peço ajuda com uma compra?', 'Contacta suporte@isabstudio.dev e indica o e-mail da conta, a data, o produto e a referência da compra. Nunca envies palavras-passe ou códigos de autenticação.']
       ]],
       ['Segurança e apoio', [
         ['O que significa o selo de verificado?', 'Significa que a conta passou pelo processo de verificação do AquiPay. Não é uma garantia de pagamento ou de qualidade do trabalho.'],
@@ -162,9 +162,9 @@ function docHtml(id) {
   const ver = (typeof APP_VERSION !== 'undefined' && APP_VERSION) || '';
   const CONTACTS = {
     '{{SUPPORT_EMAIL}}': 'suporte@isabstudio.dev',
-    '{{SUPPORT_EMAIL}}': 'parceria@isabstudio.dev',
+    '{{SUPPORT_EMAIL}}': 'suporte@isabstudio.dev',
     '{{PRIVACY_EMAIL}}': 'privacidade@isabstudio.dev',
-    '{{SUPPORT_EMAIL}}': 'contas@isabstudio.dev',
+    '{{SUPPORT_EMAIL}}': 'suporte@isabstudio.dev',
     '{{REPORT_EMAIL}}': 'denuncia@isabstudio.dev'
   };
   const fill = t => Object.entries(CONTACTS).reduce((value, [token, address]) => value.replaceAll(token, address), t).replace('{{VERSION}}', ver);
@@ -173,6 +173,6 @@ function docHtml(id) {
     '<h3>' + esc2(t) + '</h3>' + parts.map(p => Array.isArray(p) ? '<ul>' + p.map(li => '<li>' + esc2(li) + '</li>').join('') + '</ul>' : '<p>' + esc2(fill(p)).replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, addr => '<a class="link" href="mailto:' + addr + '">' + addr + '</a>') + '</p>').join('')
   ).join('');
   const upd = ['sobre', 'ajuda'].includes(id) ? '' : '<p class="upd">Atualizado em ' + LEGAL_UPDATED + '</p>';
-  const cta = id === 'ajuda' ? '<div class="stack"><a class="btn" href="mailto:suporte@isabstudio.dev">Contactar suporte</a><a class="btn secondary" href="mailto:contas@isabstudio.dev">Pagamentos e reembolsos</a><a class="btn secondary" href="mailto:privacidade@isabstudio.dev">Privacidade</a><a class="btn secondary" href="mailto:denuncia@isabstudio.dev">Fazer denúncia</a><a class="btn secondary" href="mailto:parceria@isabstudio.dev">Parcerias</a></div>' : '';
+  const cta = id === 'ajuda' ? '<div class="stack"><a class="btn" href="mailto:suporte@isabstudio.dev">Contactar suporte</a><a class="btn secondary" href="mailto:suporte@isabstudio.dev">Pagamentos e reembolsos</a><a class="btn secondary" href="mailto:privacidade@isabstudio.dev">Privacidade</a><a class="btn secondary" href="mailto:denuncia@isabstudio.dev">Fazer denúncia</a><a class="btn secondary" href="mailto:suporte@isabstudio.dev">Parcerias</a></div>' : '';
   return '<article class="doc"><h1>' + esc2(d.title) + '</h1>' + upd + '<p>' + esc2(d.intro) + '</p>' + body + cta + '</article>';
 }
