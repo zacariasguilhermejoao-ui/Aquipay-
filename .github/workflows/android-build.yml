@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - feature/phase-1-safety
     tags:
       - 'v*'
 
