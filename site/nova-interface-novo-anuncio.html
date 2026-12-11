@@ -639,18 +639,51 @@
       function mountListingTurnstile() {
         const box = document.getElementById("listingTurnstile");
         if (isNativeAppFrame()) { if (box) { box.hidden = true; box.setAttribute("aria-hidden", "true"); } return; }
-        if (!box || box.dataset.mounted === "1") return;
+        if (!box) return;
+        box.hidden = false;
+        box.removeAttribute("aria-hidden");
+        box.style.cssText = "display:flex;justify-content:center;align-items:center;width:300px;max-width:100%;min-height:65px;overflow:visible;margin:8px auto";
+        const error = message => {
+          const status = document.getElementById("listingTurnstileStatus"); if (status) status.textContent = message;
+          let retry = document.getElementById("listingTurnstileRetry");
+          if (!retry) {
+            retry = document.createElement("button"); retry.id = "listingTurnstileRetry"; retry.type = "button";
+            retry.textContent = "Tentar novamente";
+            retry.style.cssText = "display:block;margin:6px auto;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155";
+            retry.addEventListener("click", () => {
+              retry.remove();
+              if (window.turnstile && listingTurnstileWidget !== null) {
+                try { window.turnstile.reset(listingTurnstileWidget); return; } catch {}
+              }
+              document.querySelector("script[data-atpay-turnstile]")?.remove();
+              delete box.dataset.mounted; listingTurnstileWidget = null;
+              mountListingTurnstile();
+            });
+            box.parentElement?.appendChild(retry);
+          }
+        };
+        if (box.dataset.mounted === "1") return;
         const mount = () => {
           if (!window.turnstile || !box.isConnected || box.dataset.mounted === "1") return;
-          listingTurnstileWidget = window.turnstile.render(box, {
-            sitekey: "0x4AAAAAAGpnzNChYs8aqy-O",
-            theme: "light",
-            size: "flexible",
-            callback: token => { listingTurnstileToken = token; const status=document.getElementById("listingTurnstileStatus"); if(status)status.textContent="Verificação concluída."; },
-            "expired-callback": () => { listingTurnstileToken = ""; const status=document.getElementById("listingTurnstileStatus"); if(status)status.textContent="A verificação expirou. Confirma novamente."; },
-            "error-callback": () => { listingTurnstileToken = ""; const status=document.getElementById("listingTurnstileStatus"); if(status)status.textContent="Não foi possível carregar a verificação. Tenta novamente."; }
-          });
-          box.dataset.mounted = "1";
+          try {
+            listingTurnstileWidget = window.turnstile.render(box, {
+              sitekey: "0x4AAAAAAGpnzNChYs8aqy-O", theme: "light", size: "normal",
+              callback: token => {
+                listingTurnstileToken = token;
+                const status = document.getElementById("listingTurnstileStatus"); if (status) status.textContent = "Verificação concluída.";
+                document.getElementById("listingTurnstileRetry")?.remove();
+              },
+              "expired-callback": () => {
+                listingTurnstileToken = "";
+                const status = document.getElementById("listingTurnstileStatus"); if (status) status.textContent = "A verificação expirou. Confirma novamente.";
+              },
+              "error-callback": () => {
+                listingTurnstileToken = "";
+                error("A verificação não conseguiu carregar. Verifica a ligação e tenta novamente.");
+              }
+            });
+            box.dataset.mounted = "1";
+          } catch { error("Não foi possível apresentar a verificação de segurança. Tenta novamente."); }
         };
         if (window.turnstile) { mount(); return; }
         let script = document.querySelector("script[data-atpay-turnstile]");
@@ -659,9 +692,12 @@
           script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
           script.async = true; script.defer = true; script.dataset.atpayTurnstile = "1";
           script.onload = mount;
-          script.onerror = () => { const status=document.getElementById("listingTurnstileStatus"); if(status)status.textContent="Não foi possível carregar a verificação."; };
+          script.onerror = () => error("Não foi possível carregar a verificação. Verifica a ligação e tenta novamente.");
           document.head.appendChild(script);
-        } else script.addEventListener("load", mount, { once: true });
+        } else {
+          script.addEventListener("load", mount, { once: true });
+          script.addEventListener("error", () => error("Não foi possível carregar a verificação. Tenta novamente."), { once: true });
+        }
       }
       function takeListingTurnstileToken() {
         if (isNativeAppFrame()) return "";
