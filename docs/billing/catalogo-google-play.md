@@ -61,3 +61,4 @@ O @Pay Plus mantém o mesmo produto `apay_plus`, o base plan `monthly` e o preç
 | 2026-12-06 | Registado preço pretendido de US$ 0,50 para `aquipay_coins_5`. | Decisão do responsável; confirmar publicação na Play Console. |
 | 2026-12-10 | Adicionada a oferta `plus_welcome_free`: 1 mês gratuito no Plus, depois US$ 20/mês. | Requer configuração e validação no Play Console. |
 | 2026-12-10 | Regra de moedas nas ações extra (sem alterar IDs): proposta extra = 5 moedas, anúncio extra = 10 moedas, só depois do limite gratuito (5/dia, 10/mês). Ecrã de limite mostra Start, Plus e moedas. | Implementado no código; nenhum ID de produto alterado. |
+| 2026-12-11 | Limites do plano gratuito passam a 2 propostas/dia e 3 anúncios/mês (constantes em `backend/src/free-limits.mjs`). Novo modal semanal (Plus 1.º mês grátis, Start e pacote de 5 moedas), sem alterar IDs. | Implementado no código; nenhum ID de produto alterado. |
