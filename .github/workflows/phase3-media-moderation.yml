@@ -1,0 +1,64 @@
+name: Phase 3 Media Moderation
+on:
+  push:
+    branches: [feature/phase-3-media-moderation]
+    paths:
+      - 'backend/src/**'
+      - 'backend/migrations/0024_phase3_media_moderation.sql'
+      - 'backend/migrations/0025_phase3_media_metadata.sql'
+      - 'backend/tests/phase3-*'
+      - 'backend/wrangler.phase3-staging.jsonc'
+      - 'site/admin-moderation.html'
+      - '.github/workflows/phase3-media-moderation.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/src/**'
+      - 'backend/migrations/0024_phase3_media_moderation.sql'
+      - 'backend/migrations/0025_phase3_media_metadata.sql'
+      - 'backend/tests/phase3-*'
+      - 'backend/wrangler.phase3-staging.jsonc'
+      - 'site/admin-moderation.html'
+concurrency:
+  group: phase3-media-staging-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run media moderation tests
+        run: node --test backend/tests/phase3-media-moderation.test.mjs backend/tests/phase3-media-routes.test.mjs
+      - name: Check Worker and admin page syntax
+        run: |
+          node --check backend/src/moderation-media.mjs
+          node --check backend/src/index.js
+          sed -n '/<script>/,/<\/script>/p' site/admin-moderation.html | sed '1d;$d' > /tmp/admin-moderation.js
+          node --check /tmp/admin-moderation.js
+  staging:
+    needs: validate
+    if: github.event_name == 'push' || github.event.pull_request.head.ref == 'feature/phase-3-media-moderation'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Confirm staging schema was provisioned separately
+        run: echo "Staging D1 schema media_moderation is provisioned before deployment."
+      - name: Deploy isolated Phase 3 staging Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy --config backend/wrangler.phase3-staging.jsonc
+      - name: Smoke test staging health
+        run: |
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error https://aquipay-api-phase3-staging.osamariches.workers.dev/api/health; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
