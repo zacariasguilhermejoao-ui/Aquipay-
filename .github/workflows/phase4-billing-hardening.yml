@@ -1,0 +1,28 @@
+name: Phase 4 Billing Hardening
+on:
+  push:
+    branches:
+      - feature/phase-4-billing-hardening
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'backend/src/google-play-billing.js'
+      - 'backend/migrations/0026_phase4_billing_hardening.sql'
+      - 'backend/tests/phase4-billing-hardening.test.mjs'
+      - 'docs/billing/catalogo-google-play.md'
+      - 'site/js/purchases.js'
+      - '.github/workflows/phase4-billing-hardening.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  billing-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test billing hardening and product ID consistency
+        run: node --test backend/tests/phase4-billing-hardening.test.mjs
