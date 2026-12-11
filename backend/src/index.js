@@ -507,6 +507,78 @@ if(p==='/api/admin/moderation/rules'&&m==='POST'){
  ]);
  return out({ok:true,id},201);
 }
+if(p==='/api/admin/moderation/queue'&&m==='GET'){
+ if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
+ const rows=await env.DB.prepare("SELECT p.id,p.owner_id,p.content_type,p.content_json,p.decision,p.reason,p.layer,p.created_at,u.name owner_name,u.email owner_email FROM pending_moderation_items p JOIN users u ON u.id=p.owner_id WHERE p.status='pending' ORDER BY p.created_at ASC LIMIT 100").all();
+ return out({items:rows.results||[]});
+}
+if(p==='/api/admin/moderation/appeals'&&m==='GET'){
+ if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
+ const rows=await env.DB.prepare("SELECT a.id,a.user_id,a.decision_id,a.reason,a.status,a.resolution,a.created_at,u.name user_name,u.email user_email FROM moderation_appeals a JOIN users u ON u.id=a.user_id WHERE a.status IN ('open','reviewing') ORDER BY a.created_at ASC LIMIT 100").all();
+ return out({appeals:rows.results||[]});
+}
+if(p==='/api/admin/moderation/decide'&&m==='POST'){
+ if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
+ const b=await json(req,4000),itemId=clean(b.itemId,80),action=String(b.action||''),reason=clean(b.reason,500);
+ if(!itemId||!['approve','remove','warn','suspend','ban'].includes(action)||reason.length<8)return err('Decisão inválida. Indica ação e motivo detalhado.');
+ const item=await env.DB.prepare("SELECT * FROM pending_moderation_items WHERE id=? AND status='pending'").bind(itemId).first();
+ if(!item)return err('Item pendente não encontrado.',404);
+ const now=new Date().toISOString(),decisionId=uid(),sanctionId=uid();
+ const statements=[
+  env.DB.prepare("UPDATE pending_moderation_items SET status=? WHERE id=? AND status='pending'").bind(action==='approve'?'approved':'removed',itemId),
+  env.DB.prepare("INSERT INTO moderation_decisions(id,content_type,content_id,owner_id,decision,category,reason,layer,confidence) VALUES(?,?,?,?,?,?,?,?,?)").bind(decisionId,item.content_type,item.id,item.owner_id,action==='approve'?'publish':'remove','other',reason,'human_review',1),
+  env.DB.prepare("INSERT INTO moderation_admin_audit(id,admin_user_id,action,target_type,target_id,reason,metadata_json) VALUES(?,?,?,?,?,?,?)").bind(uid(),me.id,'moderation_'+action,'pending_item',itemId,reason,JSON.stringify({ownerId:item.owner_id,contentType:item.content_type}))
+ ];
+ if(action==='warn'||action==='suspend'||action==='ban'){
+  const sanctionType=action==='warn'?'warning':action==='suspend'?'temporary_suspension':'permanent_ban';
+  const ends=action==='suspend'?new Date(Date.now()+7*86400000).toISOString():null;
+  statements.push(env.DB.prepare('INSERT INTO user_sanctions(id,user_id,sanction_type,reason,related_content_type,related_content_id,starts_at,ends_at,created_by) VALUES(?,?,?,?,?,?,?,?,?)').bind(sanctionId,item.owner_id,sanctionType,reason,item.content_type,item.id,now,ends,me.id));
+  statements.push(env.DB.prepare("INSERT INTO notifications(id,user_id,kind,title,body,data_json,created_at) VALUES(?,?,?,?,?,?,?)").bind(uid(),item.owner_id,'moderation','Decisão de moderação',reason,JSON.stringify({itemId,decisionId,appealAvailable:true}),now));
+ }
+ if(action==='approve'&&item.content_type==='listing'){
+  let content;try{content=JSON.parse(item.content_json||'{}')}catch{return err('Anúncio pendente inválido.',409)}
+  statements.push(env.DB.prepare("INSERT OR IGNORE INTO listings(id,owner_id,kind,title,description,price_minor,currency,city,province,country,work_mode,reach) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(item.id,item.owner_id,content.kind,content.title,content.description,content.priceMinor??null,content.currency||'AOA',content.city||'',content.province||'',content.country||'AO',content.workMode||'onsite',content.reach||'local'));
+ }
+ if(action==='approve'&&item.content_type==='proposal'){
+  let content;try{content=JSON.parse(item.content_json||'{}')}catch{return err('Proposta pendente inválida.',409)}
+  const listing=await env.DB.prepare('SELECT owner_id,currency FROM listings WHERE id=?').bind(content.listingId).first();
+  if(!listing)return err('O anúncio associado já não existe; não foi possível aprovar.',409);
+  statements.push(env.DB.prepare("INSERT OR IGNORE INTO proposals(id,listing_id,sender_id,receiver_id,message,price_minor,currency,delivery_days) VALUES(?,?,?,?,?,?,?,?)").bind(item.id,content.listingId,item.owner_id,listing.owner_id,content.message,content.priceMinor??null,content.currency||listing.currency||'AOA',content.deliveryDays??null));
+ }
+ await env.DB.batch(statements);
+ return out({ok:true,action,itemId,decisionId});
+}
+if(p==='/api/admin/moderation/appeals/resolve'&&m==='POST'){
+ if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
+ const b=await json(req,3000),appealId=clean(b.appealId,80),status=String(b.status||''),resolution=clean(b.resolution,500);
+ if(!appealId||!['accepted','rejected'].includes(status)||resolution.length<8)return err('Resolução inválida.');
+ const appeal=await env.DB.prepare("SELECT * FROM moderation_appeals WHERE id=? AND status IN ('open','reviewing')").bind(appealId).first();
+ if(!appeal)return err('Recurso não encontrado.',404);
+ const now=new Date().toISOString();
+ await env.DB.batch([
+  env.DB.prepare('UPDATE moderation_appeals SET status=?,resolution=?,resolved_at=? WHERE id=?').bind(status,resolution,now,appealId),
+  ...(status==='accepted'?[env.DB.prepare("UPDATE user_sanctions SET ends_at=? WHERE user_id=? AND sanction_type IN ('temporary_suspension','permanent_ban')").bind(now,appeal.user_id,appeal.user_id)]:[]),
+  env.DB.prepare("INSERT INTO moderation_admin_audit(id,admin_user_id,action,target_type,target_id,reason) VALUES(?,?,?,?,?,?)").bind(uid(),me.id,'appeal_'+status,'appeal',appealId,resolution),
+  env.DB.prepare("INSERT INTO notifications(id,user_id,kind,title,body,data_json,created_at) VALUES(?,?,?,?,?,?,?)").bind(uid(),appeal.user_id,'moderation_appeal','Recurso analisado',resolution,JSON.stringify({appealId,status}),now)
+ ]);
+ return out({ok:true,status});
+}
+if(p==='/api/moderation/appeals'&&m==='GET'){
+ const rows=await env.DB.prepare("SELECT id,decision_id,reason,status,resolution,created_at,resolved_at FROM moderation_appeals WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(me.id).all();
+ const sanctions=await env.DB.prepare("SELECT id,sanction_type,reason,starts_at,ends_at,created_at FROM user_sanctions WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(me.id).all();
+ return out({appeals:rows.results||[],sanctions:sanctions.results||[]});
+}
+if(p==='/api/moderation/appeals'&&m==='POST'){
+ const b=await json(req,2000),decisionId=clean(b.decisionId,80),reason=clean(b.reason,1000);
+ if(!decisionId||reason.length<15)return err('Explica o motivo do recurso (mínimo de 15 caracteres).');
+ const decision=await env.DB.prepare("SELECT id FROM moderation_decisions WHERE id=? AND owner_id=? AND decision IN ('block','remove')").bind(decisionId,me.id).first();
+ if(!decision)return err('Decisão não encontrada ou não elegível para recurso.',404);
+ const existing=await env.DB.prepare('SELECT id FROM moderation_appeals WHERE decision_id=? AND user_id=?').bind(decisionId,me.id).first();
+ if(existing)return err('Já existe um recurso para esta decisão.',409);
+ const appealId=uid(),now=new Date().toISOString();
+ await env.DB.prepare("INSERT INTO moderation_appeals(id,user_id,decision_id,reason,status,created_at) VALUES(?,?,?,?,'open',?)").bind(appealId,me.id,decisionId,reason,now).run();
+ return out({ok:true,appealId,status:'open'},201);
+}
 const moderationRule=p.match(/^\/api\/admin\/moderation\/rules\/([\w-]+)$/);
 if(moderationRule&&(m==='PATCH'||m==='DELETE')){
  if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
@@ -551,6 +623,8 @@ if(oauthConnection&&m==='DELETE'){
 
  if(p==='/api/me/deactivate'&&m==='POST'){const now=new Date().toISOString(),profile=await env.DB.prepare('SELECT public_profile FROM profiles WHERE user_id=?').bind(me.id).first(),active=await env.DB.prepare("SELECT id FROM listings WHERE owner_id=? AND status='active'").bind(me.id).all(),pausedListingIds=(active.results||[]).map(x=>x.id),data=JSON.stringify({publicProfile:profile?.public_profile!==0,pausedListingIds});await env.DB.batch([env.DB.prepare('UPDATE profiles SET public_profile=0,updated_at=? WHERE user_id=?').bind(now,me.id),env.DB.prepare("UPDATE listings SET status='paused',updated_at=? WHERE owner_id=? AND status='active'").bind(now,me.id),env.DB.prepare("INSERT OR REPLACE INTO notifications(id,user_id,kind,title,body,data_json,read_at) VALUES(?,?,?,?,?,?,?)").bind('deactivated-'+me.id,me.id,'account_deactivated','Conta desativada','A tua conta está temporariamente desativada.',data,now)]);return out({ok:true,deactivated:true})}
  if(p==='/api/me/reactivate'&&m==='POST'){const marker=await env.DB.prepare("SELECT data_json FROM notifications WHERE user_id=? AND kind='account_deactivated' LIMIT 1").bind(me.id).first();let saved={publicProfile:true,pausedListingIds:[]};try{saved={...saved,...JSON.parse(marker?.data_json||'{}')}}catch{}const publicProfile=typeof saved.publicProfile==='boolean'?saved.publicProfile:true,ids=Array.isArray(saved.pausedListingIds)?saved.pausedListingIds.filter(x=>typeof x==='string'&&x.length<=80).slice(0,500):[],now=new Date().toISOString(),statements=[env.DB.prepare('UPDATE profiles SET public_profile=?,updated_at=? WHERE user_id=?').bind(publicProfile?1:0,now,me.id),...ids.map(id=>env.DB.prepare("UPDATE listings SET status='active',updated_at=? WHERE id=? AND owner_id=? AND status='paused'").bind(now,id,me.id)),env.DB.prepare("DELETE FROM notifications WHERE user_id=? AND kind='account_deactivated'").bind(me.id)];await env.DB.batch(statements);return out({ok:true,deactivated:false,publicProfile,reactivatedListings:ids.length})}
+const activeSanction=await env.DB.prepare("SELECT sanction_type,ends_at FROM user_sanctions WHERE user_id=? AND sanction_type IN ('temporary_suspension','permanent_ban') AND (ends_at IS NULL OR ends_at>?) ORDER BY created_at DESC LIMIT 1").bind(me.id,new Date().toISOString()).first();
+if(activeSanction&&m!=='GET'&&p!=='/api/moderation/appeals'&&!(p==='/api/auth/logout'&&m==='POST'))return err('A tua conta está temporariamente limitada por uma decisão de moderação. Podes consultar a decisão e apresentar recurso.',423);
 const accountDeactivated=await env.DB.prepare("SELECT 1 active FROM notifications WHERE user_id=? AND kind='account_deactivated' LIMIT 1").bind(me.id).first();if(accountDeactivated&&m!=='GET'&&!(p==='/api/me/reactivate'&&m==='POST')&&!(p==='/api/auth/logout'&&m==='POST'))return err('A tua conta está desativada. Reativa-a para voltar a utilizar o @Pay.',423);
 if(me.deletion_requested_at&&!(p==='/api/me/deletion'&&m==='GET')&&!(p==='/api/me/deletion/cancel'&&m==='POST')&&!(p==='/api/auth/logout'&&m==='POST'))return err('Esta conta está marcada para eliminação. Cancela o pedido para voltar a utilizá-la.',423);
 if(p==='/api/calls/ice'&&m==='GET'){
