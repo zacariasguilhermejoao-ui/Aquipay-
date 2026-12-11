@@ -553,6 +553,7 @@ if(p==='/api/admin/moderation/decide'&&m==='POST'){
   env.DB.prepare("INSERT INTO moderation_decisions(id,content_type,content_id,owner_id,decision,category,reason,layer,confidence) VALUES(?,?,?,?,?,?,?,?,?)").bind(decisionId,item.content_type,item.id,item.owner_id,action==='approve'?'publish':'remove','other',reason,'human_review',1),
   env.DB.prepare("INSERT INTO moderation_admin_audit(id,admin_user_id,action,target_type,target_id,reason,metadata_json) VALUES(?,?,?,?,?,?,?)").bind(uid(),me.id,'moderation_'+action,'pending_item',itemId,reason,JSON.stringify({ownerId:item.owner_id,contentType:item.content_type}))
  ];
+ if(action==='approve'||action==='remove'){const title=action==='approve'?'Conteúdo aprovado':'Conteúdo removido';statements.push(env.DB.prepare("INSERT INTO notifications(id,user_id,kind,title,body,data_json,created_at) VALUES(?,?,?,?,?,?,?)").bind(uid(),item.owner_id,'moderation',title,reason,JSON.stringify({itemId,decisionId,appealAvailable:action==='remove',url:action==='remove'?'/moderation-appeals.html':'/'}),now));}
  if(action==='warn'||action==='suspend'||action==='ban'){
   const sanctionType=action==='warn'?'warning':action==='suspend'?'temporary_suspension':'permanent_ban';
   const ends=action==='suspend'?new Date(Date.now()+7*86400000).toISOString():null;
@@ -585,10 +586,11 @@ if(p==='/api/admin/moderation/appeals/resolve'&&m==='POST'){
  if(!appealId||!['accepted','rejected'].includes(status)||resolution.length<8)return err('Resolução inválida.');
  const appeal=await env.DB.prepare("SELECT * FROM moderation_appeals WHERE id=? AND status IN ('open','reviewing')").bind(appealId).first();
  if(!appeal)return err('Recurso não encontrado.',404);
+ const appealedDecision=appeal.decision_id?await env.DB.prepare('SELECT content_id FROM moderation_decisions WHERE id=? AND owner_id=?').bind(appeal.decision_id,appeal.user_id).first():null;
  const now=new Date().toISOString();
  await env.DB.batch([
   env.DB.prepare('UPDATE moderation_appeals SET status=?,resolution=?,resolved_at=? WHERE id=?').bind(status,resolution,now,appealId),
-  ...(status==='accepted'?[env.DB.prepare("UPDATE user_sanctions SET ends_at=? WHERE user_id=? AND sanction_type IN ('temporary_suspension','permanent_ban')").bind(now,appeal.user_id)]:[]),
+  ...(status==='accepted'&&appealedDecision?[env.DB.prepare("UPDATE user_sanctions SET ends_at=? WHERE user_id=? AND related_content_id=? AND sanction_type IN ('temporary_suspension','permanent_ban') AND (ends_at IS NULL OR ends_at>?)").bind(now,appeal.user_id,appealedDecision.content_id,now),env.DB.prepare("UPDATE moderation_decisions SET decision='review',reason='Recurso aceite; encaminhado novamente para revisão humana.' WHERE id=?").bind(appeal.decision_id),env.DB.prepare("UPDATE pending_moderation_items SET status='pending',decision='review',layer='appeal',reason='Recurso aceite; requer nova revisão humana.' WHERE id=? AND status='removed'").bind(appealedDecision.content_id)]:[]),
   env.DB.prepare("INSERT INTO moderation_admin_audit(id,admin_user_id,action,target_type,target_id,reason) VALUES(?,?,?,?,?,?)").bind(uid(),me.id,'appeal_'+status,'appeal',appealId,resolution),
   env.DB.prepare("INSERT INTO notifications(id,user_id,kind,title,body,data_json,created_at) VALUES(?,?,?,?,?,?,?)").bind(uid(),appeal.user_id,'moderation_appeal','Recurso analisado',resolution,JSON.stringify({appealId,status}),now)
  ]);
