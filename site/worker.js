@@ -33,10 +33,9 @@ async function dynamicSitemap(assets, request) {
     }
     return xmlResponse("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">" + entries.join("") + "</urlset>");
   } catch (error) {
-    return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>', {
-      status: 503,
-      headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" }
-    });
+    // Mantém um sitemap público válido mesmo quando a API estiver temporariamente indisponível.
+    const fallbackEntries = STATIC_PATHS.map(path => urlEntry(path));
+    return xmlResponse("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">" + fallbackEntries.join("") + "</urlset>");
   }
 }
 export default {
