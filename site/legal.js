@@ -20,7 +20,7 @@ const DOCS = {
       ['10. Responsabilidade', ['Fazemos o possível para manter o serviço estável e seguro, mas ele é prestado tal como está disponível. Na medida permitida pela lei, o AquiPay não responde por prejuízos resultantes de acordos feitos entre utilizadores, nem por indisponibilidades fora do nosso controlo.']],
       ['11. Alterações', ['Podemos atualizar estes termos. Quando a alteração for relevante, avisamos na aplicação antes de entrar em vigor. Continuar a usar o AquiPay depois disso significa que aceitas a nova versão.']],
       ['12. Lei aplicável', ['Estes termos regem-se pela lei da República de Angola. Os litígios serão resolvidos nos tribunais competentes de Luanda, sem prejuízo dos direitos que a lei reconhece aos consumidores.']],
-      ['13. Contacto', ['Para apoio geral, problemas técnicos ou questões sobre estes termos, escreve para {{SUPPORT_EMAIL}}. Para propostas comerciais e parcerias, utiliza {{SUPPORT_EMAIL}}.']]
+      ['13. Contacto', ['Para apoio geral, problemas técnicos ou questões sobre estes termos, escreve para {{SUPPORT_EMAIL}}. Para propostas comerciais e parcerias, utiliza {{PARTNERSHIP_EMAIL}}.']]
     ]
   },
 
@@ -133,7 +133,7 @@ const DOCS = {
       ['Pagamentos e contas', ['Compras, moedas, plano Plus, cobranças e reembolsos: {{SUPPORT_EMAIL}}.']],
       ['Privacidade e dados pessoais', ['Pedidos sobre os teus dados pessoais: {{PRIVACY_EMAIL}}.']],
       ['Denúncias e segurança', ['Fraude, abuso, assédio ou conteúdos indevidos: {{REPORT_EMAIL}}.']],
-      ['Parcerias', ['Propostas comerciais e parcerias: {{SUPPORT_EMAIL}}.']]
+      ['Parcerias', ['Propostas comerciais e parcerias: {{PARTNERSHIP_EMAIL}}.']]
     ]
   },
 
@@ -143,7 +143,7 @@ const DOCS = {
     sections: [
       ['A nossa missão', ['Tornar mais simples e mais seguro encontrar trabalho e contratar serviços em Angola, com perfis transparentes e um histórico de pagamentos que se vê antes de aceitar.']],
       ['O que podes fazer', [['Publicar trabalhos, serviços e empregos com fotografias.', 'Candidatar-te vendo antes quem está do outro lado.', 'Construir um perfil com experiência, formação e portefólio.', 'Receber classificações depois de cada trabalho concluído.']]],
-      ['Parcerias e contacto', ['Para propostas comerciais e parcerias, escreve para {{SUPPORT_EMAIL}}. Para apoio geral, contacta {{SUPPORT_EMAIL}}.']],
+      ['Parcerias e contacto', ['Para propostas comerciais e parcerias, escreve para {{PARTNERSHIP_EMAIL}}. Para apoio geral, contacta {{SUPPORT_EMAIL}}.']],
       ['Versão', ['AquiPay {{VERSION}}']]
     ]
   }
@@ -162,9 +162,8 @@ function docHtml(id) {
   const ver = (typeof APP_VERSION !== 'undefined' && APP_VERSION) || '';
   const CONTACTS = {
     '{{SUPPORT_EMAIL}}': 'suporte@isabstudio.dev',
-    '{{SUPPORT_EMAIL}}': 'suporte@isabstudio.dev',
     '{{PRIVACY_EMAIL}}': 'privacidade@isabstudio.dev',
-    '{{SUPPORT_EMAIL}}': 'suporte@isabstudio.dev',
+    '{{PARTNERSHIP_EMAIL}}': 'parceria@isabstudio.dev',
     '{{REPORT_EMAIL}}': 'denuncia@isabstudio.dev'
   };
   const fill = t => Object.entries(CONTACTS).reduce((value, [token, address]) => value.replaceAll(token, address), t).replace('{{VERSION}}', ver);
@@ -173,6 +172,6 @@ function docHtml(id) {
     '<h3>' + esc2(t) + '</h3>' + parts.map(p => Array.isArray(p) ? '<ul>' + p.map(li => '<li>' + esc2(li) + '</li>').join('') + '</ul>' : '<p>' + esc2(fill(p)).replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, addr => '<a class="link" href="mailto:' + addr + '">' + addr + '</a>') + '</p>').join('')
   ).join('');
   const upd = ['sobre', 'ajuda'].includes(id) ? '' : '<p class="upd">Atualizado em ' + LEGAL_UPDATED + '</p>';
-  const cta = id === 'ajuda' ? '<div class="stack"><a class="btn" href="mailto:suporte@isabstudio.dev">Contactar suporte</a><a class="btn secondary" href="mailto:suporte@isabstudio.dev">Pagamentos e reembolsos</a><a class="btn secondary" href="mailto:privacidade@isabstudio.dev">Privacidade</a><a class="btn secondary" href="mailto:denuncia@isabstudio.dev">Fazer denúncia</a><a class="btn secondary" href="mailto:suporte@isabstudio.dev">Parcerias</a></div>' : '';
+  const cta = id === 'ajuda' ? '<div class="stack"><a class="btn" href="mailto:suporte@isabstudio.dev">Contactar suporte</a><a class="btn secondary" href="mailto:suporte@isabstudio.dev">Pagamentos e reembolsos</a><a class="btn secondary" href="mailto:privacidade@isabstudio.dev">Privacidade</a><a class="btn secondary" href="mailto:denuncia@isabstudio.dev">Fazer denúncia</a><a class="btn secondary" href="mailto:parceria@isabstudio.dev">Parcerias</a></div>' : '';
   return '<article class="doc"><h1>' + esc2(d.title) + '</h1>' + upd + '<p>' + esc2(d.intro) + '</p>' + body + cta + '</article>';
 }
