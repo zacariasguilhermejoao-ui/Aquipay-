@@ -507,6 +507,16 @@ if(p==='/api/admin/moderation/rules'&&m==='POST'){
  ]);
  return out({ok:true,id},201);
 }
+if(p==='/api/admin/moderation/metrics'&&m==='GET'){
+ if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
+ const [pending,decisions,appeals,actions]=await Promise.all([
+  env.DB.prepare("SELECT COUNT(*) count FROM pending_moderation_items WHERE status='pending'").first(),
+  env.DB.prepare("SELECT layer,decision,category,COUNT(*) count FROM moderation_decisions WHERE created_at>=datetime('now','-30 days') GROUP BY layer,decision,category ORDER BY count DESC LIMIT 50").all(),
+  env.DB.prepare("SELECT status,COUNT(*) count FROM moderation_appeals WHERE created_at>=datetime('now','-30 days') GROUP BY status").all(),
+  env.DB.prepare("SELECT COUNT(*) count FROM moderation_admin_audit WHERE created_at>=datetime('now','-30 days')").first()
+ ]);
+ return out({pendingCount:Number(pending?.count||0),decisions:decisions.results||[],appeals:appeals.results||[],adminActions30d:Number(actions?.count||0)});
+}
 if(p==='/api/admin/moderation/queue'&&m==='GET'){
  if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
  const rows=await env.DB.prepare("SELECT p.id,p.owner_id,p.content_type,p.content_json,p.decision,p.reason,p.layer,p.created_at,u.name owner_name,u.email owner_email FROM pending_moderation_items p JOIN users u ON u.id=p.owner_id WHERE p.status='pending' ORDER BY p.created_at ASC LIMIT 100").all();
