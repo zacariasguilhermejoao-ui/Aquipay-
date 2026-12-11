@@ -8,7 +8,7 @@
     "cap:android": "npx cap open android",
     "cap:copy": "npx cap copy android",
     "cap:add:android": "npx cap add android",
-    "test:safety": "node --test backend/tests/phase1-deterministic.test.mjs backend/tests/phase1-integration-contracts.test.mjs"
+    "test:safety": "node --test backend/tests/phase1-deterministic.test.mjs backend/tests/phase1-integration-contracts.test.mjs backend/tests/phase2-ai-moderation.test.mjs"
   },
   "dependencies": {
     "pdfjs-dist": "4.10.38",
