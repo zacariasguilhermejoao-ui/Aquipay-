@@ -69,4 +69,5 @@
       ]
     },{"tag":"v2-push","new_sqlite_classes":["PushDispatcher"]}
   ]
+  ,"ai": { "binding": "AI" }
 }
