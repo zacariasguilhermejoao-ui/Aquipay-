@@ -46,10 +46,12 @@ async function deterministicTextCheck(env,userId,contentType,text){
  return {decision:found?.decision||'publish',category:found?.category||'other',reason:found?.reason||'Sem correspondências nos filtros determinísticos.',hash};
 }
 async function saveModerationDecision(env,userId,contentType,contentId,result){
+ const decisionId=crypto.randomUUID();
  await env.DB.batch([
-  env.DB.prepare('INSERT INTO moderation_decisions(id,content_type,content_id,owner_id,decision,category,reason,layer,confidence) VALUES(?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),contentType,contentId,userId,result.decision,result.category,result.reason,'deterministic',1),
+  env.DB.prepare('INSERT INTO moderation_decisions(id,content_type,content_id,owner_id,decision,category,reason,layer,confidence) VALUES(?,?,?,?,?,?,?,?,?)').bind(decisionId,contentType,contentId,userId,result.decision,result.category,result.reason,result.layer||'deterministic',Number.isFinite(result.confidence)?result.confidence:1),
   ...(result.decision==='publish'?[env.DB.prepare('INSERT OR IGNORE INTO moderation_content_hashes(content_hash,owner_id,content_type,content_id) VALUES(?,?,?,?)').bind(result.hash,userId,contentType,contentId)]:[])
  ]);
+ return decisionId;
 }
 export function isAllowedTurnstileHostname(hostname){return new Set(['aquipay.isabstudio.dev','api.aquipay.isabstudio.dev','localhost']).has(String(hostname||'').toLowerCase())}
 // Capacitor Android serves local app assets from https://localhost (androidScheme: https).
