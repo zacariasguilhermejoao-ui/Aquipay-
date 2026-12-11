@@ -16,30 +16,26 @@ permissions:
 jobs:
   staging-http:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 3
     steps:
-      - name: Check staging health endpoint
+      - name: Inspect staging health endpoint
         env:
           STAGING_HEALTH_URL: https://aquipay-api-phase1-staging.osamariches.workers.dev/api/health
         run: |
           node --input-type=module <<'NODE'
           const url = process.env.STAGING_HEALTH_URL;
-          let lastError;
-          for (let attempt = 1; attempt <= 8; attempt++) {
-            try {
-              const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
-              const body = await response.json();
-              if (!response.ok || body?.ok !== true || body?.service !== 'aquipay-api') {
-                throw new Error(`Unexpected response: HTTP ${response.status} ${JSON.stringify(body)}`);
-              }
-              console.log('Staging health check passed:', JSON.stringify(body));
-              process.exit(0);
-            } catch (error) {
-              lastError = error;
-              console.log(`Attempt ${attempt}/8 failed: ${error.message}`);
-              await new Promise(resolve => setTimeout(resolve, 5000));
-            }
+          const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15000) });
+          const bodyText = await response.text();
+          console.log('HTTP status:', response.status);
+          console.log('Content-Type:', response.headers.get('content-type'));
+          console.log('Location:', response.headers.get('location'));
+          console.log('Body preview:', bodyText.slice(0, 1200));
+          if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+            throw new Error('Staging endpoint did not return a successful JSON response.');
           }
-          console.error('Staging HTTP health check failed:', lastError?.message || 'unknown error');
-          process.exit(1);
+          const body = JSON.parse(bodyText);
+          if (body?.ok !== true || body?.service !== 'aquipay-api') {
+            throw new Error('Unexpected health payload: ' + JSON.stringify(body));
+          }
+          console.log('Staging health check passed:', JSON.stringify(body));
           NODE
