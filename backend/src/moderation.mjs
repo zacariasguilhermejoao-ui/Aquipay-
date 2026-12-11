@@ -7,7 +7,7 @@ function normalizeModerationText(value){
  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[0-9]/g,c=>swaps[c]).replace(/[^a-z0-9]/g,'');
 }
 async function deterministicTextCheck(env,userId,contentType,text){
- const raw=String(text||'').slice(0,12000),normalized=normalizeModerationText(raw),hash=await hashText(normalized);
+ const raw=String(text||'').slice(0,12000),normalized=normalizeModerationText(raw),legacyHash=await hashText(normalized),hash=await hashText(String(userId||'')+':'+normalized);
  const safeContext=normalized.includes('apostanaformacao');
  const defaults=[
   ['gambling','phrase','casadeapostas','block'],['gambling','phrase','apostasesportivas','block'],['gambling','phrase','palpitesesportivos','block'],['gambling','phrase','cassino','block'],['gambling','phrase','casino','block'],['gambling','phrase','betano','block'],['gambling','phrase','bet365','block'],['gambling','phrase','1xbet','block'],['gambling','phrase','odds','review'],['gambling','phrase','tipster','block'],
@@ -41,7 +41,7 @@ async function deterministicTextCheck(env,userId,contentType,text){
  }
  if(blockedLink)found=found||{category:'other',decision:'block',reason:'O link aponta para um domínio proibido.'};
  else if(!found&&unknownLink)found={category:'external_link',decision:'review',reason:'O link externo ainda não está na lista de domínios conhecidos e precisa de revisão.'};
- const duplicate=await env.DB.prepare('SELECT 1 found FROM moderation_content_hashes WHERE content_hash=? LIMIT 1').bind(hash).first();
+ const duplicate=await env.DB.prepare('SELECT 1 found FROM moderation_content_hashes WHERE owner_id=? AND (content_hash=? OR content_hash=?) LIMIT 1').bind(userId,hash,legacyHash).first();
  if(duplicate&&!found)found={category:'spam',decision:'review',reason:'Este texto é muito semelhante a uma publicação anterior da tua conta.'};
  return {decision:found?.decision||'publish',category:found?.category||'other',reason:found?.reason||'Sem correspondências nos filtros determinísticos.',hash};
 }
