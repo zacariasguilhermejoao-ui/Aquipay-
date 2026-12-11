@@ -8,6 +8,9 @@ on:
       - feature/phase-1-safety
     tags:
       - 'v*'
+  pull_request:
+    branches:
+      - main
 
 jobs:
   build:
@@ -503,6 +506,54 @@ jobs:
               wrapper.write_text(wrapper_source, encoding="utf-8")
 
           print("Configured minSdkVersion=24, compileSdkVersion=36, targetSdkVersion=36, Android Gradle Plugin 8.9.1 and Gradle 8.11.1.")
+          PY
+
+      - name: Enable R8 release obfuscation and resource shrinking
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          gradle = Path("android/app/build.gradle")
+          if not gradle.is_file():
+              raise SystemExit("android/app/build.gradle was not generated")
+
+          source = gradle.read_text(encoding="utf-8")
+          marker = "// AquiPay R8 release optimization"
+          if marker not in source:
+              source = source.rstrip() + """
+
+          // AquiPay R8 release optimization
+          android {
+              buildTypes {
+                  release {
+                      minifyEnabled true
+                      shrinkResources true
+                      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+                  }
+              }
+          }
+          """
+              gradle.write_text(source.rstrip() + "\n", encoding="utf-8")
+
+          rules = Path("android/app/proguard-rules.pro")
+          rules.write_text("""# Preserve runtime annotations used by Capacitor plugin discovery.
+          -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+          -keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+          -keepclassmembers class * { @com.getcapacitor.PluginMethod <methods>; }
+
+          # Preserve AquiPay's native entry point and custom Capacitor plugins.
+          -keep class com.aquipay.isabstudio.MainActivity { *; }
+          -keep class com.aquipay.isabstudio.ShareReceiverPlugin { *; }
+          -keep class com.aquipay.isabstudio.AquiPayReviewPlugin { *; }
+          """, encoding="utf-8")
+
+          check = gradle.read_text(encoding="utf-8")
+          for required in ("minifyEnabled true", "shrinkResources true", "proguard-rules.pro"):
+              if required not in check:
+                  raise SystemExit(f"R8 configuration missing: {required}")
+          if not rules.is_file() or rules.stat().st_size == 0:
+              raise SystemExit("ProGuard/R8 rules file was not created")
+          print("R8 obfuscation and resource shrinking enabled for release builds.")
           PY
 
       - name: Set @Pay release version (38 / 1.0.38)
