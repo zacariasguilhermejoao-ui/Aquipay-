@@ -1061,5 +1061,6 @@
  });
 })();
 </script>
+<script>(function(){function ping(){parent.postMessage({source:'atpay-frame',type:'rendered'},location.origin)}addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.source==='atpay-app')requestAnimationFrame(function(){requestAnimationFrame(ping)})})})();</script>
 </body>
 </html>

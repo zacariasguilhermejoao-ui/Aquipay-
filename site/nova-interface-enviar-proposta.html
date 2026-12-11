@@ -655,5 +655,6 @@ window.addEventListener('aquipay:proposal-submit',event=>parent.postMessage({sou
 window.addEventListener('aquipay:proposal-close',event=>parent.postMessage({source:'atpay-proposal-ui',name:'close',detail:event.detail||{}},location.origin));
 parent.postMessage({source:'atpay-proposal-ui',name:'ready'},location.origin);
 </script>
+<script>(function(){function ping(){parent.postMessage({source:'atpay-frame',type:'rendered'},location.origin)}addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.source==='atpay-app')requestAnimationFrame(function(){requestAnimationFrame(ping)})})})();</script>
 </body>
 </html>

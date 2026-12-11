@@ -957,5 +957,6 @@
   </script>
 
 <script>(function(){const events=["aquipay:relatorio-periodo","aquipay:relatorio-atualizar","aquipay:relatorio-close"];events.forEach(name=>window.addEventListener(name,e=>parent.postMessage({source:'atpay-model',event:name,detail:e.detail||{}},location.origin)));window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.source!=='atpay-app')return;const d=e.data;if(d.type==='render-data'&&typeof window.renderRelatorioDesempenho==='function')window.renderRelatorioDesempenho(d.data);})})();</script>
+<script>(function(){function ping(){parent.postMessage({source:'atpay-frame',type:'rendered'},location.origin)}addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.source==='atpay-app')requestAnimationFrame(function(){requestAnimationFrame(ping)})})})();</script>
 </body>
 </html>

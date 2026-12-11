@@ -394,5 +394,6 @@
   </script>
 
 <script>(function(){const events=["aquipay:listing-actions-close","aquipay:listing-action"];events.forEach(name=>window.addEventListener(name,e=>parent.postMessage({source:'atpay-model',event:name,detail:e.detail||{}},location.origin)));window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.source!=='atpay-app')return;const d=e.data;if(d.type==='render-data'&&typeof window.openAcoesPublicacaoModal==='function')window.openAcoesPublicacaoModal(d.data);})})();</script>
+<script>(function(){function ping(){parent.postMessage({source:'atpay-frame',type:'rendered'},location.origin)}addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.source==='atpay-app')requestAnimationFrame(function(){requestAnimationFrame(ping)})})})();</script>
 </body>
 </html>

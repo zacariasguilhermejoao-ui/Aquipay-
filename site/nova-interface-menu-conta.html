@@ -608,5 +608,6 @@
  document.getElementById('btnCloseAccountMenu')?.addEventListener('click',()=>emit('close'));
  document.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',()=>emit('action',{action:btn.getAttribute('data-action')})));
 })();</script>
+<script>(function(){function ping(){parent.postMessage({source:'atpay-frame',type:'rendered'},location.origin)}addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.source==='atpay-app')requestAnimationFrame(function(){requestAnimationFrame(ping)})})})();</script>
 </body>
 </html>
