@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "@Pay",
-  "short_name": "@Pay",
-  "description": "@Pay — oportunidades, serviços e profissionais numa só plataforma.",
+  "name": "AquiPay: Serviços e Propostas",
+  "short_name": "AquiPay",
+  "description": "Encontra profissionais, serviços, oportunidades de emprego e produtos à venda no AquiPay.",
   "lang": "pt-AO",
   "start_url": "/",
   "scope": "/",
