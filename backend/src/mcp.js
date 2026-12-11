@@ -1,3 +1,4 @@
+import { FREE_LIMITS } from "./free-limits.mjs";
 const enc = new TextEncoder();
 const headers = {
   "content-type": "application/json; charset=utf-8",
@@ -274,8 +275,8 @@ async function callTool(name,args,env,user) {
     const id=crypto.randomUUID();
     let inserted;
     if(plus) inserted=await env.DB.prepare("INSERT INTO listings(id,owner_id,kind,title,description,price_minor,currency,city,country) VALUES(?,?,?,?,?,?,?,?,?) RETURNING id").bind(id,user.id,kind,title,description,price,currency,city,country).first();
-    else inserted=await env.DB.prepare("INSERT INTO listings(id,owner_id,kind,title,description,price_minor,currency,city,country) SELECT ?,?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM listings WHERE owner_id=? AND created_at>=?)<10 RETURNING id").bind(id,user.id,kind,title,description,price,currency,city,country,user.id,monthStart).first();
-    if(!inserted)throw new Error("Atingiste os 10 anúncios gratuitos deste mês. Ativa o Plus para publicar sem limite.");
+    else inserted=await env.DB.prepare("INSERT INTO listings(id,owner_id,kind,title,description,price_minor,currency,city,country) SELECT ?,?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM listings WHERE owner_id=? AND created_at>=?)<"+FREE_LIMITS.listingsPerMonth+" RETURNING id").bind(id,user.id,kind,title,description,price,currency,city,country,user.id,monthStart).first();
+    if(!inserted)throw new Error(`Atingiste os ${FREE_LIMITS.listingsPerMonth} anúncios gratuitos deste mês. Ativa o Plus para publicar sem limite.`);
     return {ok:true,listingId:id,status:"active",plusActive:!!plus,message:"Anúncio publicado com sucesso."};
   }
   if (name==="aquipay_update_my_listing") {
@@ -319,8 +320,8 @@ async function callTool(name,args,env,user) {
     const proposalId=crypto.randomUUID(),conversationId=crypto.randomUUID(),delivery=Number.isInteger(args.deliveryDays)?Math.max(1,Math.min(365,args.deliveryDays)):null;
     let inserted;
     if(plus)inserted=await env.DB.prepare("INSERT INTO proposals(id,listing_id,sender_id,receiver_id,message,price_minor,currency,delivery_days) VALUES(?,?,?,?,?,?,?,?) RETURNING id").bind(proposalId,listingId,user.id,listing.owner_id,message,price,listing.currency||"AOA",delivery).first();
-    else inserted=await env.DB.prepare("INSERT INTO proposals(id,listing_id,sender_id,receiver_id,message,price_minor,currency,delivery_days) SELECT ?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM proposals WHERE sender_id=? AND created_at>=?)<5 RETURNING id").bind(proposalId,listingId,user.id,listing.owner_id,message,price,listing.currency||"AOA",delivery,user.id,dayStart).first();
-    if(!inserted)throw new Error("Atingiste as 5 candidaturas gratuitas de hoje. Volta amanhã ou ativa o Plus.");
+    else inserted=await env.DB.prepare("INSERT INTO proposals(id,listing_id,sender_id,receiver_id,message,price_minor,currency,delivery_days) SELECT ?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM proposals WHERE sender_id=? AND created_at>=?)<"+FREE_LIMITS.proposalsPerDay+" RETURNING id").bind(proposalId,listingId,user.id,listing.owner_id,message,price,listing.currency||"AOA",delivery,user.id,dayStart).first();
+    if(!inserted)throw new Error(`Atingiste as ${FREE_LIMITS.proposalsPerDay} candidaturas gratuitas de hoje. Volta amanhã ou ativa o Plus.`);
     await env.DB.prepare("INSERT INTO conversations(id,proposal_id,participant_a,participant_b) VALUES(?,?,?,?)").bind(conversationId,proposalId,user.id,listing.owner_id).run();
     await env.DB.prepare("INSERT INTO notifications(id,user_id,kind,title,body,data_json) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),listing.owner_id,"proposal","Nova proposta","Foi recebida uma nova proposta para «"+listing.title+"».",JSON.stringify({proposalId,conversationId,url:"/?conversation="+encodeURIComponent(conversationId)})).run();
     await env.DB.prepare("INSERT OR IGNORE INTO pending_pushes(notification_id,user_id,kind,title,body,data_json,attempts,created_at) SELECT id,user_id,kind,title,body,data_json,0,? FROM notifications WHERE user_id=? AND kind='proposal' ORDER BY created_at DESC LIMIT 1").bind(new Date().toISOString(),listing.owner_id).run();
