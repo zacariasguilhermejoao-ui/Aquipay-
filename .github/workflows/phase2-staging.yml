@@ -5,6 +5,8 @@ on:
     paths:
       - 'backend/src/**'
       - 'backend/wrangler.phase2-staging.jsonc'
+      - 'backend/tests/phase2-staging-smoke.mjs'
+      - 'backend/tests/phase2-staging-smoke.mjs'
       - '.github/workflows/phase2-staging.yml'
   pull_request:
     branches: [main]
@@ -33,3 +35,8 @@ jobs:
             sleep 5
           done
           exit 1
+      - name: Exercise registration and moderation against isolated staging
+        env:
+          AQUIPAY_STAGING_URL: https://aquipay-api-phase2-staging.osamariches.workers.dev
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: node backend/tests/phase2-staging-smoke.mjs
