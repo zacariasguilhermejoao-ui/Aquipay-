@@ -103,7 +103,7 @@ const DOCS = {
       ['Anúncios e candidaturas', [
         ['Como publico um anúncio?', 'No ecrã inicial, toca no botão de adicionar, preenche os dados do trabalho ou serviço, adiciona fotografias se necessário e publica.'],
         ['Como me candidato a uma oportunidade?', 'Abre o anúncio, consulta o perfil de quem publicou e toca em Apresentar proposta para enviar a tua mensagem.'],
-        ['Quantas candidaturas gratuitas tenho?', 'O plano gratuito inclui até 5 candidaturas por dia. Candidaturas adicionais podem usar moedas; o Plus oferece candidaturas ilimitadas enquanto estiver ativo.'],
+        ['Quantas candidaturas gratuitas tenho?', 'O plano gratuito inclui até 2 candidaturas por dia e até 3 anúncios por mês. Candidaturas adicionais podem usar moedas; o Plus oferece candidaturas ilimitadas enquanto estiver ativo.'],
         ['O AquiPay garante que vou receber pelo trabalho?', 'Não. O pagamento é combinado diretamente entre as pessoas. Consulta o perfil, combina as condições por escrito e usa as ferramentas de denúncia se necessário.']
       ]],
       ['Moedas e plano Plus', [

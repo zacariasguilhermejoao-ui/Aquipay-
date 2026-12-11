@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>@Pay — Oferta do Plus</title>
+  <style>
+    /* ==========================================================================
+       @PAY — MODAL SEMANAL «1.º MÊS GRÁTIS DO PLUS» (+ Start e 5 moedas)
+       Mesmo desenho do ecrã de limite (nova-interface-limite.html).
+       REGRAS: 1) tipografia = fonte nativa de cada sistema; 2) sem dados
+       simulados: recebe tudo do app via window.openTrialModal({ lang, currency,
+       rate, plans:{plus,start}, coin, costCoins }); 3) não conhece IDs de
+       produtos: só emite 'aquipay:trial-choice' ('plus'|'start'|'coins') e
+       'aquipay:trial-close'.
+       ========================================================================== */
+
+    
+    :root {
+      --bg-overlay: rgba(15, 23, 42, 0.52);
+      --surface: #ffffff;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border-default: #e5e7eb;
+      --border-active: #2563eb;
+      --bg-active: #eff6ff;
+      --badge-bg: #dbeafe;
+      --badge-text: #1d4ed8;
+      --btn-dark: #18181b;
+      --btn-dark-hover: #27272a;
+      --aq-font-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--aq-font-system);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: transparent;
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-overlay);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      z-index: 100;
+    }
+
+    .overlay[hidden] {
+      display: none;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 410px;
+      max-height: 92vh;
+      max-height: 92dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 24px 22px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+      position: relative;
+      animation: slideUp 0.22s ease-out;
+      outline: none;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal-card { animation: none; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+
+    .close-btn:hover {
+      background: #f3f4f6;
+      color: var(--text-primary);
+    }
+
+    .modal-subtitle {
+      font-size: 14.5px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .modal-subtitle strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .benefits-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .benefit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14.5px;
+      line-height: 1.4;
+      color: var(--text-primary);
+    }
+
+    .benefit-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .plans-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .plan-option {
+      border: 1.5px solid var(--border-default);
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #ffffff;
+      position: relative;
+    }
+
+    .plan-option:hover {
+      border-color: #cbd5e1;
+    }
+
+    .plan-option:focus-visible {
+      outline: 2px solid var(--border-active);
+      outline-offset: 2px;
+    }
+
+    .plan-option.selected {
+      border-color: var(--border-active);
+      background: var(--bg-active);
+    }
+
+    .plan-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plan-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .radio-circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #ffffff;
+      transition: border-color 0.15s ease;
+    }
+
+    .plan-option.selected .radio-circle {
+      border-color: var(--border-active);
+      border-width: 6px;
+    }
+
+    .plan-name {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .plan-price-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      text-align: right;
+    }
+
+    .price-old {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .price-current {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .plan-details {
+      padding-left: 32px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .discount-badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .plan-subnote {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .plan-local {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .renewal-note {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .renewal-note a {
+      color: var(--text-primary);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .limit-notice {
+      font-size: 13px;
+      line-height: 1.4;
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+
+    .limit-notice[hidden] {
+      display: none;
+    }
+
+    .btn-upgrade {
+      width: 100%;
+      background: var(--btn-dark);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-upgrade:hover {
+      background: var(--btn-dark-hover);
+    }
+
+    .btn-upgrade:active {
+      transform: scale(0.99);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 13.5px;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      color: var(--border-active);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .footer-dot {
+      color: var(--text-muted);
+    }
+
+    .disclaimer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+  
+  </style>
+<style id="aq-no-select">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none}</style>
+</head>
+<body>
+
+  <div class="overlay" id="trialOverlay" role="dialog" aria-modal="true" aria-labelledby="trialTitle" hidden>
+    <div class="modal-card" id="trialCard" tabindex="-1">
+      <div class="modal-header">
+        <h2 class="modal-title" id="trialTitle"></h2>
+        <button class="close-btn" id="trialClose" type="button" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p class="modal-subtitle" id="trialSubtitle"></p>
+
+      <ul class="benefits-list">
+        <li class="benefit-item">
+          <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <line x1="8" y1="9" x2="16" y2="9"></line>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="12" y2="17"></line>
+          </svg>
+          <span id="trialB1"></span>
+        </li>
+        <li class="benefit-item">
+          <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+          <span id="trialB2"></span>
+        </li>
+        <li class="benefit-item">
+          <svg class="benefit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v10M9.5 9.5c0-1 1-1.7 2.5-1.7s2.5.7 2.5 1.7-1 1.5-2.5 1.9-2.5.9-2.5 2 1 1.7 2.5 1.7 2.5-.7 2.5-1.7"></path>
+          </svg>
+          <span id="trialB3"></span>
+        </li>
+      </ul>
+
+      <div class="plans-group" id="trialPlans" role="radiogroup"></div>
+
+      <p class="renewal-note" id="trialRenewal"></p>
+
+      <button class="btn-upgrade" id="trialCta" type="button"></button>
+
+      <div class="footer-links">
+        <button type="button" id="trialNotNow"></button>
+      </div>
+
+      <p class="disclaimer" id="trialDisclaimer"></p>
+    </div>
+  </div>
+
+  <script>
+(function () {
+  "use strict";
+  var TEXTS = {
+    pt: {
+      close: "Fechar",
+      title: "Experimente o @Pay Plus grátis por 1 mês",
+      subtitle: "Com um plano, sem limites de propostas e anúncios. Ou compre só as moedas de que precisa.",
+      b1: "Candidaturas ilimitadas, sem limite diário",
+      b2: "Anúncios sem limite mensal",
+      b3: "Sem gastar moedas nas ações abrangidas pelo plano",
+      planPlus: "Plano Plus", planStart: "Plano Start", namePlus: "Plus", nameStart: "Start",
+      freeToday: "Grátis hoje", today: "hoje",
+      badgePlus: "1.º mês grátis", badgeStart: "Só {price} no primeiro mês",
+      then: "Depois, {price}/mês",
+      localPlus: "depois ≈ {b}/mês", localStart: "≈ {a} hoje · depois ≈ {b}/mês",
+      coinsName: "{n} moedas", coinsBadge: "{n} moedas = 1 proposta extra", coinsOnce: "Compra única, sem subscrição", coinsLocal: "≈ {a}",
+      renewPlus: "A subscrição renova a {date} por {price}/mês{local}, a menos que a cancele antes nas definições da Google Play.",
+      renewStart: "Paga {intro} hoje. A partir de {date}, a subscrição renova por {price}/mês{local}, a menos que a cancele antes nas definições da Google Play.",
+      renewCoins: "Compra única, sem renovação. Cada proposta extra custa {cost} moedas.",
+      ctaPlus: "Experimente grátis por 1 mês", ctaStart: "Começar o Start por {price}", ctaCoins: "Comprar {n} moedas",
+      notNow: "Agora não",
+      disclaimer: "Preços em dólares (US$). O valor em moeda local é aproximado, e a Google Play cobra no preço da tua loja."
+    },
+    en: {
+      close: "Close",
+      title: "Try @Pay Plus free for 1 month",
+      subtitle: "With a plan, no limits on proposals and listings. Or just buy the coins you need.",
+      b1: "Unlimited applications, no daily limit",
+      b2: "Listings with no monthly limit",
+      b3: "No coins spent on actions covered by the plan",
+      planPlus: "Plus plan", planStart: "Start plan", namePlus: "Plus", nameStart: "Start",
+      freeToday: "Free today", today: "today",
+      badgePlus: "First month free", badgeStart: "Only {price} for the first month",
+      then: "Then {price}/month",
+      localPlus: "then ≈ {b}/month", localStart: "≈ {a} today · then ≈ {b}/month",
+      coinsName: "{n} coins", coinsBadge: "{n} coins = 1 extra proposal", coinsOnce: "One-time purchase, no subscription", coinsLocal: "≈ {a}",
+      renewPlus: "The subscription renews on {date} for {price}/month{local}, unless you cancel before then in Google Play settings.",
+      renewStart: "You pay {intro} today. From {date}, the subscription renews at {price}/month{local}, unless you cancel before then in Google Play settings.",
+      renewCoins: "One-time purchase, no renewal. Each extra proposal costs {cost} coins.",
+      ctaPlus: "Try free for 1 month", ctaStart: "Start Start for {price}", ctaCoins: "Buy {n} coins",
+      notNow: "Not now",
+      disclaimer: "Prices are in US dollars (US$). The local-currency amount is approximate, and Google Play charges the price in your store."
+    },
+    fr: {
+      close: "Fermer",
+      title: "Essayez @Pay Plus gratuitement pendant 1 mois",
+      subtitle: "Avec une offre, aucune limite de propositions ni d’annonces. Ou achetez seulement les pièces dont vous avez besoin.",
+      b1: "Candidatures illimitées, sans limite quotidienne",
+      b2: "Annonces sans limite mensuelle",
+      b3: "Aucune pièce dépensée pour les actions couvertes par l’offre",
+      planPlus: "Offre Plus", planStart: "Offre Start", namePlus: "Plus", nameStart: "Start",
+      freeToday: "Gratuit aujourd’hui", today: "aujourd’hui",
+      badgePlus: "1er mois gratuit", badgeStart: "Seulement {price} le premier mois",
+      then: "Ensuite, {price}/mois",
+      localPlus: "puis ≈ {b}/mois", localStart: "≈ {a} aujourd’hui · puis ≈ {b}/mois",
+      coinsName: "{n} pièces", coinsBadge: "{n} pièces = 1 proposition en plus", coinsOnce: "Achat unique, sans abonnement", coinsLocal: "≈ {a}",
+      renewPlus: "L’abonnement se renouvelle le {date} pour {price}/mois{local}, sauf si vous l’annulez avant dans les paramètres de Google Play.",
+      renewStart: "Vous payez {intro} aujourd’hui. À partir du {date}, l’abonnement se renouvelle à {price}/mois{local}, sauf si vous l’annulez avant dans les paramètres de Google Play.",
+      renewCoins: "Achat unique, sans renouvellement. Chaque proposition en plus coûte {cost} pièces.",
+      ctaPlus: "Essayer gratuitement 1 mois", ctaStart: "Commencer Start pour {price}", ctaCoins: "Acheter {n} pièces",
+      notNow: "Pas maintenant",
+      disclaimer: "Prix en dollars américains (US$). Le montant en devise locale est approximatif, et Google Play facture au prix de votre boutique."
+    },
+    zh: {
+      close: "关闭",
+      title: "免费试用 @Pay Plus 1 个月",
+      subtitle: "订阅方案后，申请和发布信息不受限制。也可以只购买你需要的金币。",
+      b1: "申请次数不限，没有每日上限",
+      b2: "发布信息没有每月上限",
+      b3: "方案涵盖的操作无需消耗金币",
+      planPlus: "Plus 方案", planStart: "Start 方案", namePlus: "Plus", nameStart: "Start",
+      freeToday: "今天免费", today: "今天",
+      badgePlus: "首月免费", badgeStart: "首月仅需 {price}",
+      then: "之后每月 {price}",
+      localPlus: "之后约 {b}/月", localStart: "≈ {a}（今天）· 之后约 {b}/月",
+      coinsName: "{n} 个金币", coinsBadge: "{n} 个金币 = 多发 1 次申请", coinsOnce: "一次性购买，无需订阅", coinsLocal: "≈ {a}",
+      renewPlus: "订阅将于 {date} 自动续订，每月 {price}{local}，除非你在此之前于 Google Play 设置中取消。",
+      renewStart: "今天支付 {intro}。从 {date} 起按每月 {price}{local} 自动续订，除非你在此之前于 Google Play 设置中取消。",
+      renewCoins: "一次性购买，不会续订。每多发 1 次申请需要 {cost} 个金币。",
+      ctaPlus: "免费试用 1 个月", ctaStart: "以 {price} 开始 Start", ctaCoins: "购买 {n} 个金币",
+      notNow: "以后再说",
+      disclaimer: "价格以美元（US$）计。当地货币金额仅供参考，Google Play 将按你所在商店的价格收费。"
+    }
+  };
+  var LOCALES = { pt: "pt-PT", en: "en-GB", fr: "fr-FR", zh: "zh-CN" };
+  var overlay = document.getElementById("trialOverlay");
+  var card = document.getElementById("trialCard");
+  var plansEl = document.getElementById("trialPlans");
+  var ctx = {}, lang = "pt", selected = "plus";
+
+  function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  // t() devolve texto simples (sem HTML) — as variáveis entram sem escape porque o resultado só vai para textContent
+  function t(key, vars) {
+    var d = TEXTS[lang] || TEXTS.pt, raw = d[key] != null ? d[key] : TEXTS.pt[key];
+    return String(raw).replace(/\{(\w+)\}/g, function (_, n) { return vars && vars[n] != null ? vars[n] : ""; });
+  }
+  function locale() { return LOCALES[lang] || "pt-PT"; }
+  function num(v, digits) { return new Intl.NumberFormat(locale(), { minimumFractionDigits: digits || 0, maximumFractionDigits: digits == null ? 2 : digits }).format(v); }
+  function usd(n) { return "US$ " + num(n, n % 1 ? 2 : 0); }
+  function local(usdAmount) {
+    if (!ctx.currency || ctx.currency === "USD" || !(Number(ctx.rate) > 0)) return "";
+    var v = usdAmount * Number(ctx.rate), digits = v >= 100 ? 0 : 2;
+    try { return new Intl.NumberFormat(ctx.currency === "AOA" ? "pt-AO" : locale(), { style: "currency", currency: ctx.currency, maximumFractionDigits: digits }).format(v); }
+    catch (e) { return v.toFixed(digits) + " " + ctx.currency; }
+  }
+  // Hoje + 1 mês (sem saltar para o mês seguinte nos dias 29-31)
+  function renewalDate() {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, last = new Date(y, m + 1, 0).getDate();
+    return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long" }).format(new Date(y, m, Math.min(now.getDate(), last)));
+  }
+  function setText(id, value) { document.getElementById(id).textContent = value; }
+
+  function planCard(id, name, priceOld, priceNow, badge, subnote, localLine) {
+    return '<div class="plan-option" role="radio" tabindex="0" data-plan="' + id + '" aria-checked="false">' +
+      '<div class="plan-top-row"><div class="plan-left"><div class="radio-circle"></div><span class="plan-name">' + esc(name) + '</span></div>' +
+      '<div class="plan-price-wrap">' + (priceOld ? '<span class="price-old">' + esc(priceOld) + '</span>' : '') +
+      '<span class="price-current">' + esc(priceNow) + '</span></div></div>' +
+      '<div class="plan-details">' + (badge ? '<span class="discount-badge">' + esc(badge) + '</span>' : '') +
+      (subnote ? '<span class="plan-subnote">' + esc(subnote) + '</span>' : '') +
+      (localLine ? '<span class="plan-local">' + esc(localLine) + '</span>' : '') + '</div></div>';
+  }
+
+  function render() {
+    var plans = ctx.plans || {}, plus = plans.plus, start = plans.start, coin = ctx.coin;
+    document.documentElement.lang = lang;
+    setText("trialTitle", t("title")); setText("trialSubtitle", t("subtitle"));
+    setText("trialB1", t("b1")); setText("trialB2", t("b2")); setText("trialB3", t("b3"));
+    var html = "";
+    if (plus) {
+      var pl = local(plus.regular);
+      html += planCard("plus", t("planPlus"), usd(plus.regular), t("freeToday"), t("badgePlus"),
+        t("then", { price: usd(plus.regular) }), pl ? t("localPlus", { b: pl }) : "");
+    }
+    if (start) {
+      var sa = local(start.intro), sb = local(start.regular);
+      html += planCard("start", t("planStart"), usd(start.regular), usd(start.intro) + " " + t("today"),
+        t("badgeStart", { price: usd(start.intro) }), t("then", { price: usd(start.regular) }),
+        sa && sb ? t("localStart", { a: sa, b: sb }) : "");
+    }
+    if (coin && coin.coins > 0) {
+      var cl = local(coin.usd);
+      html += planCard("coins", t("coinsName", { n: coin.coins }), "", usd(coin.usd),
+        t("coinsBadge", { n: coin.coins }), t("coinsOnce"), cl ? t("coinsLocal", { a: cl }) : "");
+    }
+    plansEl.innerHTML = html;
+    if (!plansEl.querySelector('[data-plan="' + selected + '"]')) {
+      var first = plansEl.querySelector("[data-plan]"); selected = first ? first.getAttribute("data-plan") : "plus";
+    }
+    setText("trialNotNow", t("notNow")); setText("trialDisclaimer", t("disclaimer"));
+    document.getElementById("trialClose").setAttribute("aria-label", t("close"));
+    applySelection();
+  }
+
+  function applySelection() {
+    var options = plansEl.querySelectorAll("[data-plan]");
+    for (var i = 0; i < options.length; i++) {
+      var on = options[i].getAttribute("data-plan") === selected;
+      options[i].classList.toggle("selected", on);
+      options[i].setAttribute("aria-checked", on ? "true" : "false");
+    }
+    var plans = ctx.plans || {}, plus = plans.plus || {}, start = plans.start || {}, coin = ctx.coin || {};
+    var date = renewalDate();
+    if (selected === "start") {
+      var lo = local(start.regular);
+      setText("trialRenewal", t("renewStart", { intro: usd(start.intro), date: date, price: usd(start.regular), local: lo ? ", ≈ " + lo : "" }));
+      setText("trialCta", t("ctaStart", { price: usd(start.intro) }));
+    } else if (selected === "coins") {
+      setText("trialRenewal", t("renewCoins", { cost: ctx.costCoins || 5 }));
+      setText("trialCta", t("ctaCoins", { n: coin.coins }));
+    } else {
+      var lp = local(plus.regular);
+      setText("trialRenewal", t("renewPlus", { date: date, price: usd(plus.regular), local: lp ? ", ≈ " + lp : "" }));
+      setText("trialCta", t("ctaPlus"));
+    }
+  }
+
+  function emit(name, detail) { window.dispatchEvent(new CustomEvent(name, { detail: detail || {} })); }
+  function closeModal() { overlay.hidden = true; emit("aquipay:trial-close", {}); }
+
+  window.openTrialModal = function (data) {
+    ctx = data || {};
+    lang = TEXTS[ctx.lang] ? ctx.lang : "pt";
+    selected = "plus";
+    render();
+    overlay.hidden = false;
+    card.focus({ preventScroll: true });
+  };
+
+  plansEl.addEventListener("click", function (e) {
+    var option = e.target.closest("[data-plan]"); if (!option) return;
+    selected = option.getAttribute("data-plan"); applySelection();
+  });
+  plansEl.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var option = e.target.closest("[data-plan]"); if (!option) return;
+    e.preventDefault(); selected = option.getAttribute("data-plan"); applySelection();
+  });
+  document.getElementById("trialClose").addEventListener("click", closeModal);
+  document.getElementById("trialNotNow").addEventListener("click", closeModal);
+  document.getElementById("trialCta").addEventListener("click", function () { emit("aquipay:trial-choice", { choice: selected }); });
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) closeModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !overlay.hidden) closeModal(); });
+  window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.source !== "atpay-app") return;
+    if (e.data.type === "render-data") window.openTrialModal(e.data.data);
+  });
+  ["aquipay:trial-close", "aquipay:trial-choice"].forEach(function (name) {
+    window.addEventListener(name, function (e) { parent.postMessage({ source: "atpay-model", event: name, detail: e.detail || {} }, location.origin); });
+  });
+})();
+</script>
+</body>
+</html>
