@@ -543,7 +543,7 @@ if(p==='/api/admin/moderation/decide'&&m==='POST'){
   let content;try{content=JSON.parse(item.content_json||'{}')}catch{return err('Proposta pendente inválida.',409)}
   const listing=await env.DB.prepare('SELECT owner_id,currency FROM listings WHERE id=?').bind(content.listingId).first();
   if(!listing)return err('O anúncio associado já não existe; não foi possível aprovar.',409);
-  statements.push(env.DB.prepare("INSERT OR IGNORE INTO proposals(id,listing_id,sender_id,receiver_id,message,price_minor,currency,delivery_days) VALUES(?,?,?,?,?,?,?,?)").bind(item.id,content.listingId,item.owner_id,listing.owner_id,content.message,content.priceMinor??null,content.currency||listing.currency||'AOA',content.deliveryDays??null));
+  const conversationId=uid();statements.push(env.DB.prepare("INSERT OR IGNORE INTO proposals(id,listing_id,sender_id,receiver_id,message,price_minor,currency,delivery_days) VALUES(?,?,?,?,?,?,?,?)").bind(item.id,content.listingId,item.owner_id,listing.owner_id,content.message,content.priceMinor??null,content.currency||listing.currency||'AOA',content.deliveryDays??null));statements.push(env.DB.prepare('INSERT OR IGNORE INTO conversations(id,proposal_id,participant_a,participant_b) VALUES(?,?,?,?)').bind(conversationId,item.id,item.owner_id,listing.owner_id));statements.push(env.DB.prepare("INSERT INTO notifications(id,user_id,kind,title,body,data_json,created_at) VALUES(?,?,?,?,?,?,?)").bind(uid(),listing.owner_id,'proposal','Nova proposta', 'Uma proposta que aguardava revisão foi aprovada.',JSON.stringify({proposalId:item.id,conversationId}),now));
  }
  await env.DB.batch(statements);
  return out({ok:true,action,itemId,decisionId});
@@ -566,7 +566,8 @@ if(p==='/api/admin/moderation/appeals/resolve'&&m==='POST'){
 if(p==='/api/moderation/appeals'&&m==='GET'){
  const rows=await env.DB.prepare("SELECT id,decision_id,reason,status,resolution,created_at,resolved_at FROM moderation_appeals WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(me.id).all();
  const sanctions=await env.DB.prepare("SELECT id,sanction_type,reason,starts_at,ends_at,created_at FROM user_sanctions WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(me.id).all();
- return out({appeals:rows.results||[],sanctions:sanctions.results||[]});
+ const decisions=await env.DB.prepare("SELECT id,content_type,content_id,decision,category,reason,layer,created_at FROM moderation_decisions WHERE owner_id=? AND decision IN ('block','remove') ORDER BY created_at DESC LIMIT 50").bind(me.id).all();
+ return out({appeals:rows.results||[],sanctions:sanctions.results||[],decisions:decisions.results||[]});
 }
 if(p==='/api/moderation/appeals'&&m==='POST'){
  const b=await json(req,2000),decisionId=clean(b.decisionId,80),reason=clean(b.reason,1000);
