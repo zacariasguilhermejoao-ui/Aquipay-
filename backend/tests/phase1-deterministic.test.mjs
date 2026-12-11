@@ -9,7 +9,7 @@ const rules = [
   { category: 'adult', rule_type: 'domain', pattern: 'xvideos.com', decision: 'block' }
 ];
 
-function mockEnv({ duplicate = false } = {}) {
+function mockEnv({ duplicate = false, duplicateOwner = 'test-user' } = {}) {
   return {
     DB: {
       prepare(sql) {
@@ -17,8 +17,8 @@ function mockEnv({ duplicate = false } = {}) {
           return { all: async () => ({ results: rules }) };
         }
         return {
-          bind() {
-            return { first: async () => duplicate ? { found: 1 } : null };
+          bind(...values) {
+            return { first: async () => duplicate && values[0] === duplicateOwner ? { found: 1 } : null };
           }
         };
       }
@@ -60,6 +60,11 @@ test('texto duplicado publicado anteriormente fica em revisão', async () => {
   const result = await deterministicTextCheck(mockEnv({ duplicate: true }), 'test-user', 'listing', 'Oferta profissional');
   assert.equal(result.decision, 'review');
   assert.equal(result.category, 'spam');
+});
+
+test('texto idêntico de outra conta não é tratado como duplicado do autor original', async () => {
+  const result = await deterministicTextCheck(mockEnv({ duplicate: true, duplicateOwner: 'user-original' }), 'user-different', 'listing', 'Oferta profissional');
+  assert.equal(result.decision, 'publish');
 });
 
 test('Turnstile aceita apenas os hostnames autorizados, incluindo localhost do Capacitor', () => { assert.equal(isAllowedTurnstileHostname('localhost'), true); assert.equal(isAllowedTurnstileHostname('aquipay.isabstudio.dev'), true); assert.equal(isAllowedTurnstileHostname('api.aquipay.isabstudio.dev'), true); assert.equal(isAllowedTurnstileHostname('evil-localhost.example'), false); assert.equal(isAllowedTurnstileHostname('attacker.example'), false); assert.equal(isAllowedTurnstileHostname('LOCALHOST'), true); });

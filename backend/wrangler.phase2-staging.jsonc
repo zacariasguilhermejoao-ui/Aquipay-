@@ -1,0 +1,23 @@
+{
+  "name": "aquipay-api-phase2-staging",
+  "account_id": "c10f531586e5276df51d9412eebe4051",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-20",
+  "observability": { "enabled": true },
+  "vars": {
+    "APP_ORIGIN": "https://localhost",
+    "EXTRA_ORIGINS": "https://localhost,capacitor://localhost,http://localhost",
+    "ADMIN_EMAILS": "moderation-ci@aquipay.invalid",
+    "GOOGLE_PLAY_PACKAGE_NAME": "com.aquipay.isabstudio"
+  },
+  "ai": { "binding": "AI" },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "aquipay-phase1-e2e-20261210",
+    "database_id": "0ad943e9-dd78-4f4b-9890-9f3976d572f3"
+  }],
+  "r2_buckets": [{
+    "binding": "MEDIA",
+    "bucket_name": "aquipay-phase1-staging-20261210"
+  }]
+}

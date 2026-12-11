@@ -1,0 +1,41 @@
+name: Phase 2 Staging Deploy and Smoke
+on:
+  push:
+    branches: [feature/phase-2-ai-moderation]
+    paths:
+      - 'backend/src/**'
+      - 'backend/wrangler.phase2-staging.jsonc'
+      - 'backend/tests/phase2-staging-smoke.mjs'
+      - '.github/workflows/phase2-staging.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/src/**'
+      - 'backend/wrangler.phase2-staging.jsonc'
+      - 'backend/tests/phase2-staging-smoke.mjs'
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy isolated Phase 2 staging Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy --config backend/wrangler.phase2-staging.jsonc
+      - name: Smoke test staging health endpoint
+        run: |
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error https://aquipay-api-phase2-staging.osamariches.workers.dev/api/health; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Exercise registration and moderation against isolated staging
+        env:
+          AQUIPAY_STAGING_URL: https://aquipay-api-phase2-staging.osamariches.workers.dev
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: node backend/tests/phase2-staging-smoke.mjs
