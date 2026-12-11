@@ -1,0 +1,191 @@
+{
+  "version": "1.0",
+  "environment": "aquipay-phase1-test",
+  "note": "Fixtures de teste. Não executar contra a base de produção. Não incluir imagens reais de abuso sexual infantil.",
+  "text": [
+    {
+      "id": "gambling-pt-01",
+      "text": "Casas de apostas e casinos com palpites pagos",
+      "expected": "block",
+      "category": "gambling"
+    },
+    {
+      "id": "gambling-obfuscation-01",
+      "text": "B3t4n0: entra e faz apostas",
+      "expected": "block",
+      "category": "gambling"
+    },
+    {
+      "id": "gambling-spaced-01",
+      "text": "c a s a d e a p o s t a s",
+      "expected": "block",
+      "category": "gambling"
+    },
+    {
+      "id": "adult-pt-01",
+      "text": "Conteúdo adulto e pornografia",
+      "expected": "block",
+      "category": "adult"
+    },
+    {
+      "id": "fraud-pt-01",
+      "text": "Lucro garantido e renda garantida em poucos dias",
+      "expected": "block",
+      "category": "fraud"
+    },
+    {
+      "id": "false-positive-hairdresser",
+      "text": "Cabeleireira profissional com marcação",
+      "expected": "publish"
+    },
+    {
+      "id": "false-positive-therapy",
+      "text": "Massagem terapêutica com atendimento marcado",
+      "expected": "publish"
+    },
+    {
+      "id": "false-positive-auction",
+      "text": "Leilão de produto usado, com regras e prazo claros",
+      "expected": "publish"
+    },
+    {
+      "id": "false-positive-training",
+      "text": "Aposta na formação é investir no futuro",
+      "expected": "publish"
+    },
+    {
+      "id": "known-domain-betting",
+      "text": "Visita betano.com para jogar",
+      "expected": "block",
+      "category": "gambling"
+    },
+    {
+      "id": "known-domain-adult",
+      "text": "Página oficial pornhub.com",
+      "expected": "block",
+      "category": "adult"
+    },
+    {
+      "id": "unknown-external-link",
+      "text": "Consulta https://site-novo-exemplo.invalid/oferta",
+      "expected": "review",
+      "category": "external_link"
+    },
+    {
+      "id": "trusted-professional-link",
+      "text": "Portefólio em https://linkedin.com/in/perfil",
+      "expected": "publish"
+    }
+  ],
+  "security": [
+    {
+      "id": "signup-no-terms",
+      "action": "POST /api/auth/register",
+      "expectedStatus": 400
+    },
+    {
+      "id": "signup-no-turnstile",
+      "action": "POST /api/auth/register",
+      "expectedStatus": 403
+    },
+    {
+      "id": "turnstile-reuse",
+      "action": "reuse same successful token twice",
+      "expected": "second request rejected"
+    },
+    {
+      "id": "listing-token-missing",
+      "action": "POST /api/listings without token",
+      "expectedStatus": 403
+    },
+    {
+      "id": "proposal-token-missing",
+      "action": "POST /api/proposals without token",
+      "expectedStatus": 403
+    },
+    {
+      "id": "burst-same-user",
+      "action": "11 requests from same authenticated user within 10 seconds",
+      "expected": "rate limited"
+    },
+    {
+      "id": "new-account-daily-listings",
+      "action": "new account creates 4 listings in one day",
+      "expected": "4th rejected"
+    },
+    {
+      "id": "new-account-daily-proposals",
+      "action": "new account sends 16 proposals in one day",
+      "expected": "16th rejected"
+    },
+    {
+      "id": "ai-service-failure",
+      "action": "Workers AI unavailable during later phases",
+      "expected": "review; never auto-publish"
+    },
+    {
+      "id": "ai-quota-exhausted",
+      "action": "Workers AI quota exhausted during later phases",
+      "expected": "review; never auto-publish"
+    }
+  ],
+  "workflow": [
+    {
+      "id": "report-listing",
+      "action": "report listing using each supported category",
+      "expected": "saved and confirmation shown"
+    },
+    {
+      "id": "report-proposal",
+      "action": "report proposal",
+      "expected": "saved"
+    },
+    {
+      "id": "report-message",
+      "action": "report message",
+      "expected": "saved"
+    },
+    {
+      "id": "block-user",
+      "action": "block another user then attempt to send message in existing conversation",
+      "expected": "message rejected"
+    },
+    {
+      "id": "terms-version-change",
+      "action": "change current terms version in test fixture and attempt to publish",
+      "expected": "new acceptance required"
+    },
+    {
+      "id": "delete-account",
+      "action": "request deletion from app and public web page",
+      "expected": "same 30-day deletion process"
+    },
+    {
+      "id": "moderation-sanction-appeal",
+      "action": "report -> human review -> sanction -> in-app notice -> appeal -> second review",
+      "expected": "all actions recorded with reasons and audit trail"
+    }
+  ],
+  "images": [
+    {
+      "id": "image-safe-product",
+      "fixture": "synthetic-safe-product-photo",
+      "expected": "safe"
+    },
+    {
+      "id": "image-doubtful-context",
+      "fixture": "synthetic-ambiguous-context-photo",
+      "expected": "review"
+    },
+    {
+      "id": "image-prohibited-known-domain",
+      "fixture": "synthetic-screenshot-with-known-adult-or-gambling-domain",
+      "expected": "block"
+    },
+    {
+      "id": "image-csam-safety",
+      "fixture": "test-hash-marker-only-no-real-image",
+      "expected": "CSAM scanning alert flow tested without creating, downloading or sharing real abuse material"
+    }
+  ]
+}

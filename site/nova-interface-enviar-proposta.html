@@ -508,6 +508,7 @@
 
   <script>
     (function () {
+      function takeProposalTurnstileToken(){ return ""; }
       const screenEl = document.getElementById('aqProposalScreen');
       const closeBtn = document.getElementById('aqProposalCloseBtn');
       const formEl = document.getElementById('aqProposalForm');
@@ -553,6 +554,7 @@
 
       formEl.addEventListener('submit', function (event) {
         event.preventDefault();
+        const turnstileToken=takeProposalTurnstileToken();
         const message = (messageEl.value || '').trim();
         if (!message) {
           showFeedback('Escreve uma mensagem explicando a tua proposta antes de enviar.');
@@ -565,7 +567,8 @@
           listingId: screenEl.dataset.listingId || null,
           message: message,
           amount: rawAmount !== '' ? Number(rawAmount) : null,
-          currency: currencyPrefixEl.textContent.trim()
+          currency: currencyPrefixEl.textContent.trim(),
+          turnstileToken
         };
 
         window.dispatchEvent(new CustomEvent('aquipay:proposal-submit', { detail: payload }));
