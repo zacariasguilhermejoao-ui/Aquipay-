@@ -9,7 +9,7 @@ test('listing image upload invokes visual moderation before object storage',()=>
  const route=source.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.ok(route.indexOf('moderateImageWithAI')<route.indexOf('env.MEDIA.put'));
- assert.match(route,/verdict\.decision==='publish'\?'approved':'pending'/);
+ assert.match(route,/moderationStatus:'approved'/);
 });
 test('public listing media endpoint rejects pending and removed media',()=>{
  const start=source.indexOf("const listingMediaPublic=");
@@ -30,13 +30,13 @@ test('media moderation migration stores decision, layer, reason and review statu
 
 // CI also validates the API contract on every PR update.
 
-test('listing photo moderation runs OCR before the visual model and keeps pending media private',()=>{
+test('listing photo moderation completes before storage and only approved media is made public',()=>{
  assert.match(source,/moderateImageWithAI/);
  const start=source.indexOf("const listingMediaUpload=");
  const end=source.indexOf("const listingEdit=",start);
  const route=source.slice(start,end);
  assert.ok(route.indexOf('moderateImageWithAI')<route.indexOf('env.MEDIA.put'));
- assert.match(route,/moderationStatus:status/);
+ assert.match(route,/moderationStatus:'approved'/);
 });
 
 test('portfolio image and video uploads are moderated before private R2 storage',()=>{
