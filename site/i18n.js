@@ -10,6 +10,23 @@ const GOOGLE_LOCALES = { pt: 'pt-PT', en: 'en', fr: 'fr', zh: 'zh-CN' };
 let LANG = 'pt';
 
 const DICT = [
+  ['Abrir conversa', 'Open chat', 'Ouvrir la discussion', '打开对话'],
+  ['Em negociação', 'In negotiation', 'En négociation', '洽谈中'],
+  ['Cliente', 'Client', 'Client', '客户'],
+  ['Profissional', 'Professional', 'Professionnel', '专业人士'],
+  ['O teu valor', 'Your price', 'Votre prix', '你的报价'],
+  ['Valor', 'Price', 'Montant', '金额'],
+  ['Data', 'Date', 'Date', '日期'],
+  ['Custo', 'Cost', 'Coût', '费用'],
+  ['Grátis', 'Free', 'Gratuit', '免费'],
+  ['Proposta', 'Proposal', 'Proposition', '提案'],
+  ['Negociação', 'Negotiation', 'Négociation', '洽谈'],
+  ['Concluído', 'Completed', 'Terminé', '已完成'],
+  ['Andamento', 'Progress', 'Avancement', '进度'],
+  ['Ativo', 'Active', 'Actif', '进行中'],
+  ['Encerrado', 'Closed', 'Clôturé', '已关闭'],
+  ['Preço', 'Price', 'Prix', '价格'],
+  ['Confirmar conclusão', 'Confirm completion', 'Confirmer la fin', '确认完成'],
   ['Propostas', 'Proposals', 'Propositions', '提案'],
   ['Contratos', 'Contracts', 'Contrats', '合同'],
   ['Anúncios', 'Listings', 'Annonces', '发布'],
