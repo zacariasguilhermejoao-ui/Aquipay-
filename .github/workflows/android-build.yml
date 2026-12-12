@@ -63,6 +63,7 @@ jobs:
       - name: Validate JavaScript syntax
         run: |
           node --check site/app.js
+          node --test backend/tests/phase4-billing-hardening.test.mjs
           node --input-type=module --check < backend/src/index.js
           node --input-type=module --check < backend/src/mcp.js
           node --input-type=module --check < backend/src/oauth.js
