@@ -839,9 +839,8 @@
         if (isNativeAppFrame()) return "";
         const token = registrationTurnstileToken;
         registrationTurnstileToken = "";
-        if (window.turnstile && registrationWidgetId !== null) {
-          try { window.turnstile.reset(registrationWidgetId); } catch {}
-        }
+        // Não reiniciar o desafio antes de a autenticação Google terminar.
+        // O token é de utilização única e o servidor valida-o no fluxo de criação da conta.
         return token;
       }
 
@@ -1213,7 +1212,13 @@
             el.setAttribute("aria-busy", loading ? "true" : "false");
           });
           const feedback = document.getElementById(active === "viewRegister" ? "regLegalError" : "authFeedback");
-          if (feedback && Object.prototype.hasOwnProperty.call(event.data,"error")) feedback.textContent = String(event.data.error || "");
+          if (feedback && Object.prototype.hasOwnProperty.call(event.data,"error")) {
+            feedback.textContent = String(event.data.error || "");
+            if (active === "viewRegister" && event.data.error && window.turnstile && registrationWidgetId !== null) {
+              registrationTurnstileToken = "";
+              try { window.turnstile.reset(registrationWidgetId); } catch {}
+            }
+          }
         }
       });
     })();
