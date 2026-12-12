@@ -425,6 +425,8 @@
           close: "Fechar",
           titleProposal: "Continue a negociar com o @Pay",
           titleListing: "Continue a anunciar com o @Pay",
+          titleAuction: "Continua a criar leilões com o @Pay",
+          subAuction: "Já criaste o teu produto em leilão de hoje (1 de 1). Podes criar outro amanhã ou ativar o plano Start ou Plus para criar leilões sem este limite diário.",
           subDay: "Atingiste o teu limite gratuito de hoje ({used} de {max} candidaturas). As tuas ações gratuitas voltam às <strong>{when}</strong>, ou continua agora sem interrupções.",
           subMonth: "Atingiste o teu limite gratuito deste mês ({used} de {max} anúncios). As tuas ações gratuitas voltam a <strong>{when}</strong>, ou continua agora sem interrupções.",
           b1: "Candidaturas ilimitadas, sem limite diário",
@@ -462,6 +464,8 @@
           close: "Close",
           titleProposal: "Keep negotiating with @Pay",
           titleListing: "Keep advertising with @Pay",
+          titleAuction: "Keep creating auctions with @Pay",
+          subAuction: "You have already created your one free auction for today. You can create another tomorrow or upgrade to Start or Plus for auctions without this daily limit.",
           subDay: "You have reached your free limit for today ({used} of {max} applications). Your free actions come back at <strong>{when}</strong>, or keep going now without interruptions.",
           subMonth: "You have reached your free limit for this month ({used} of {max} listings). Your free actions come back on <strong>{when}</strong>, or keep going now without interruptions.",
           b1: "Unlimited applications, no daily limit",
@@ -653,13 +657,14 @@
         var plans = ctx.plans || {};
         var start = plans.start, plus = plans.plus;
         var listing = ctx.kind === "listing";
+        var auctionDaily = ctx.auctionDaily === true;
         var cost = Number(ctx.costCoins) || 0;
         var balance = Number(ctx.balance) || 0;
 
         document.documentElement.lang = lang;
         document.getElementById("limiteClose").setAttribute("aria-label", t("close"));
-        titleEl.textContent = stripTags(t(listing ? "titleListing" : "titleProposal"));
-        subtitleEl.innerHTML = t(listing ? "subMonth" : "subDay", { used: ctx.used, max: ctx.max, when: whenText() });
+        titleEl.textContent = stripTags(t(auctionDaily ? "titleAuction" : listing ? "titleListing" : "titleProposal"));
+        subtitleEl.innerHTML = auctionDaily ? t("subAuction") : t(listing ? "subMonth" : "subDay", { used: ctx.used, max: ctx.max, when: whenText() });
         document.getElementById("limiteB1").textContent = t("b1");
         document.getElementById("limiteB2").textContent = t("b2");
         document.getElementById("limiteB3").textContent = t("b3");
