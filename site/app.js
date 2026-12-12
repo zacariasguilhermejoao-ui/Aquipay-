@@ -168,8 +168,8 @@ async function placeAuctionBid(el){
  const listingId=el.dataset.id,amount=Number($('auctionBidAmount')?.value),hideName=!!$('auctionHideName')?.checked;
  if(!Number.isFinite(amount)||amount<=0)return toast('Indica um valor válido para o lance.');
  el.disabled=true;
- try{await api('/api/auctions/'+encodeURIComponent(listingId)+'/bids',{method:'POST',body:JSON.stringify({amountMinor:Math.round(amount*100),hideName})});toast('Lance registado.');await openAuctionSheet(listingId)}
- catch(e){el.disabled=false;toast(e.message||'Não foi possível registar o lance.')}
+ try{await api('/api/auctions/'+encodeURIComponent(listingId)+'/bids',{method:'POST',body:JSON.stringify({amountMinor:Math.round(amount*100),hideName})});toast('Lance registado.');refreshData().catch(()=>{});await openAuctionSheet(listingId)}
+ catch(e){el.disabled=false;toast(e.message||'Não foi possível registar o lance.');if(e.code==='bid_not_high_enough'||e.code==='auction_ended')await openAuctionSheet(listingId)}
 }
 async function chooseAuctionBid(el){
  const listingId=el.dataset.listingId,bidId=el.dataset.bidId;
