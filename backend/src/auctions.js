@@ -10,7 +10,7 @@ export async function createAuctionForListing(env, sellerId, listingId, auction)
   const startPriceMinor = Number(auction.startPriceMinor);
   const currency = clean(auction.currency, 3).toUpperCase();
   const durationDays = Number(auction.durationDays);
-  if (!Number.isSafeInteger(startPriceMinor) || startPriceMinor <= 0 || !/^[A-Z]{3}$/.test(currency) || !Number.isInteger(durationDays) || durationDays < 1 || durationDays > 365) {
+  if (!Number.isSafeInteger(startPriceMinor) || startPriceMinor <= 0 || !/^[A-Z]{3}$/.test(currency) || !Number.isSafeInteger(durationDays) || durationDays < 1 || !Number.isFinite(Date.now() + durationDays * 86400000) || Number.isNaN(new Date(Date.now() + durationDays * 86400000).getTime())) {
     return { ok: false, response: err("Dados do leilão inválidos. Confirma o valor, a moeda e a duração.", 400, "invalid_auction") };
   }
   const listing = await env.DB.prepare("SELECT id, kind, owner_id FROM listings WHERE id=? AND owner_id=? AND status='active'").bind(listingId, sellerId).first();
