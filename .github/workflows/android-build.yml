@@ -506,7 +506,7 @@ jobs:
           print("Configured minSdkVersion=24, compileSdkVersion=36, targetSdkVersion=36, Android Gradle Plugin 8.9.1 and Gradle 8.11.1.")
           PY
 
-      - name: Set @Pay release version (40 / 1.0.40)
+      - name: Set @Pay release version (41 / 1.0.41)
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -517,15 +517,15 @@ jobs:
               raise SystemExit("android/app/build.gradle was not generated")
           source = gradle.read_text(encoding="utf-8")
           patterns = [
-              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>40\g<2>", "versionCode"),
-              (r'(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?)$', r'\g<1>"1.0.40"\g<2>', "versionName"),
+              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>41\g<2>", "versionCode"),
+              (r'(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?)$', r'\g<1>"1.0.41"\g<2>', "versionName"),
           ]
           for pattern, replacement, label in patterns:
               source, count = re.subn(pattern, replacement, source)
               if count != 1:
                   raise SystemExit(f"Expected exactly one {label} setting in android/app/build.gradle; found {count}.")
           gradle.write_text(source, encoding="utf-8")
-          print("@Pay Android version set to versionCode 40 and versionName 1.0.40.")
+          print("@Pay Android version set to versionCode 41 and versionName 1.0.41.")
           PY
 
       - name: Resolve AndroidX Browser dependency conflict
@@ -733,6 +733,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: aquipay-debug-apk
+          overwrite: true
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 14
           if-no-files-found: ignore
@@ -741,6 +742,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: aquipay-release-apk
+          overwrite: true
           path: android/app/build/outputs/apk/release/*.apk
           retention-days: 30
           if-no-files-found: ignore
@@ -749,6 +751,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: aquipay-release-aab
+          overwrite: true
           path: android/app/build/outputs/bundle/release/*.aab
           retention-days: 30
           if-no-files-found: ignore
