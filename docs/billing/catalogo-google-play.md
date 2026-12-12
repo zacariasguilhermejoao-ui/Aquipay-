@@ -25,10 +25,10 @@ Os IDs seguem o formato `aquipay_coins_<quantidade>`. São produtos de compra ú
 
 | Plano | Product ID | Base plan ID | Offer ID | Preço / condição | Renovação |
 |---|---|---|---|---|---|
-| @Pay Plus | `apay_plus` | `monthly` | `plus_welcome_free` | 1 mês grátis; depois US$ 20/mês | Automática, mensal |
-| @Pay Start | `apay_start` | `start_monthly` | `start_welcome_2` | US$ 2 no primeiro mês; depois US$ 8/mês | Automática, mensal |
+| @Pay Plus | `apay_plus` | `monthly` | `plus-welcome-free` | 1 mês grátis; depois US$ 20/mês | Automática, mensal |
+| @Pay Start | `apay_start` | `start-monthly` | `start-welcome-2` | US$ 2 no primeiro mês; depois US$ 8/mês | Automática, mensal |
 
-O @Pay Plus mantém o mesmo produto `apay_plus`, o base plan `monthly` e o preço base de US$ 20/mês. A oferta `plus_welcome_free` concede um mês gratuito a novos subscritores elegíveis; depois renova a US$ 20/mês. O Start mantém a oferta `start_welcome_2`: US$ 2 no primeiro mês e US$ 8/mês nas renovações. A aplicação exige o token da oferta correspondente e não inicia uma compra sem a condição promocional anunciada.
+O @Pay Plus mantém o mesmo produto `apay_plus`, o base plan `monthly` e o preço base de US$ 20/mês. A oferta `plus-welcome-free` concede um mês gratuito a novos subscritores elegíveis; depois renova a US$ 20/mês. O Start mantém a oferta `start-welcome-2`: US$ 2 no primeiro mês e US$ 8/mês nas renovações. A aplicação exige o token da oferta correspondente e não inicia uma compra sem a condição promocional anunciada.
 
 ## 3. Regras de manutenção
 
@@ -49,8 +49,8 @@ O @Pay Plus mantém o mesmo produto `apay_plus`, o base plan `monthly` e o preç
 - [ ] Confirmar preços base e preços regionais de cada pacote.
 - [ ] Confirmar título, descrição, estado e regiões de disponibilidade.
 - [ ] Confirmar que os pacotes de créditos são consumíveis, se compras repetidas forem pretendidas.
-- [ ] Confirmar @Pay Plus: `apay_plus` / `monthly` / oferta `plus_welcome_free` (1 mês grátis) / US$ 20 por mês nas renovações.
-- [ ] Confirmar @Pay Start: `apay_start` / `start_monthly` / `start_welcome_2`, com US$ 2 no primeiro mês e US$ 8 nos seguintes.
+- [ ] Confirmar @Pay Plus: `apay_plus` / `monthly` / oferta `plus-welcome-free` (1 mês grátis) / US$ 20 por mês nas renovações.
+- [ ] Confirmar @Pay Start: `apay_start` / `start-monthly` / `start-welcome-2`, com US$ 2 no primeiro mês e US$ 8 nos seguintes.
 - [ ] Verificar que o Android e o backend usam os mesmos identificadores.
 - [ ] Fazer a verificação sem alterar a disponibilidade pública nem mover a aplicação de produção.
 
@@ -59,6 +59,6 @@ O @Pay Plus mantém o mesmo produto `apay_plus`, o base plan `monthly` e o preç
 | Data | Alteração | Estado |
 |---|---|---|
 | 2026-12-06 | Registado preço pretendido de US$ 0,50 para `aquipay_coins_5`. | Decisão do responsável; confirmar publicação na Play Console. |
-| 2026-12-10 | Adicionada a oferta `plus_welcome_free`: 1 mês gratuito no Plus, depois US$ 20/mês. | Requer configuração e validação no Play Console. |
+| 2026-12-10 | Adicionada a oferta `plus-welcome-free`: 1 mês gratuito no Plus, depois US$ 20/mês. | Requer configuração e validação no Play Console. |
 | 2026-12-10 | Regra de moedas nas ações extra (sem alterar IDs): proposta extra = 5 moedas, anúncio extra = 10 moedas, só depois do limite gratuito (5/dia, 10/mês). Ecrã de limite mostra Start, Plus e moedas. | Implementado no código; nenhum ID de produto alterado. |
 | 2026-12-11 | Limites do plano gratuito passam a 2 propostas/dia e 3 anúncios/mês (constantes em `backend/src/free-limits.mjs`). Novo modal semanal (Plus 1.º mês grátis, Start e pacote de 5 moedas), sem alterar IDs. | Implementado no código; nenhum ID de produto alterado. |
