@@ -522,7 +522,6 @@ jobs:
               if count != 1:
                   raise SystemExit(f"Expected exactly one {label} setting in android/app/build.gradle; found {count}.")
           gradle.write_text(source, encoding="utf-8")
-              (r'(?m)^(\s*versionName\s*=?\s*).+$', r'\g<1>"1.0.39"', "versionName"),
           PY
 
       - name: Resolve AndroidX Browser dependency conflict
