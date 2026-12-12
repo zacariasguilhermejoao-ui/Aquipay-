@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feature/phase-1-safety
+      - 'fix/**'
     tags:
       - 'v*'
 
