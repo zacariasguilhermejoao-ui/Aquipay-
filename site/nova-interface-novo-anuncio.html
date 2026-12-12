@@ -792,7 +792,15 @@
       const auctionDuration = document.getElementById("auctionDuration");
       auctionEnabled.addEventListener("change", () => {
         auctionFields.hidden = !auctionEnabled.checked;
+        document.getElementById("auctionStartPrice").required = auctionEnabled.checked;
         if (auctionEnabled.checked) document.getElementById("selectTipoAnuncio").value = "product";
+      });
+      document.getElementById("selectTipoAnuncio").addEventListener("change", () => {
+        if (document.getElementById("selectTipoAnuncio").value !== "product" && auctionEnabled.checked) {
+          auctionEnabled.checked = false;
+          auctionFields.hidden = true;
+          document.getElementById("auctionStartPrice").required = false;
+        }
       });
 
       selectPais.addEventListener("change", () => {
