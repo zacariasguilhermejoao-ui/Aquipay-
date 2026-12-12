@@ -97,9 +97,13 @@ export async function handleAuctionRequest(req, env, me) {
       return err("O tempo do leilão terminou. Aguarda a escolha do vendedor.", 409, "auction_ended");
     }
     const bidId = uid();
-    const result = await env.DB.prepare("INSERT INTO auction_bids(id,listing_id,bidder_id,amount_minor,currency,hide_name) SELECT ?,a.listing_id,?,?,a.currency,? FROM auctions a WHERE a.listing_id=? AND a.status='active' AND a.ends_at>? AND a.seller_id<>? AND ?>COALESCE((SELECT MAX(b.amount_minor) FROM auction_bids b WHERE b.listing_id=a.listing_id),a.start_price_minor)")
-      .bind(bidId, me.id, amountMinor, body.hideName ? 1 : 0, listingId, now, me.id, amountMinor).run();
-    if (Number(result?.meta?.changes || 0) !== 1) return err("O lance tem de ser superior ao valor mais alto atual. Atualiza o leilão e tenta novamente.", 409, "bid_not_high_enough");
+    const result = await env.DB.prepare("INSERT INTO auction_bids(id,listing_id,bidder_id,amount_minor,currency,hide_name) SELECT ?,a.listing_id,?,?,a.currency,? FROM auctions a WHERE a.listing_id=? AND a.status='active' AND a.ends_at>strftime('%Y-%m-%dT%H:%M:%fZ','now') AND a.seller_id<>? AND ?>COALESCE((SELECT MAX(b.amount_minor) FROM auction_bids b WHERE b.listing_id=a.listing_id),a.start_price_minor)")
+      .bind(bidId, me.id, amountMinor, body.hideName ? 1 : 0, listingId, me.id, amountMinor).run();
+    if (Number(result?.meta?.changes || 0) !== 1) {
+      const latest = await env.DB.prepare("SELECT status,ends_at FROM auctions WHERE listing_id=?").bind(listingId).first();
+      if (!latest || latest.status !== "active" || latest.ends_at <= new Date().toISOString()) return err("O tempo do leilão terminou. Aguarda a escolha do vendedor.", 409, "auction_ended");
+      return err("O lance tem de ser superior ao valor mais alto atual. Atualiza o leilão e tenta novamente.", 409, "bid_not_high_enough");
+    }
     return out({ ok: true, bidId, amountMinor, createdAt: now }, 201);
   }
   if (method === "POST" && action === "choose") {
