@@ -1,4 +1,4 @@
-# Production deployment requested 2026-12-10; workflow logic unchanged.
+# Production deployment requested 2026-12-12; workflow logic unchanged.
 name: Deploy Aquipay site to Cloudflare
 # @Pay release 1.0.30: restore scrolling on accessibility screen
 
