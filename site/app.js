@@ -203,7 +203,7 @@ async function completeCloudLogin(cloud,isGoogle=false){const email=String(cloud
 
 function renderNovaAuth(root,viewId){
  const hidden='<div hidden aria-hidden="true"><input id="le"><input id="lp"><input id="rn"><input id="re"><input id="rp"><input id="rprof"><input id="rskills"><textarea id="redu"></textarea><p id="err"></p><div id="gbtn"></div></div>';
- root.innerHTML='<iframe id="novaAuthFrame" title="Autenticação @Pay" src="nova-interface-auth.html" style="display:block;width:100%;height:var(--vvh,100dvh);min-height:0;border:0;background:#F6F8FB"></iframe>'+hidden;
+ root.innerHTML='<iframe id="novaAuthFrame" title="Autenticação @Pay" src="/nova-interface-auth.html?v=20261212-auth2" style="display:block;width:100%;height:var(--vvh,100dvh);min-height:0;border:0;background:#F6F8FB"></iframe>'+hidden;
  const frame=root.querySelector('#novaAuthFrame');frame.addEventListener('load',()=>{try{frame.contentWindow.postMessage({source:'atpay-app',type:'show-view',viewId},location.origin)}catch{}} ,{once:true});
 }
 function renderNovaRecovery(root){
