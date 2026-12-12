@@ -766,5 +766,5 @@ jobs:
           name: aquipay-release-aab
           overwrite: true
           path: android/app/build/outputs/bundle/release/*.aab
-          retention-days: 30
+          retention-days: 7
           if-no-files-found: ignore
