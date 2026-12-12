@@ -119,6 +119,8 @@ async function incrementDailyAction(env,userId,action){
  await env.DB.prepare('INSERT INTO daily_action_counters(user_id,action,day,count) VALUES(?,?,?,1) ON CONFLICT(user_id,action,day) DO UPDATE SET count=count+1').bind(userId,action,day).run();
 }
 const b64d=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+// Aceita o cliente do site (GOOGLE_EXTRA_CLIENT_IDS) e o da app Android (segredo GOOGLE_CLIENT_ID).
+const googleAudiences=env=>[env.GOOGLE_CLIENT_ID,env.GOOGLE_EXTRA_CLIENT_IDS].filter(Boolean).join(',');
 async function googleClaims(cred,clientId){
   const parts=String(cred).split('.');if(parts.length!==3)throw Error('jwt');
   const header=JSON.parse(new TextDecoder().decode(b64d(parts[0]))),c=JSON.parse(new TextDecoder().decode(b64d(parts[1])));
@@ -134,7 +136,7 @@ async function googleAuth(req,env){
   if(!env.GOOGLE_CLIENT_ID)return err('O início de sessão com Google ainda não está configurado.',503);
   const rl=await limited(req,env,'google',20,900);if(rl)return rl;
   const b=await json(req,8000);let c;
-  try{c=await googleClaims(typeof b.credential==='string'?b.credential:'',env.GOOGLE_CLIENT_ID)}catch{return err('Credencial Google inválida.',401)}
+  try{c=await googleClaims(typeof b.credential==='string'?b.credential:'',googleAudiences(env))}catch{return err('Credencial Google inválida.',401)}
   const email=String(c.email||'').toLowerCase();
   if(c.email_verified!==true&&c.email_verified!=='true'||!emailOk(email))return err('O email da conta Google não está verificado.',403);
   let u=await env.DB.prepare('SELECT id,name,email,status,deletion_requested_at,deletion_due_at FROM users WHERE google_sub=?').bind(c.sub).first(),created=false;
@@ -400,7 +402,7 @@ const avatarPublic=p.match(/^\/api\/avatars\/([\w-]+)$/);if(avatarPublic&&m==='G
   const b=await json(req,9000);let x=null;
   if(typeof b.credential==='string'&&b.credential){
     if(!env.GOOGLE_CLIENT_ID)return err('O início de sessão com Google não está configurado.',503);
-    let c;try{c=await googleClaims(b.credential,env.GOOGLE_CLIENT_ID)}catch{return err('Credencial Google inválida.',401)}
+    let c;try{c=await googleClaims(b.credential,googleAudiences(env))}catch{return err('Credencial Google inválida.',401)}
     const email=String(c.email||'').toLowerCase();if(c.email_verified!==true&&c.email_verified!=='true'||!emailOk(email))return err('Email Google não verificado.',403);
     x=await env.DB.prepare('SELECT id,name,email,status,deletion_requested_at,deletion_due_at,totp_enabled,totp_secret,totp_recovery_hashes FROM users WHERE google_sub=? OR email=?').bind(c.sub,email).first();
     if(x&&x.status==='active')await env.DB.prepare('UPDATE users SET google_sub=COALESCE(google_sub,?) WHERE id=?').bind(c.sub,x.id).run();
@@ -902,7 +904,7 @@ if(p==='/api/usage'&&m==='GET'){const [subscription,dayStart,monthStart]=await P
  }
  if(p==='/api/security/totp/setup'&&m==='POST'){
   const rl=await limited(req,env,'totp_setup',5,3600);if(rl)return rl;
-  try{const b=await json(req,10000),u=await env.DB.prepare('SELECT email,password_hash,password_salt,google_sub,totp_enabled FROM users WHERE id=?').bind(me.id).first();if(!env.TOTP_ENCRYPTION_KEY)return err('A proteção criptográfica do autenticador ainda não está configurada no servidor.',503);if(u?.totp_enabled)return err('A verificação em dois passos já está ativa.',409);if(u?.google_sub){let claims;try{claims=await googleClaims(clean(b.googleCredential,8000),env.GOOGLE_CLIENT_ID)}catch{return err('Confirma novamente a tua conta Google.',403)}if(claims.sub!==u.google_sub||String(claims.email||'').toLowerCase()!==u.email)return err('A confirmação Google não corresponde a esta conta.',403)}else{const currentPassword=typeof b.currentPassword==='string'?b.currentPassword:'';if(!currentPassword||await passHash(currentPassword,u.password_salt)!==u.password_hash)return err('Palavra-passe atual incorreta.',403)}const secret=base32Encode(crypto.getRandomValues(new Uint8Array(20))),encrypted=await encryptTotpSecret(secret,env);await env.DB.prepare('UPDATE users SET totp_pending_secret=?,totp_pending_expires=? WHERE id=?').bind(encrypted,new Date(Date.now()+10*60000).toISOString(),me.id).run();const label=encodeURIComponent('AquiPay:'+u.email),issuer=encodeURIComponent('AquiPay');return out({secret,otpauthUri:'otpauth://totp/'+label+'?secret='+secret+'&issuer='+issuer+'&algorithm=SHA1&digits=6&period=30',expiresIn:600})}catch(e){console.error('TOTP setup',e);return err('Não foi possível preparar o autenticador.',503)}
+  try{const b=await json(req,10000),u=await env.DB.prepare('SELECT email,password_hash,password_salt,google_sub,totp_enabled FROM users WHERE id=?').bind(me.id).first();if(!env.TOTP_ENCRYPTION_KEY)return err('A proteção criptográfica do autenticador ainda não está configurada no servidor.',503);if(u?.totp_enabled)return err('A verificação em dois passos já está ativa.',409);if(u?.google_sub){let claims;try{claims=await googleClaims(clean(b.googleCredential,8000),googleAudiences(env))}catch{return err('Confirma novamente a tua conta Google.',403)}if(claims.sub!==u.google_sub||String(claims.email||'').toLowerCase()!==u.email)return err('A confirmação Google não corresponde a esta conta.',403)}else{const currentPassword=typeof b.currentPassword==='string'?b.currentPassword:'';if(!currentPassword||await passHash(currentPassword,u.password_salt)!==u.password_hash)return err('Palavra-passe atual incorreta.',403)}const secret=base32Encode(crypto.getRandomValues(new Uint8Array(20))),encrypted=await encryptTotpSecret(secret,env);await env.DB.prepare('UPDATE users SET totp_pending_secret=?,totp_pending_expires=? WHERE id=?').bind(encrypted,new Date(Date.now()+10*60000).toISOString(),me.id).run();const label=encodeURIComponent('AquiPay:'+u.email),issuer=encodeURIComponent('AquiPay');return out({secret,otpauthUri:'otpauth://totp/'+label+'?secret='+secret+'&issuer='+issuer+'&algorithm=SHA1&digits=6&period=30',expiresIn:600})}catch(e){console.error('TOTP setup',e);return err('Não foi possível preparar o autenticador.',503)}
  }
  if(p==='/api/security/totp/enable'&&m==='POST'){
   const rl=await limited(req,env,'totp_enable',8,900);if(rl)return rl;
