@@ -937,7 +937,7 @@
           auctionCurrency.value = data.currencyCode || auctionCurrency.options[0]?.value || "AOA";
         }
         if (typeof data.canLongAuction === "boolean") {
-          auctionDuration.max = data.canLongAuction ? "365" : "2";
+          if (data.canLongAuction) auctionDuration.removeAttribute("max"); else auctionDuration.max = "2";
           document.getElementById("auctionDurationHint").textContent = data.canLongAuction ? "Planos Start e Plus: podes escolher mais de 2 dias." : "No plano Free, podes escolher 1 ou 2 dias.";
           if (!data.canLongAuction && Number(auctionDuration.value) > 2) auctionDuration.value = "2";
         }
