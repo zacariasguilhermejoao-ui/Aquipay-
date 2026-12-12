@@ -73,7 +73,7 @@ export async function handleGooglePlayBilling(req,env,me){
  const isStart=type==="start";
  // IDs canónicos sincronizados com site/js/purchases.js e com o Play Console.
  const subscriptionProduct=isStart?"apay_start":"apay_plus";
- const canonicalBasePlans=isStart?["start_monthly"]:["monthly"];
+ const canonicalBasePlans=isStart?["start-monthly"]:["monthly"];
  let legacyProducts=[];try{legacyProducts=JSON.parse(env.GOOGLE_PLAY_PLUS_LEGACY_PRODUCT_IDS||'["aquipay_plus_monthly"]')}catch{}
  const isLegacy=!isStart&&Array.isArray(legacyProducts)&&legacyProducts.includes(productId);
  const allowedBasePlans=isLegacy?["monthly"]:canonicalBasePlans;
