@@ -54,7 +54,7 @@ test('scripts do formulário de publicação têm sintaxe válida e incluem a op
   assert.match(createUi, /id="auctionStartPrice"/);
   assert.match(createUi, /id="auctionCurrency"/);
   assert.match(createUi, /durationDays: Number\(auctionDuration\.value\)/);
-  for (const [, source] of createUi.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)) {
+  for (const [, source] of createUi.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)) {
     if (source.trim()) new vm.Script(source, { filename: 'nova-interface-novo-anuncio.html' });
   }
   new vm.Script(app, { filename: 'site/app.js' });
