@@ -1,12 +1,15 @@
-# Production deployment requested 2026-12-10; workflow logic unchanged.
+# Production deployment requested 2026-12-10; auction regression checks run before production deployment.
 name: Deploy AquiPay API to Cloudflare
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     paths:
       - "backend/src/**"
+      - "backend/migrations/**"
       - "backend/wrangler.jsonc"
       - ".github/workflows/deploy-api.yml"
 
@@ -28,8 +31,13 @@ jobs:
           node --input-type=module --check < backend/src/auctions.js
           node --input-type=module --check < backend/src/mcp.js
           node --input-type=module --check < backend/src/oauth.js
+          node --check site/app.js
 
-      - name: Run auction integration tests\n        run: node --test backend/tests/auctions.test.mjs\n\n      - name: Deploy AquiPay API Worker
+      - name: Run auction integration tests
+        run: node --test backend/tests/auctions.test.mjs
+
+      - name: Deploy AquiPay API Worker
+        if: github.event_name != 'pull_request'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx --yes wrangler@4 deploy --config backend/wrangler.jsonc
