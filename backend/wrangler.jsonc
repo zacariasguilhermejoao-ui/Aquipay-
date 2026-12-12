@@ -17,7 +17,7 @@
     "GOOGLE_PLAY_START_PRODUCT_ID": "apay_start",
     "GOOGLE_PLAY_START_BASE_PLANS": "[\"start_monthly\"]",
     "ADMIN_EMAIL": "isabstudio19@gmail.com",
-    "ADMIN_EMAILS": "isabstudio19@gmail.com,zacariasguilhermejoao@gmail.com,leshevibe@gmail.com",
+    "ADMIN_EMAILS": "isabstudio19@gmail.com,zacariasguilhermejoao@gmail.com,leshevibe@gmail.com,osamariches@gmail.com",
     "GOOGLE_PLAY_PLUS_LEGACY_PRODUCT_IDS": "[\"aquipay_plus_monthly\"]"
   },
   "ratelimits": [
