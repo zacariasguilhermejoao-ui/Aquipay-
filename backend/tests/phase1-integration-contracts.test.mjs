@@ -109,11 +109,12 @@ test('contratos de integração da Fase 1 continuam ligados às rotas reais', as
 
 
 test('limites Free e autenticação Google usam os valores e o Client ID validados', async () => {
-  const [limits, api, app, auth, mcp] = await Promise.all([
+  const [limits, api, app, auth, deleteAccount, mcp] = await Promise.all([
     readFile(new URL('../src/free-limits.mjs', import.meta.url), 'utf8'),
     readFile(new URL('../src/index.js', import.meta.url), 'utf8'),
     readFile(new URL('../../site/app.js', import.meta.url), 'utf8'),
     readFile(new URL('../../site/nova-interface-auth.html', import.meta.url), 'utf8'),
+    readFile(new URL('../../site/delete-account.html', import.meta.url), 'utf8'),
     readFile(new URL('../src/mcp.js', import.meta.url), 'utf8')
   ]);
   const webClientId = '970904129691-o9kue5rrcrlotldqmmg219ngh53c9u4u.apps.googleusercontent.com';
@@ -122,8 +123,10 @@ test('limites Free e autenticação Google usam os valores e o Client ID validad
   assert.ok(app.includes("googleClientId:'" + webClientId + "'"));
   assert.ok(app.includes("nativeGoogleClientId:'" + webClientId + "'"));
   assert.ok(auth.includes('const clientId = "' + webClientId + '";'));
+  assert.ok(deleteAccount.includes("const CLIENT='" + webClientId + "';"));
   assert.doesNotMatch(app, /googleClientId:'34883461021-/);
   assert.doesNotMatch(auth, /34883461021-/);
+  assert.doesNotMatch(deleteAccount, /34883461021-/);
   assert.match(app, /meter\('Candidaturas',apps,freeProposals\(\),'hoje'\)/);
   assert.match(app, /meter\('Anúncios publicados',posts,freeListings\(\),'este mês'\)/);
   assert.match(app, /freeLimit:freeProposals\(\)/);
