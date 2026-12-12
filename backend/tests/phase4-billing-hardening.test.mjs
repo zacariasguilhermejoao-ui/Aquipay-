@@ -30,3 +30,23 @@ test('Start purchase entry points pass the canonical Google Play base-plan ID', 
   assert.match(app, /\{id:'start-monthly',action:'checkoutStart',name:'@Pay Start'/);
   assert.doesNotMatch(app, /checkoutStart\(\{dataset:\{id:'start_monthly'/);
 });
+
+test('coin purchase events parse the complete package suffix without prefix collisions', () => {
+  assert.ok(app.includes('sku.match(/(?:^|_)(650|240|110|50|10|5)$/)'));
+  for (const [sku, expected] of [
+    ['aquipay_coins_5', '5'],
+    ['aquipay_coins_10', '10'],
+    ['aquipay_coins_50', '50'],
+    ['aquipay_coins_110', '110'],
+    ['aquipay_coins_240', '240'],
+    ['aquipay_coins_650', '650'],
+  ]) {
+    const amount = Number((sku.match(/(?:^|_)(650|240|110|50|10|5)$/) || [])[1]);
+    assert.equal(String(amount), expected, sku);
+  }
+});
+
+test('all Start purchase entry points use the canonical Google Play base-plan ID', () => {
+  assert.doesNotMatch(app, /checkoutStart\(\{dataset:\{id:'start_monthly'/);
+  assert.ok((app.match(/checkoutStart\(\{dataset:\{id:'start-monthly'/g) || []).length >= 3);
+});
