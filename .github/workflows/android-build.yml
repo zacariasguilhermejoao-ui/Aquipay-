@@ -512,22 +512,12 @@ jobs:
           import re
 
           gradle = Path("android/app/build.gradle")
-          source = gradle.read_text(encoding="utf-8")
-          patterns = [
-              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>40\g<2>", "versionCode"),
-              (r"(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?)$"      - name: Set @Pay release version (40 / 1.0.40)
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import re
-
-          gradle = Path("android/app/build.gradle")
           if not gradle.is_file():
               raise SystemExit("android/app/build.gradle was not generated")
           source = gradle.read_text(encoding="utf-8")
           patterns = [
-              (r"(?m)^(\\s*versionCode\\s*=?\\s*)\\d+(\\s*(?://.*)?)$", r"\\g<1>40\\g<2>", "versionCode"),
-              (r"(?m)^(\\s*versionName\\s*=?\\s*).+?(\\s*(?://.*)?)$", r'\\g<1>"1.0.40"\\g<2>', "versionName"),
+              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>40\g<2>", "versionCode"),
+              (r'(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?)$', r'\g<1>"1.0.40"\g<2>', "versionName"),
           ]
           for pattern, replacement, label in patterns:
               source, count = re.subn(pattern, replacement, source)
@@ -761,16 +751,6 @@ jobs:
           path: android/app/build/outputs/bundle/release/*.aab
           retention-days: 30
           if-no-files-found: ignore
-, r'\g<1>"1.0.40"\g<2>', "versionName"),
-          ]
-          for pattern, replacement, label in patterns:
-              source, count = re.subn(pattern, replacement, source)
-              if count != 1:
-                  raise SystemExit(f"Expected exactly one {label} setting in android/app/build.gradle; found {count}.")
-          gradle.write_text(source, encoding="utf-8")
-          print("@Pay Android version set to versionCode 40 and versionName 1.0.40.")
-          PY
-
       - name: Resolve AndroidX Browser dependency conflict
         run: |
           python - <<'PY'
