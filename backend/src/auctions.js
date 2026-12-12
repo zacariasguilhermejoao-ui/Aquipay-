@@ -19,6 +19,10 @@ export async function createAuctionForListing(env, sellerId, listingId, auction)
   const canLong = !!plan && /start|plus/i.test(String(plan.product_id || ""));
   if (durationDays > 2 && !canLong) return { ok: false, response: err("Leilões com mais de 2 dias estão disponíveis apenas nos planos Start e Plus.", 403, "auction_duration_plan_required") };
   const day = angolaDay();
+  if (!canLong) {
+    const earlierAuction = await env.DB.prepare("SELECT 1 FROM auctions WHERE seller_id=? AND created_day=? LIMIT 1").bind(sellerId, day).first();
+    if (earlierAuction) return { ok: false, response: err("Já criaste um produto em leilão hoje no plano Free. Podes voltar amanhã ou ativar o Start/Plus.", 429, "auction_daily_limit") };
+  }
   const startsAt = new Date().toISOString();
   const endsAt = new Date(Date.now() + durationDays * 86400000).toISOString();
   const freeDailyOwner = canLong ? null : sellerId;
