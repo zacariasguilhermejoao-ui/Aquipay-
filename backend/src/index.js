@@ -1105,7 +1105,7 @@ if(p==='/api/usage'&&m==='GET'){const [subscription,dayStart,monthStart]=await P
   if(!files.length||files.length>4)return err('Envia entre 1 e 4 fotografias.');
   let media=[];try{media=JSON.parse(listing.media_json||'[]')}catch{}
   if(media.length+files.length>4)return err('O anúncio permite até 4 fotografias.');
-  let pending=0,blocked=0;
+  let blocked=0;
   for(const file of files){
    if(file.size<1||file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))return err('Cada fotografia deve ser JPG, PNG ou WEBP até 5 MB.');
    const bytes=await file.arrayBuffer(),head=new Uint8Array(bytes.slice(0,16)),hex=[...head].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -1118,14 +1118,13 @@ if(p==='/api/usage'&&m==='GET'){const [subscription,dayStart,monthStart]=await P
     await env.DB.prepare("INSERT INTO media_moderation(id,owner_id,context_type,context_id,object_key,content_type,decision,category,reason,layer,confidence,status) VALUES(?,?,'listing',?,?,?,?,?,?,?,?, 'removed')").bind(uid(),me.id,listing.id,key,file.type,'block',verdict.category,verdict.reason,verdict.layer,verdict.confidence??null).run();
     continue;
    }
-   await env.MEDIA.put(key,bytes,{httpMetadata:{contentType:file.type,cacheControl:'private, no-store'},customMetadata:{ownerId:me.id,listingId:listing.id,moderationStatus:verdict.decision}});
-   const status=verdict.decision==='publish'?'approved':'pending';
-   await env.DB.prepare("INSERT INTO media_moderation(id,owner_id,context_type,context_id,object_key,content_type,decision,category,reason,layer,confidence,status) VALUES(?,?,'listing',?,?,?,?,?,?,?,?,?)").bind(uid(),me.id,listing.id,key,file.type,verdict.decision,verdict.category,verdict.reason,verdict.layer,verdict.confidence??null,status).run();
-   media.push({id,key,type:file.type,moderationStatus:status});
-   if(status==='pending')pending++;
+   // Anúncios e respetivas fotografias ficam disponíveis imediatamente; não existe fila de revisão humana.
+   await env.MEDIA.put(key,bytes,{httpMetadata:{contentType:file.type,cacheControl:'private, no-store'},customMetadata:{ownerId:me.id,listingId:listing.id,moderationStatus:'approved'}});
+   await env.DB.prepare("INSERT INTO media_moderation(id,owner_id,context_type,context_id,object_key,content_type,decision,category,reason,layer,confidence,status) VALUES(?,?,'listing',?,?,?,?,?,?,?,?,?)").bind(uid(),me.id,listing.id,key,file.type,'publish',verdict.category,verdict.reason,verdict.layer,verdict.confidence??null,'approved').run();
+   media.push({id,key,type:file.type,moderationStatus:'approved'});
   }
   await env.DB.prepare('UPDATE listings SET media_json=?,updated_at=? WHERE id=? AND owner_id=?').bind(JSON.stringify(media),new Date().toISOString(),listing.id,me.id).run();
-  return out({ok:true,count:media.length,pending,blocked,status:pending?'pending_review':'processed'},pending?202:201);
+  return out({ok:true,count:media.length,pending:0,blocked,status:'published'},201);
  }
  const listingEdit=p.match(/^\/api\/listings\/([\w-]+)$/);if(listingEdit&&m==='PATCH'){
   const b=await json(req,7000),listing=await env.DB.prepare("SELECT id,title,kind FROM listings WHERE id=? AND owner_id=? AND status='active'").bind(listingEdit[1],me.id).first();
