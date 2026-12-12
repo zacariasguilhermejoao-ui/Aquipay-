@@ -18,7 +18,7 @@ test('legacy raw-token ledger keys are replaced without changing wallet balances
 });
 
 test('Google Play product, base-plan and offer identifiers remain aligned', () => {
-  for (const id of ['apay_plus', 'monthly', 'plus_welcome_free', 'apay_start', 'start_monthly', 'start_welcome_2']) {
+  for (const id of ['apay_plus', 'monthly', 'plus-welcome-free', 'apay_start', 'start-monthly', 'start-welcome-2']) {
     assert.ok(catalog.includes(id), 'catalog missing ' + id);
     assert.ok(purchases.includes(id), 'Android billing client missing ' + id);
   }
