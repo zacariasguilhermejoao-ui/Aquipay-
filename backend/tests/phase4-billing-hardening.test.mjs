@@ -6,6 +6,7 @@ const billing = await readFile(new URL('../src/google-play-billing.js', import.m
 const migration = await readFile(new URL('../migrations/0026_phase4_billing_hardening.sql', import.meta.url), 'utf8');
 const catalog = await readFile(new URL('../../docs/billing/catalogo-google-play.md', import.meta.url), 'utf8');
 const purchases = await readFile(new URL('../../site/js/purchases.js', import.meta.url), 'utf8');
+const app = await readFile(new URL('../../site/app.js', import.meta.url), 'utf8');
 
 test('new Google Play ledger idempotency keys use only the SHA-256 token hash', () => {
   assert.match(billing, /ledgerKey="googleplay:"\+tokenHash/);
@@ -22,4 +23,10 @@ test('Google Play product, base-plan and offer identifiers remain aligned', () =
     assert.ok(catalog.includes(id), 'catalog missing ' + id);
     assert.ok(purchases.includes(id), 'Android billing client missing ' + id);
   }
+});
+
+test('Start purchase entry points pass the canonical Google Play base-plan ID', () => {
+  assert.match(app, /if\(p\.includes\('start'\)\)A\.checkoutStart\(\{dataset:\{id:'start-monthly'\}/);
+  assert.match(app, /\{id:'start-monthly',action:'checkoutStart',name:'@Pay Start'/);
+  assert.doesNotMatch(app, /checkoutStart\(\{dataset:\{id:'start_monthly'/);
 });
