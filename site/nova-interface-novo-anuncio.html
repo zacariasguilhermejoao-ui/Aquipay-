@@ -482,6 +482,7 @@
         <div class="field-group">
           <label class="field-label" for="selectTipoAnuncio">Tipo</label>
           <select id="selectTipoAnuncio" name="type" class="native-select">
+            <option value="product">Venda de produto</option>
             <option value="service">Serviço pontual</option>
             <option value="job">Vaga ou emprego</option>
             <option value="project">Projeto</option>
@@ -510,6 +511,32 @@
         </div>
       </section>
 
+        <section class="form-card" id="auctionCard" aria-labelledby="secLeilao">
+          <div class="card-header">
+            <h2 class="card-title" id="secLeilao">Leilão</h2>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text-primary)">
+              <input type="checkbox" id="auctionEnabled" style="width:18px;height:18px;accent-color:#111827" />
+              Ativar leilão
+            </label>
+          </div>
+          <p class="field-hint">Recebe lances reais dos interessados. O pagamento e a entrega são combinados diretamente entre as duas partes.</p>
+          <div id="auctionFields" hidden style="display:flex;flex-direction:column;gap:14px">
+            <div class="field-group">
+              <label class="field-label" for="auctionStartPrice">Valor inicial</label>
+              <input class="native-input" type="number" id="auctionStartPrice" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex.: 1000" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="auctionCurrency">Moeda dos lances</label>
+              <select class="native-select" id="auctionCurrency"><option value="AOA">AOA</option></select>
+              <span class="field-hint">A moeda selecionada será usada em todos os lances.</span>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="auctionDuration">Duração (dias)</label>
+              <input class="native-input" type="number" id="auctionDuration" min="1" max="2" step="1" value="1" inputmode="numeric" />
+              <span class="field-hint" id="auctionDurationHint">No plano Free, podes escolher 1 ou 2 dias.</span>
+            </div>
+          </div>
+        </section>
       <!-- SECÇÃO 2: TRABALHO E LOCALIZAÇÃO -->
       <section class="form-card" aria-labelledby="secTrabalhoLocal">
         <div class="card-header">
@@ -759,6 +786,15 @@
 
       selectAlcance.addEventListener("change", atualizarVisibilidadeLocal);
 
+      const auctionEnabled = document.getElementById("auctionEnabled");
+      const auctionFields = document.getElementById("auctionFields");
+      const auctionCurrency = document.getElementById("auctionCurrency");
+      const auctionDuration = document.getElementById("auctionDuration");
+      auctionEnabled.addEventListener("change", () => {
+        auctionFields.hidden = !auctionEnabled.checked;
+        if (auctionEnabled.checked) document.getElementById("selectTipoAnuncio").value = "product";
+      });
+
       selectPais.addEventListener("change", () => {
         const opt = selectPais.options[selectPais.selectedIndex];
         if (opt && opt.dataset.currency) {
@@ -837,6 +873,7 @@
           type: document.getElementById("selectTipoAnuncio").value,
           price: document.getElementById("inputPrecoAnuncio").value || null,
           currency: document.getElementById("prefixoMoedaAnuncio").textContent,
+          auction: { enabled: auctionEnabled.checked, startPriceMinor: Math.round((Number(document.getElementById("auctionStartPrice").value) || 0) * 100), currency: auctionCurrency.value || document.getElementById("prefixoMoedaAnuncio").textContent, durationDays: Number(auctionDuration.value) || 1 },
           work_mode: inputModoTrabalho.value,
           reach: selectAlcance.value,
           country: selectPais.value,
@@ -884,6 +921,17 @@
         }
         if (data.currencyCode) {
           document.getElementById("prefixoMoedaAnuncio").textContent = data.currencyCode;
+          auctionCurrency.value = data.currencyCode;
+        }
+        if (Array.isArray(data.currencyOptions) && data.currencyOptions.length) {
+          auctionCurrency.innerHTML = "";
+          data.currencyOptions.forEach((code) => { const opt = document.createElement("option"); opt.value = code; opt.textContent = code; auctionCurrency.appendChild(opt); });
+          auctionCurrency.value = data.currencyCode || auctionCurrency.options[0]?.value || "AOA";
+        }
+        if (typeof data.canLongAuction === "boolean") {
+          auctionDuration.max = data.canLongAuction ? "365" : "2";
+          document.getElementById("auctionDurationHint").textContent = data.canLongAuction ? "Planos Start e Plus: podes escolher mais de 2 dias." : "No plano Free, podes escolher 1 ou 2 dias.";
+          if (!data.canLongAuction && Number(auctionDuration.value) > 2) auctionDuration.value = "2";
         }
         if (Array.isArray(data.provinces)) {
           selectProvincia.innerHTML = '<option value="">Seleciona uma província ou região</option>';
