@@ -501,7 +501,7 @@ if(p==='/api/admin/listings'&&m==='GET'){
  const rows=await env.DB.prepare("SELECT l.id,l.owner_id,l.kind,l.title,l.description,l.price_minor,l.currency,l.city,l.province,l.country,l.status,l.created_at,l.updated_at,u.name owner_name,u.email owner_email FROM listings l JOIN users u ON u.id=l.owner_id ORDER BY l.created_at DESC LIMIT 200").all();
  return out({listings:rows.results||[]});
 }
-const adminListing=p.match(/^\\/api\\/admin\\/listings\\/([\\w-]+)$/);
+const adminListing=p.match(/^\/api\/admin\/listings\/([\w-]+)$/);
 if(adminListing&&m==='DELETE'){
  if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
  const item=await env.DB.prepare('SELECT id,owner_id,title FROM listings WHERE id=?').bind(adminListing[1]).first();
