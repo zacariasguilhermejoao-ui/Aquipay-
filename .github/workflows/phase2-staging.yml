@@ -21,6 +21,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Apply auction schema to isolated staging D1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 d1 execute aquipay-phase1-e2e-20261210 --remote --file=backend/migrations/0027_auctions.sql --config backend/wrangler.phase2-staging.jsonc
       - name: Deploy isolated Phase 2 staging Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
