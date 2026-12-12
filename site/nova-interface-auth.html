@@ -1114,7 +1114,18 @@
         window.dispatchEvent(new CustomEvent("aquipay:auth-google-credential", { detail }));
       }
       function initGoogleButtons() {
-        if (isNativeAppFrame()) return;
+        if (isNativeAppFrame()) {
+          document.getElementById("btnGoogleLogin")?.addEventListener("click", () => window.dispatchEvent(new CustomEvent("aquipay:auth-google", { detail: { mode: "login" } })));
+          document.getElementById("btnGoogleRegister")?.addEventListener("click", () => {
+            const legalError = document.getElementById("regLegalError");
+            if (!document.getElementById("regTermsAccepted").checked) {
+              if (legalError) legalError.textContent = "Confirma que tens 18 anos ou mais e aceita os documentos para continuar.";
+              return;
+            }
+            window.dispatchEvent(new CustomEvent("aquipay:auth-google", { detail: { mode: "register", ageConfirmed: true, termsAccepted: true, termsVersion: "1.0-2026-12-10", turnstileToken: "" } }));
+          });
+          return;
+        }
         const login = document.getElementById("btnGoogleLogin");
         const register = document.getElementById("btnGoogleRegister");
         if (!login || !register || login.dataset.gisReady === "1") return;
@@ -1192,6 +1203,7 @@
           }
         });
       });
+      initGoogleButtons();
 
 
       window.addEventListener("message", (event) => {
