@@ -13,12 +13,34 @@ on:
 jobs:
   build:
     name: Build APK e AAB
+    permissions:
+      actions: write
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 50
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Limpar artefactos antigos do GitHub Actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t artifact_ids < <(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" --jq '.artifacts[].id')
+          total=${#artifact_ids[@]}
+          keep=3
+          echo "Artefactos encontrados: ${total}. Serão conservados os ${keep} mais recentes."
+          if (( total > keep )); then
+            for artifact_id in "${artifact_ids[@]:keep}"; do
+              gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}"
+              echo "Eliminado artefacto antigo: ${artifact_id}"
+            done
+          fi
+          echo "Limpeza concluída. O GitHub pode demorar 6–12 horas a recalcular a quota."
+
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -729,22 +751,13 @@ jobs:
           jarsigner -verify app/build/outputs/apk/release/*.apk
           jarsigner -verify app/build/outputs/bundle/release/*.aab
 
-      - name: Upload APK (debug)
-        uses: actions/upload-artifact@v4
-        with:
-          name: aquipay-debug-apk
-          overwrite: true
-          path: android/app/build/outputs/apk/debug/*.apk
-          retention-days: 14
-          if-no-files-found: ignore
-
       - name: Upload APK (release)
         uses: actions/upload-artifact@v4
         with:
           name: aquipay-release-apk
           overwrite: true
           path: android/app/build/outputs/apk/release/*.apk
-          retention-days: 30
+          retention-days: 7
           if-no-files-found: ignore
 
       - name: Upload AAB (release)
