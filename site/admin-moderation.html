@@ -27,7 +27,7 @@ function mediaCard(x){return '<article class="card"><h3 class="item-title">Fiche
 function appealCard(x){return `<article class="card"><h3 class="item-title">Recurso · ${esc(x.user_name||x.user_email||x.user_id)}</h3><div class="meta">${esc(x.created_at)} · ${esc(x.status)}</div><p class="reason">${esc(x.reason)}</p><div class="actions"><button class="btn" data-appeal="accepted" data-id="${esc(x.id)}">Aceitar recurso</button><button class="btn danger" data-appeal="rejected" data-id="${esc(x.id)}">Rejeitar recurso</button></div></article>`}
 async function refresh(){ $('status').textContent='A carregar…';const paths=['/api/admin/moderation/queue','/api/admin/moderation/appeals','/api/admin/moderation/metrics','/api/admin/moderation/reports','/api/admin/moderation/rules','/api/admin/moderation/media','/api/admin/listings'],res=await Promise.allSettled(paths.map(p=>call(p))),v=i=>res[i].status==='fulfilled'?res[i].value:null,failed=res.filter(r=>r.status==='rejected');
  if(failed.length===res.length){const msg=failed[0].reason?.message||'Não foi possível atualizar.';$('status').textContent=msg;if(/autorizada|Sessão inválida/i.test(msg))logout();return}
- const [q,a,m,r,w,mm]=[0,1,2,3,4,5].map(v);
+ const [q,a,m,r,w,mm,pp]=[0,1,2,3,4,5,6].map(v);
  if(m)$('metrics').textContent='Pendentes: '+m.pendingCount+' · Ações administrativas (30 dias): '+m.adminActions30d+' · Recursos (30 dias): '+(m.appeals||[]).reduce((n,x)=>n+Number(x.count||0),0);
  if(q)$('queue').innerHTML=q.items?.length?q.items.map(itemCard).join(''):'<div class="card empty">Não existem conteúdos pendentes.</div>';
  if(a)$('appeals').innerHTML=a.appeals?.length?a.appeals.map(appealCard).join(''):'<div class="card empty">Não existem recursos pendentes.</div>';
