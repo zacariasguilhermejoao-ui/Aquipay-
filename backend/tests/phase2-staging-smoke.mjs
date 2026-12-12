@@ -1,5 +1,5 @@
 const base=process.env.AQUIPAY_STAGING_URL||'https://aquipay-api-phase2-staging.osamariches.workers.dev';
-const run=process.env.GITHUB_RUN_ID||Date.now().toString();
+const run=(process.env.GITHUB_RUN_ID||'run')+'-'+Date.now().toString();
 const email='aquipay.phase2.ci+'+run+'@gmail.com';
 const password='Staging-'+crypto.randomUUID()+'-A9!';
 async function attempt(path,body,token){
