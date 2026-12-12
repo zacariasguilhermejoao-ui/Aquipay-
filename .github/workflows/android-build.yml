@@ -515,14 +515,14 @@ jobs:
           source = gradle.read_text(encoding="utf-8")
           patterns = [
               (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>39\g<2>", "versionCode"),
-              (r'(?m)^(\s*versionName\s*=?\s*).+, "versionName"),
+              (r'(?m)^(\s*versionName\s*=?\s*).+$', r'\g<1>"1.0.39"', "versionName"),
           ]
           for pattern, replacement, label in patterns:
               source, count = re.subn(pattern, replacement, source)
               if count != 1:
                   raise SystemExit(f"Expected exactly one {label} setting in android/app/build.gradle; found {count}.")
           gradle.write_text(source, encoding="utf-8")
-          print("@Pay Android version set to versionCode 39 and versionName 1.0.39.")
+              (r'(?m)^(\s*versionName\s*=?\s*).+$', r'\g<1>"1.0.39"', "versionName"),
           PY
 
       - name: Resolve AndroidX Browser dependency conflict
@@ -749,14 +749,14 @@ jobs:
           path: android/app/build/outputs/bundle/release/*.aab
           retention-days: 30
           if-no-files-found: ignore
-, r'\g<1>"1.0.39"', "versionName"),
+              (r'(?m)^(\s*versionName\s*=?\s*).+$', r'\g<1>"1.0.39"', "versionName"),
           ]
           for pattern, replacement, label in patterns:
               source, count = re.subn(pattern, replacement, source)
               if count != 1:
                   raise SystemExit(f"Expected exactly one {label} setting in android/app/build.gradle; found {count}.")
           gradle.write_text(source, encoding="utf-8")
-          print("@Pay Android version set to versionCode 38 and versionName 1.0.38.")
+              (r'(?m)^(\s*versionName\s*=?\s*).+$', r'\g<1>"1.0.39"', "versionName"),
           PY
 
       - name: Resolve AndroidX Browser dependency conflict
