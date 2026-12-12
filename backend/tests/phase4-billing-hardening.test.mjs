@@ -32,7 +32,7 @@ test('Start purchase entry points pass the canonical Google Play base-plan ID', 
 });
 
 test('coin purchase events parse the complete package suffix without prefix collisions', () => {
-  assert.match(app, /sku\.match\(\/(?:\^\|_\)\(650\|240\|110\|50\|10\|5\)\$\//);
+  assert.ok(app.includes('sku.match(/(?:^|_)(650|240|110|50|10|5)$/)'));
   for (const [sku, expected] of [
     ['aquipay_coins_5', '5'],
     ['aquipay_coins_10', '10'],
