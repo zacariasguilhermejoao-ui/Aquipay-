@@ -45,7 +45,7 @@ test('o fim do tempo bloqueia lances e mantém o leilão à espera da escolha', 
 test('feed mostra dados reais do leilão e Start/Plus podem escolher duração longa', () => {
   assert.match(app, /auction:row\.auction_status\?/);
   assert.match(app, /canLongAuction:S\.usage\?\.plan==='start'\|\|hasPlus\(S\.me\)/);
-  assert.match(app, /openAuctionSheet/);
+  assert.equal((app.match(/canLongAuction:S\\.usage\\?\\.plan==='start'\\|\\|hasPlus\\(S\\.me\\)/g)||[]).length, 2);\n  assert.match(app, /openAuctionSheet/);
   assert.match(app, /placeAuctionBid/);
 });
 
