@@ -42,7 +42,7 @@ async function notifyAuctionClosed(env, listingId, sellerId, selectedBidId) {
     env.DB.prepare("INSERT OR IGNORE INTO notifications(id,user_id,kind,title,body,data_json,created_at) VALUES(?,?,?,?,?,?,?)")
       .bind(base + winner.bidder_id, winner.bidder_id, "auction", "Foste escolhido no leilão", "O vendedor escolheu o teu lance. Entra em contacto para combinar o pagamento e a entrega.", JSON.stringify({ listingId, url: "/" }), now),
     env.DB.prepare("INSERT OR IGNORE INTO notifications(id,user_id,kind,title,body,data_json,created_at) SELECT 'auction-closed-'||?||'-'||b.bidder_id,b.bidder_id,'auction','Leilão encerrado','O vendedor encerrou o leilão e escolheu outro licitante.',?,? FROM (SELECT DISTINCT bidder_id FROM auction_bids WHERE listing_id=? AND bidder_id<>?) b")
-      .bind(base + "others", JSON.stringify({ listingId, url: "/" }), now, listingId, winner.bidder_id),
+      .bind(listingId, JSON.stringify({ listingId, url: "/" }), now, listingId, winner.bidder_id),
     env.DB.prepare("INSERT OR IGNORE INTO pending_pushes(notification_id,user_id,kind,title,body,data_json,attempts,created_at) VALUES(?,?,?,?,?,?,0,?)")
       .bind(base + winner.bidder_id, winner.bidder_id, "auction", "Foste escolhido no leilão", "O vendedor escolheu o teu lance. Entra em contacto para combinar o pagamento e a entrega.", JSON.stringify({ listingId, url: "/" }), now),
     env.DB.prepare("INSERT OR IGNORE INTO pending_pushes(notification_id,user_id,kind,title,body,data_json,attempts,created_at) SELECT 'auction-closed-'||?||'-'||b.bidder_id,b.bidder_id,'auction','Leilão encerrado','O vendedor encerrou o leilão e escolheu outro licitante.',?,0,? FROM (SELECT DISTINCT bidder_id FROM auction_bids WHERE listing_id=? AND bidder_id<>?) b")
@@ -67,7 +67,7 @@ export async function handleAuctionRequest(req, env, me) {
   const match = path.match(/^\/api\/auctions\/([\w-]+)(?:\/(bids|choose))?$/);
   if (!match) return null;
   const listingId = match[1], action = match[2] || "";
-  const auction = await env.DB.prepare("SELECT a.*,l.title,l.status listing_status,u.name seller_name FROM auctions a JOIN listings l ON l.id=a.listing_id JOIN users u ON u.id=a.seller_id WHERE a.listing_id=? AND l.status IN ('active','closed') AND u.status='active'").bind(listingId).first();
+  const auction = await env.DB.prepare("SELECT a.*,l.title,l.status listing_status,u.name seller_name FROM auctions a JOIN listings l ON l.id=a.listing_id JOIN users u ON u.id=a.seller_id WHERE a.listing_id=? AND l.status IN ('active','closed') AND u.status='active' AND NOT EXISTS(SELECT 1 FROM blocks bl WHERE (bl.blocker_id=? AND bl.blocked_id=a.seller_id) OR (bl.blocker_id=a.seller_id AND bl.blocked_id=?))").bind(listingId, me.id, me.id).first();
   if (!auction) return err("Leilão não encontrado ou indisponível.", 404);
   const isSeller = auction.seller_id === me.id;
   if (method === "GET" && !action) {
