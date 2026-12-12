@@ -41,11 +41,11 @@ async function notifyAuctionClosed(env, listingId, sellerId, selectedBidId) {
   await env.DB.batch([
     env.DB.prepare("INSERT OR IGNORE INTO notifications(id,user_id,kind,title,body,data_json,created_at) VALUES(?,?,?,?,?,?,?)")
       .bind(base + winner.bidder_id, winner.bidder_id, "auction", "Foste escolhido no leilão", "O vendedor escolheu o teu lance. Entra em contacto para combinar o pagamento e a entrega.", JSON.stringify({ listingId, url: "/" }), now),
-    env.DB.prepare("INSERT OR IGNORE INTO notifications(id,user_id,kind,title,body,data_json,created_at) SELECT ?,b.bidder_id,'auction','Leilão encerrado','O vendedor encerrou o leilão e escolheu outro licitante.',? ,? FROM (SELECT DISTINCT bidder_id FROM auction_bids WHERE listing_id=? AND bidder_id<>?) b")
+    env.DB.prepare("INSERT OR IGNORE INTO notifications(id,user_id,kind,title,body,data_json,created_at) SELECT 'auction-closed-'||?||'-'||b.bidder_id,b.bidder_id,'auction','Leilão encerrado','O vendedor encerrou o leilão e escolheu outro licitante.',?,? FROM (SELECT DISTINCT bidder_id FROM auction_bids WHERE listing_id=? AND bidder_id<>?) b")
       .bind(base + "others", JSON.stringify({ listingId, url: "/" }), now, listingId, winner.bidder_id),
     env.DB.prepare("INSERT OR IGNORE INTO pending_pushes(notification_id,user_id,kind,title,body,data_json,attempts,created_at) VALUES(?,?,?,?,?,?,0,?)")
       .bind(base + winner.bidder_id, winner.bidder_id, "auction", "Foste escolhido no leilão", "O vendedor escolheu o teu lance. Entra em contacto para combinar o pagamento e a entrega.", JSON.stringify({ listingId, url: "/" }), now),
-    env.DB.prepare("INSERT OR IGNORE INTO pending_pushes(notification_id,user_id,kind,title,body,data_json,attempts,created_at) SELECT ?,b.bidder_id,'auction','Leilão encerrado','O vendedor encerrou o leilão e escolheu outro licitante.',?,0,? FROM (SELECT DISTINCT bidder_id FROM auction_bids WHERE listing_id=? AND bidder_id<>?) b")
+    env.DB.prepare("INSERT OR IGNORE INTO pending_pushes(notification_id,user_id,kind,title,body,data_json,attempts,created_at) SELECT 'auction-closed-'||?||'-'||b.bidder_id,b.bidder_id,'auction','Leilão encerrado','O vendedor encerrou o leilão e escolheu outro licitante.',?,0,? FROM (SELECT DISTINCT bidder_id FROM auction_bids WHERE listing_id=? AND bidder_id<>?) b")
       .bind(base + "others", JSON.stringify({ listingId, url: "/" }), now, listingId, winner.bidder_id)
   ]);
   try { await env.PUSH?.get(env.PUSH.idFromName("main")).fetch("https://push/kick"); } catch (e) { console.error("auction push kick", e?.message); }
