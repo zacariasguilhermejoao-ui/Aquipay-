@@ -1122,7 +1122,7 @@
         const render = () => {
           if (!window.google?.accounts?.id) return;
           const clientId = "34883461021-8c95ocf3la4lmc087dqhu9l82jji3qpd.apps.googleusercontent.com";
-          google.accounts.id.initialize({ client_id: clientId, auto_select: false, callback: response => sendGoogleCredential(document.getElementById("viewRegister").hidden ? "login" : "register") });
+          google.accounts.id.initialize({ client_id: clientId, auto_select: false, callback: response => sendGoogleCredential(document.getElementById("viewRegister").hidden ? "login" : "register", response) });
           const options = { type: "standard", theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: Math.min(login.clientWidth || 320, 400) };
           login.replaceChildren();
           register.replaceChildren();
