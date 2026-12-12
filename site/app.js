@@ -150,7 +150,7 @@ async function openAuctionSheet(listingId){
  if(!S.me?.apiToken)return toast('Inicia sessão para consultares e participares nos leilões.');
  try{
   const data=await api('/api/auctions/'+encodeURIComponent(listingId)),a=data.auction,bids=data.bids||[],localCurrency=S.st.currency||'AOA';
-  if(a.currency!==localCurrency&&!Number(S.st.fx?.[localCurrency]?.[a.currency])){const rates=await fxRates(localCurrency);if(rates){S.st.fx={...(S.st.fx||{}),[localCurrency]:rates};S.st.fxUpdatedAt=Date.now();await put('kv',S.st)}}
+  if(a.currency!==localCurrency&&(!Number(S.st.fx?.[localCurrency]?.[a.currency])||Date.now()-(S.st.fxUpdatedAt||0)>86400000)){const rates=await fxRates(localCurrency);if(rates){S.st.fx={...(S.st.fx||{}),[localCurrency]:rates};S.st.fxUpdatedAt=Date.now();await put('kv',S.st)}}
   const money=(minor,currency)=>moneyFormat(Number(minor||0)/100,currency||a.currency);
   const local=(minor,currency)=>kz(Number(minor||0)/100,currency||a.currency);
   const ended=a.status!=='active'||Date.parse(a.endsAt)<=Date.now(),seller=!!a.isSeller;
