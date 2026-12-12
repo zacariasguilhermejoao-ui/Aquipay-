@@ -145,6 +145,47 @@ let postPhotoViewer=null;
 const pics=(f,id)=>f&&f.length?`<div class="post-gallery"><div class="ph" aria-label="Fotografias do anúncio">${f.map((b,i)=>{const url=typeof b==='string'?b:src(b);return `<button class="post-photo" type="button" data-a="openPostImage" data-id="${esc(id||'')}" data-src="${esc(url)}" data-index="${i}" aria-label="Ver fotografia ${i+1} de ${f.length}"><img src="${esc(url)}" alt="Fotografia ${i+1} do anúncio" loading="lazy"></button>`}).join('')}</div>${f.length>1?`<span class="post-photo-count">${f.length} fotografias · desliza para ver todas</span>`:''}</div>`:'';
 const hasListingProposals=v=>Number(v?.proposalCount||0)>0||S.cands.some(c=>c.vagaId===v.id&&c.ownerId===S.me?.id);
 function card(v){const o=U(v.ownerId)||{id:v.ownerId,nome:'Utilizador'},mine=S.me.id===v.ownerId,favorited=!!(v.cloudListingId&&S.favorites.includes(v.cloudListingId)),done=S.cands.some(c=>c.vagaId===v.id&&c.userId===S.me.id),rating=stats(o.id),ratingCount=rating.ratingCount||Number(v.ownerRatingCount||0),ratingAvg=rating.ratingCount?rating.ratingAvg:Number(v.ownerRatingAvg||0),ratingLabel=ratingCount?`${ratingAvg.toFixed(1)} (${ratingCount})`:'Sem classificações',published=Number(v.at)?new Date(v.at).toLocaleString('pt-AO',{dateStyle:'short',timeStyle:'short'}):'Data indisponível';const mins=Math.max(1,Math.floor((Date.now()-v.at)/60000)),ago=!Number(v.at)?published:mins<60?`há ${mins} min`:mins<1440?`há ${Math.floor(mins/60)} h`:mins<43200?`há ${Math.floor(mins/1440)} d`:published,nProp=v.cloudListingId?Number(v.proposalCount||0):S.cands.filter(c=>c.vagaId===v.id).length;return`<article class="card post-card job-card"><div class="post-head"><small class="job-when">Publicado ${ago} · Propostas: ${nProp}</small><button class="post-more" data-a="postMenu" data-id="${v.id}" aria-label="Mais opções">${ic('more')}</button></div><h3 class="post-title">${esc(v.titulo)}</h3><p class="job-line"><b>${v.preco?kz(v.preco,v.currency||'AOA'):'A combinar'}</b> · ${T(TIPO[v.tipo])} · ${v.workMode==='remote'?'Remoto':v.workMode==='hybrid'?'Híbrido':'Presencial'}</p>${v.auction?`<div class="auction-summary" style="margin:10px 0;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#fff"><b>Leilão · ${v.auction.status==='closed'?'Encerrado':v.auction.status==='awaiting_choice'?'À espera da escolha':'Ativo'}</b><div style="font-size:13px;color:#475569;margin-top:4px">Maior lance: <b>${kz(Number(v.auction.highestBidMinor||v.auction.startPriceMinor)/100,v.auction.currency)}</b> · ${Number(v.auction.bidCount||0)} lances</div></div>`:''}${v.desc?`<div class="job-desc">${v.desc.length>140?`<input type="checkbox" id="more-${v.id}">`:''}<p class="post-description">${esc(v.desc)}</p>${v.desc.length>140?`<label for="more-${v.id}">mais</label>`:''}</div>`:''}${pics(v.fotos,v.id)}<div class="job-client">${av(o,36)}<div><b>${esc(o.nome)}</b> ${profileSeals(o)}<small>${ic('star','fill star s')} ${ratingLabel}</small><small>${ic('pin','s')} ${v.reach==='worldwide'?'Todo o mundo':v.workMode==='remote'&&v.reach==='national'?'Todo o país · '+esc(COUNTRY_LABELS.of(v.country||'AO')||'Angola'):esc([v.local,v.province,COUNTRY_LABELS.of(v.country||'AO')||'Angola'].filter(Boolean).join(' · '))}</small></div></div>${v.auction?`<button class="btn post-proposal" data-a="${mine?'manageAuction':'openAuction'}" data-id="${v.cloudListingId||v.id}">${mine?'Gerir leilão':'Ver leilão e dar lance'}</button>`:mine?'<div class="mine-actions"><span class="pill">O teu anúncio</span></div>':`<button class="btn post-proposal" data-a="apply" data-id="${v.id}" ${done?'disabled':''}>${done?'Proposta enviada':'Apresentar proposta'}</button>`}</article>`}
+
+async function openAuctionSheet(listingId){
+ if(!S.me?.apiToken)return toast('Inicia sessão para consultares e participares nos leilões.');
+ try{
+  const data=await api('/api/auctions/'+encodeURIComponent(listingId)),a=data.auction,bids=data.bids||[];
+  const money=(minor,currency)=>moneyFormat(Number(minor||0)/100,currency||a.currency);
+  const local=(minor,currency)=>kz(Number(minor||0)/100,currency||a.currency);
+  const ended=a.status!=='active'||Date.parse(a.endsAt)<=Date.now(),seller=!!a.isSeller;
+  const status=a.status==='closed'?'Leilão encerrado':a.status==='awaiting_choice'||ended?'Tempo terminado · à espera da escolha do vendedor':'Leilão ativo';
+  const rows=bids.length?bids.map((b)=>{let html='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eef2f6"><div style="min-width:0"><b>'+esc(money(b.amountMinor,b.currency))+'</b><div class="mut" style="font-size:12px">'+esc(local(b.amountMinor,b.currency))+' · '+esc(new Date(b.createdAt).toLocaleString())+(b.bidderName?' · '+esc(b.bidderName):'')+'</div></div>';if(seller&&a.status!=='closed'&&b.bidId)html+='<button class="btn" style="width:auto;padding:9px 12px" data-a="chooseAuctionBid" data-listing-id="'+esc(listingId)+'" data-bid-id="'+esc(b.bidId)+'">Escolher</button>';return html+'</div>'}).join(''):'<p class="mut">Ainda não existem lances.</p>';
+  let bidForm='';
+  if(!seller&&a.status==='active'&&!ended){bidForm='<div class="fd" style="margin-top:16px"><label for="auctionBidAmount">O teu lance ('+esc(a.currency)+')</label><input id="auctionBidAmount" type="number" min="'+(Number(a.highestBidMinor||a.startPriceMinor)/100+0.01)+'" step="0.01" inputmode="decimal" placeholder="Valor superior a '+esc(money(a.highestBidMinor||a.startPriceMinor,a.currency))+'"><label style="display:flex;align-items:center;gap:9px;margin-top:8px"><input type="checkbox" id="auctionHideName"> Ocultar o meu nome aos outros utilizadores</label><p class="mut">O vendedor verá sempre o teu nome. Os restantes só o verão se não escolheres ocultá-lo.</p><button class="btn" data-a="placeAuctionBid" data-id="'+esc(listingId)+'">Enviar lance</button></div>'}
+  const sellerNote=seller&&a.status!=='closed'?'<p class="mut" style="margin-top:12px">Podes escolher qualquer licitante, mesmo que não tenha feito o lance mais alto. Depois da escolha, o leilão encerra.</p>':'';
+  const winner=a.status==='closed'?'<p class="mut">Leilão encerrado.</p>':'';
+  const html='<div class="sheet-grip" aria-hidden="true"></div><h3>'+esc(a.title||'Leilão')+'</h3><p class="pill">'+esc(status)+'</p><div class="card" style="padding:14px;margin:12px 0"><div class="mut">Valor inicial</div><b>'+esc(money(a.startPriceMinor,a.currency))+'</b><div class="mut" style="font-size:13px">'+esc(local(a.startPriceMinor,a.currency))+'</div><div class="mut" style="margin-top:10px">Maior lance atual</div><b>'+esc(money(a.highestBidMinor,a.currency))+'</b><div class="mut" style="font-size:13px">'+esc(local(a.highestBidMinor,a.currency))+'</div><div class="mut" style="margin-top:10px">Termina em: '+esc(new Date(a.endsAt).toLocaleString())+'</div><div class="mut">'+Number(a.bidCount||0)+' lances</div></div><h4>Lances</h4>'+rows+bidForm+sellerNote+winner+'<p class="mut" style="margin-top:14px">O pagamento e a entrega são combinados diretamente entre o vendedor e o licitante escolhido. O @Pay não recebe pagamentos.</p>';
+  sheet(html);
+ }catch(e){toast(e.message||'Não foi possível carregar o leilão.')}
+}
+async function placeAuctionBid(el){
+ const listingId=el.dataset.id,amount=Number($('auctionBidAmount')?.value),hideName=!!$('auctionHideName')?.checked;
+ if(!Number.isFinite(amount)||amount<=0)return toast('Indica um valor válido para o lance.');
+ el.disabled=true;
+ try{await api('/api/auctions/'+encodeURIComponent(listingId)+'/bids',{method:'POST',body:JSON.stringify({amountMinor:Math.round(amount*100),hideName})});toast('Lance registado.');await openAuctionSheet(listingId)}
+ catch(e){el.disabled=false;toast(e.message||'Não foi possível registar o lance.')}
+}
+async function chooseAuctionBid(el){
+ const listingId=el.dataset.listingId,bidId=el.dataset.bidId;
+ if(!confirm('Queres escolher este licitante e encerrar o leilão?'))return;
+ el.disabled=true;
+ try{await api('/api/auctions/'+encodeURIComponent(listingId)+'/choose',{method:'POST',body:JSON.stringify({bidId})});toast('Leilão encerrado. O vencedor e os restantes licitantes foram notificados.');await openAuctionSheet(listingId);refreshData().catch(()=>{})}
+ catch(e){el.disabled=false;toast(e.message||'Não foi possível encerrar o leilão.')}
+}
+document.addEventListener('click',async e=>{
+ const open=e.target.closest('[data-a="openAuction"],[data-a="manageAuction"]');
+ if(open){e.preventDefault();await openAuctionSheet(open.dataset.id);return}
+ const bid=e.target.closest('[data-a="placeAuctionBid"]');
+ if(bid){e.preventDefault();await placeAuctionBid(bid);return}
+ const choose=e.target.closest('[data-a="chooseAuctionBid"]');
+ if(choose){e.preventDefault();await chooseAuctionBid(choose);return}
+});
+
 const ST={enviada:'Recebida',aceite:'Em negociação',concluida:'Concluída',recusada:'Recusada',cancelada:'Cancelada',pago:'Pagamento confirmado',nao_pago:'Pagamento não recebido'};
 /* Cartões de trabalho: Propostas, Contratos e Anúncios partilham a mesma estrutura */
 const WK_TONE={enviada:'info',aceite:'warn',concluida:'ok',pago:'ok',nao_pago:'bad',recusada:'off',cancelada:'off'};
