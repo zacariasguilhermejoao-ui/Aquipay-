@@ -1046,8 +1046,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me?.apiT
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 /* Topo da home: o bloco da pesquisa, logo e separadores esconde ao descer e volta ao subir; a faixa FREE/oferta fica sempre fixa. */
 (function(){let last=0,lastEl=null;
-const sync=sc=>{const r=sc.querySelector('.home-offer-row');if(r)sc.style.setProperty('--offer-h',r.offsetHeight+'px')};
-document.addEventListener('scroll',e=>{const sc=e.target;if(!sc||sc.id!=='homeScroll')return;if(sc!==lastEl){lastEl=sc;last=sc.scrollTop;sync(sc)}
+document.addEventListener('scroll',e=>{const sc=e.target;if(!sc||sc.id!=='homeScroll')return;if(sc!==lastEl){lastEl=sc;last=sc.scrollTop}
 const y=sc.scrollTop,d=y-last;if(Math.abs(d)<6)return;last=y;
 if(y<=8||d<0)sc.classList.remove('head-hidden');else if(y>90)sc.classList.add('head-hidden')},true);
-window.addEventListener('resize',()=>{const sc=document.getElementById('homeScroll');if(sc)sync(sc)})})();
+})();

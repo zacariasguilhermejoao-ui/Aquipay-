@@ -1144,9 +1144,9 @@ button,input,textarea,select{font-family:var(--ff)}
 
 /* home-offer-strip: faixa do plano (selo Free + oferta gratuita) fixa no topo, com fundo claro só nesta faixa.
    A pesquisa, o cabeçalho e os separadores mantêm a cor e continuam a subir e a descer com o scroll. */
-:root,[data-theme=light]{--offer-strip:rgba(255,255,255,.82)}
-[data-theme=dark]{--offer-strip:rgba(17,16,20,.82)}
-.home-scroll>.home-offer-row{position:sticky;top:0;z-index:12;margin:0 -1rem 0;padding:.5rem 1rem;background:var(--offer-strip);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:none}
+:root,[data-theme=light]{--offer-strip:rgba(255,255,255,.9)}
+[data-theme=dark]{--offer-strip:rgba(17,16,20,.9)}
+.home-scroll>.home-offer-row{position:sticky;top:0;z-index:12;box-sizing:border-box;height:3rem;min-height:3rem;margin:0 -1rem 0;padding:0 1rem;background:var(--offer-strip);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:none}
 [data-theme=dark] .home-scroll>.home-offer-row{box-shadow:none}
 
 /* Cartões de Propostas, Contratos e Anúncios */
@@ -1178,13 +1178,13 @@ button,input,textarea,select{font-family:var(--ff)}
 /* Topo branco: faixa FREE/oferta fixa e fosca, sem traço; pesquisa + logo + separadores escondem ao descer */
 .home-scroll{background:#fff}
 [data-theme=dark] .home-scroll{background:var(--bg)}
-.home-scroll>.home-collapse{position:sticky;top:var(--offer-h,4.5rem);z-index:11;margin:0 -1rem;padding:0 1rem;background:var(--offer-strip);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .25s ease,opacity .2s ease}
+.home-scroll>.home-collapse{position:sticky;top:3rem;z-index:11;margin:0 -1rem;padding:0 1rem;background:var(--offer-strip);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .25s ease,opacity .2s ease}
 .home-scroll>.home-collapse>.search-top{margin:0 -1rem;background:transparent}
 .home-scroll>.home-collapse{background:rgba(255,255,255,.95)}
 [data-theme=dark] .home-scroll>.home-collapse{background:rgba(17,16,20,.95)}
 .home-scroll>.home-collapse>.top{padding-inline:0}
 .home-scroll>.home-collapse>.tabs.main-tabs{padding-inline:.35rem}
-.home-scroll.head-hidden>.home-collapse{transform:translateY(calc(-100% - var(--offer-h,4.5rem)));opacity:0;pointer-events:none}
+.home-scroll.head-hidden>.home-collapse{transform:translateY(calc(-100% - 3rem));opacity:0;pointer-events:none}
 .home-collapse .main-tabs .tab{background:#fff;border:1px solid #e6e9ee}
 .home-collapse .main-tabs .tab.on{background:#eff6ff;border-color:#bfdbfe}
 [data-theme=dark] .home-collapse .main-tabs .tab{background:transparent;border-color:#2a2630}
@@ -1196,3 +1196,5 @@ button,input,textarea,select{font-family:var(--ff)}
 .home-offer-row .offer-gift{width:1.2rem;height:1.2rem;flex:none;fill:none;stroke:#dc2626;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .home-offer-row .offer-txt{font:500 .92rem var(--ff);letter-spacing:-.005em;color:#2458d3}
 .home-scroll>.home-offer-row{padding-right:.85rem}
+
+.home-scroll>.home-offer-row{overflow:hidden}
