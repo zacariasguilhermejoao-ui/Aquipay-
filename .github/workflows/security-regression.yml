@@ -8,6 +8,9 @@ on:
       - "backend/src/call-room.js"
       - "backend/wrangler.jsonc"
       - "backend/tests/call-security-regression.test.mjs"
+      - "backend/tests/notification-preferences.test.mjs"
+      - "site/app.js"
+      - "site/nova-interface-definicoes.html"
       - ".github/workflows/security-regression.yml"
   push:
     branches: ["security/defensive-exploit-hardening"]
@@ -29,5 +32,6 @@ jobs:
         run: |
           node --check backend/src/index.js
           node --check backend/src/call-room.js
-      - name: Run call security regression tests
-        run: node --test backend/tests/call-security-regression.test.mjs
+          node --check site/app.js
+      - name: Run security and notification regression tests
+        run: node --test backend/tests/*.test.mjs
