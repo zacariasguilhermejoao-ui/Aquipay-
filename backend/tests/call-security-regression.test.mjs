@@ -26,7 +26,7 @@ test('responder ou terminar uma chamada usa atualizações condicionais atómica
 test('CallRoom valida eventos de broadcast e identidade da ligação', async () => {
   const source = await read('../src/call-room.js');
   assert.match(source, /\["incoming-call", "call-ended"\]/);
-  assert.match(source, /\^\[\\w-\]\{1,80\}\$/);
+  assert.match(source, /\/\^\[\\w-\]\{1,80\}\$\//);
   assert.match(source, /other\?\.roomType === "call"/);
 });
 
