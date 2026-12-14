@@ -1,5 +1,6 @@
 {
   "name": "aquipay-api",
+  "account_id": "c10f531586e5276df51d9412eebe4051",
   "main": "src/index.js",
   "compatibility_date": "2026-11-20",
   "observability": {
