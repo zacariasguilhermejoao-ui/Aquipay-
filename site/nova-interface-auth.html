@@ -593,6 +593,11 @@
       </div>
 
       <form class="aq-form-stack" id="formRegister" novalidate>
+        <div class="aq-field-wrap" style="padding:12px;border:1px solid var(--aq-border,#e2e8f0);border-radius:14px;background:#fff">
+          <span style="display:block;font-weight:700;font-size:14px;margin-bottom:9px;color:var(--aq-text-primary)">Tipo de conta</span>
+          <label style="display:flex;align-items:flex-start;gap:9px;padding:8px 0;font-size:14px"><input type="radio" name="accountType" value="personal" checked style="margin-top:3px"> <span><strong>Conta pessoal</strong><small style="display:block;color:var(--aq-text-secondary)">Para pessoas, profissionais e trabalhadores.</small></span></label>
+          <label style="display:flex;align-items:flex-start;gap:9px;padding:8px 0;font-size:14px"><input type="radio" name="accountType" value="business" style="margin-top:3px"> <span><strong>Conta empresarial</strong><small style="display:block;color:var(--aq-text-secondary)">Para empresas e organizações.</small></span></label>
+        </div>
         <div class="aq-field-wrap">
           <input
             type="text"
@@ -1077,6 +1082,7 @@
             skills: skillsController.getItems(),
             courses: [...courses],
             coursesFormatted: coursesHiddenEl.value,
+            accountType: document.querySelector('input[name="accountType"]:checked')?.value || "personal",
             ageConfirmed: true,
             termsAccepted: true,
             termsVersion: "1.0-2026-12-10",
@@ -1109,7 +1115,7 @@
             if (legalError) legalError.textContent = "Conclui a verificação de segurança antes de criar a conta.";
             return;
           }
-          detail = { ...detail, ageConfirmed: true, termsAccepted: true, termsVersion: "1.0-2026-12-10", turnstileToken };
+          detail = { ...detail, accountType: document.querySelector('input[name="accountType"]:checked')?.value || "personal", ageConfirmed: true, termsAccepted: true, termsVersion: "1.0-2026-12-10", turnstileToken };
         }
         window.dispatchEvent(new CustomEvent("aquipay:auth-google-credential", { detail }));
       }
