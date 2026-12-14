@@ -4,7 +4,8 @@
   "main": "src/index.js",
   "compatibility_date": "2026-11-20",
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "traces": { "enabled": true }
   },
   "vars": {
     "APP_ORIGIN": "https://aquipay.isabstudio.dev",
