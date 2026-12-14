@@ -28,6 +28,8 @@ test('CallRoom valida eventos de broadcast e identidade da ligação', async () 
   assert.match(source, /\["incoming-call", "call-ended"\]/);
   assert.match(source, /\/\^\[\\w-\]\{1,80\}\$\//);
   assert.match(source, /other\?\.roomType === "call"/);
+  assert.match(source, /socket\.close\(1000, "Chamada terminada"\)/);
+  assert.match(source, /storage\.delete\("latest-offer"\)/);
 });
 
 test('observabilidade de traces está ativada na configuração do Worker', async () => {
