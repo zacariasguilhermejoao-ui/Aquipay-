@@ -1203,3 +1203,7 @@ button,input,textarea,select{font-family:var(--ff)}
 /* Badges compactos nas quatro secções principais, no mesmo estilo dos contadores do topo. */
 .main-tabs .tab .main-tab-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .main-tabs .tab .notification-badge.badge{position:absolute;top:-.3rem;right:-.62rem;z-index:2;display:inline-flex;align-items:center;justify-content:center;min-width:1.12rem;height:1.12rem;padding:0 .27rem;border:0;border-radius:999px;background:#e87982;color:#fff;font-size:.64rem;font-weight:750;line-height:1;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 1px 3px rgba(110,35,43,.16);pointer-events:none}
+
+/* Notificações: indicar interação e manter foco acessível no teclado. */
+.ntf[data-a="openNotification"]{cursor:pointer}
+.ntf[data-a="openNotification"]:focus-visible{outline:2px solid #0160FC;outline-offset:-2px}
