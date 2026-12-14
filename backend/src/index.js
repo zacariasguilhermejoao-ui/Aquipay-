@@ -246,7 +246,7 @@ async function sendFcm(env,account,token,payload){
 async function registerFcmToken(req,env,me){
   const b=await json(req,5000),token=clean(b.token,4096),platform=clean(b.platform,20)||'android',pr=b.prefs||{};
   if(token.length<40||platform!=='android')return err('Token FCM inválido.');
-  const prefs=JSON.stringify({candidaturas:pr.candidaturas!==false,pagamentos:pr.pagamentos!==false,mensagens:pr.mensagens!==false,novidades:pr.novidades===true});
+  const prefs=JSON.stringify(await getNotificationPreferences(env,me.id));
   await env.DB.prepare("INSERT INTO fcm_tokens(token,user_id,platform,prefs) VALUES(?,?,?,?) ON CONFLICT(token) DO UPDATE SET user_id=excluded.user_id,platform=excluded.platform,prefs=excluded.prefs,created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(token,me.id,platform,prefs).run();
   await env.DB.prepare('DELETE FROM fcm_tokens WHERE user_id=? AND token NOT IN (SELECT token FROM fcm_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 5)').bind(me.id,me.id).run();
   return out({ok:true},201);
@@ -261,7 +261,7 @@ async function deliverPush(env,userId,kind,title,body,data={}){
    const subs=await env.DB.prepare('SELECT endpoint,p256dh,auth,prefs FROM push_subscriptions WHERE user_id=? ORDER BY created_at DESC LIMIT 5').bind(userId).all();
    const rows=subs.results||[];
    if(rows.length){
-    const active=rows.filter(row=>{let p={};try{p=JSON.parse(row.prefs||'{}')}catch{return false}return ESSENTIAL_PUSH.has(kind)||p[pref]!==false});
+    const active=rows;
     if(!active.length)outcomes.push(true);
     else{
      const results=await Promise.allSettled(active.map(async row=>{const response=await sendPush(env,row,JSON.stringify(payload));if(response.status===404||response.status===410)await env.DB.prepare('DELETE FROM push_subscriptions WHERE endpoint=?').bind(row.endpoint).run();if(!response.ok&&response.status!==404&&response.status!==410)throw Error('web_push_'+response.status);return response.ok}));
@@ -276,7 +276,7 @@ async function deliverPush(env,userId,kind,title,body,data={}){
    const [account,tokens]=await Promise.all([firebaseCredentials(env),env.DB.prepare('SELECT token,prefs FROM fcm_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 5').bind(userId).all()]);
    const rows=tokens.results||[];
    if(rows.length){
-    const active=rows.filter(row=>{let p={};try{p=JSON.parse(row.prefs||'{}')}catch{return false}return ESSENTIAL_PUSH.has(kind)||p[pref]!==false});
+    const active=rows;
     if(!active.length)outcomes.push(true);
     else{
      const results=await Promise.allSettled(active.map(async row=>{const response=await sendFcm(env,account,row.token,payload);if(!response.ok){const detail=await response.json().catch(()=>({}));const code=String(detail?.error?.status||'UNKNOWN').slice(0,50);if(code==='UNREGISTERED'||JSON.stringify(detail).includes('UNREGISTERED'))await env.DB.prepare('DELETE FROM fcm_tokens WHERE token=?').bind(row.token).run();throw Error('fcm_'+response.status+'_'+code)}return true}));
@@ -335,7 +335,7 @@ async function pushSubscribe(req,env,me){
   const b=await json(req,4000),s=b.subscription||{},ep=clean(s.endpoint,600),k=s.keys||{},p256=clean(k.p256dh,200),au=clean(k.auth,60),pr=b.prefs||{};
   let host='';try{const x=new URL(ep);if(x.protocol==='https:')host=x.hostname}catch{}
   if(!host||!PUSH_HOSTS.some(h=>host===h||host.endsWith('.'+h))||!p256||!au)return err('Subscrição inválida.');
-  const prefs=JSON.stringify({candidaturas:pr.candidaturas!==false,pagamentos:pr.pagamentos!==false,mensagens:pr.mensagens!==false,novidades:pr.novidades===true});
+  const prefs=JSON.stringify(await getNotificationPreferences(env,me.id));
   await env.DB.prepare("INSERT INTO push_subscriptions(endpoint,user_id,p256dh,auth,prefs) VALUES(?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id,p256dh=excluded.p256dh,auth=excluded.auth,prefs=excluded.prefs,created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(ep,me.id,p256,au,prefs).run();
   await env.DB.prepare('DELETE FROM push_subscriptions WHERE user_id=? AND endpoint NOT IN (SELECT endpoint FROM push_subscriptions WHERE user_id=? ORDER BY created_at DESC LIMIT 5)').bind(me.id,me.id).run();
   return out({ok:true},201);
