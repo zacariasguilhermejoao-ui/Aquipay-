@@ -25,7 +25,7 @@ jobs:
       - name: Apply D1 migrations to isolated staging
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx --yes wrangler@4 d1 migrations apply aquipay-phase1-e2e-20261210 --remote --config backend/wrangler.phase2-staging.jsonc --directory backend/migrations
+        run: cd backend && npx --yes wrangler@4 d1 migrations apply aquipay-phase1-e2e-20261210 --remote --config wrangler.phase2-staging.jsonc
       - name: Deploy isolated Phase 2 staging Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
