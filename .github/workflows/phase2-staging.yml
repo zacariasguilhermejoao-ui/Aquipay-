@@ -1,4 +1,8 @@
 name: Phase 2 Staging Deploy and Smoke
+
+concurrency:
+  group: aquipay-phase2-staging
+  cancel-in-progress: true
 on:
   push:
     branches: [feature/phase-2-ai-moderation, feat/contas-empresariais-e-empregos]
