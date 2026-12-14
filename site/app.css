@@ -1207,3 +1207,7 @@ button,input,textarea,select{font-family:var(--ff)}
 /* Notificações: indicar interação e manter foco acessível no teclado. */
 .ntf[data-a="openNotification"]{cursor:pointer}
 .ntf[data-a="openNotification"]:focus-visible{outline:2px solid #0160FC;outline-offset:-2px}
+
+/* Notificações: feedback tátil/visual ao abrir um item. */
+.ntf[data-a="openNotification"]:active{opacity:.78}
+@media (hover:hover){.ntf[data-a="openNotification"]:hover{background:rgba(0,0,0,.025)}}
