@@ -33,6 +33,8 @@ jobs:
           node --input-type=module --check < backend/src/mcp.js
           node --input-type=module --check < backend/src/oauth.js
           node --check site/app.js
+          node --check backend/scripts/0028-accounts-jobs.mjs
+          node --check backend/tests/phase2-staging-smoke.mjs
 
       - name: Run auction integration tests
         run: node --test backend/tests/auctions.test.mjs
