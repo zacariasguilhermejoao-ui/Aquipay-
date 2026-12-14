@@ -30,8 +30,12 @@ export class CallRoom extends DurableObject {
       for (const socket of this.ctx.getWebSockets()) {
         if (socket.readyState === WebSocket.OPEN) {
           try { socket.send(message); } catch {}
+          if (data.type === "call-ended") {
+            try { socket.close(1000, "Chamada terminada"); } catch {}
+          }
         }
       }
+      if (data.type === "call-ended") await this.ctx.storage.delete("latest-offer");
       return Response.json({ ok: true });
     }
     if (url.pathname !== "/websocket" || request.headers.get("Upgrade") !== "websocket") {
