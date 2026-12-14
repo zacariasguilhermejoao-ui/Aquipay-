@@ -140,22 +140,22 @@ async function googleAuth(req,env){
   try{c=await googleClaims(typeof b.credential==='string'?b.credential:'',googleAudiences(env))}catch{return err('Credencial Google inválida.',401)}
   const email=String(c.email||'').toLowerCase();
   if(c.email_verified!==true&&c.email_verified!=='true'||!emailOk(email))return err('O email da conta Google não está verificado.',403);
-  let u=await env.DB.prepare('SELECT id,name,email,status,deletion_requested_at,deletion_due_at FROM users WHERE google_sub=?').bind(c.sub).first(),created=false;
+  const accountType=b.accountType==='business'?'business':'personal';let u=await env.DB.prepare('SELECT id,name,email,status,deletion_requested_at,deletion_due_at,account_type FROM users WHERE google_sub=?').bind(c.sub).first(),created=false;
   if(!u){
-    u=await env.DB.prepare('SELECT id,name,email,status,deletion_requested_at,deletion_due_at FROM users WHERE email=?').bind(email).first();
+    u=await env.DB.prepare('SELECT id,name,email,status,deletion_requested_at,deletion_due_at,account_type FROM users WHERE email=?').bind(email).first();
     if(u&&u.status==='active')await env.DB.prepare('UPDATE users SET google_sub=? WHERE id=? AND google_sub IS NULL').bind(c.sub,u.id).run();
   }
   if(!u){
     if(b.ageConfirmed!==true||b.termsAccepted!==true||b.termsVersion!==TERMS_VERSION)return err('Confirma que tens 18 anos ou mais e aceita a versão atual dos documentos.',400);
     const human=await verifyTurnstileForRequest(req,env,b.turnstileToken);if(!human.ok)return err('A verificação de segurança expirou ou não foi concluída. Confirma novamente.',403);
     const id=uid(),name=clean(c.name,80)||email.split('@')[0],salt=b64(crypto.getRandomValues(new Uint8Array(16))),hash=b64(crypto.getRandomValues(new Uint8Array(32)));
-    await env.DB.batch([env.DB.prepare('INSERT INTO users(id,name,email,password_hash,password_salt,google_sub) VALUES(?,?,?,?,?,?)').bind(id,name.length>=2?name:email,email,hash,salt,c.sub),env.DB.prepare('INSERT INTO profiles(user_id) VALUES(?)').bind(id),env.DB.prepare('INSERT INTO wallets(user_id,available_coins) VALUES(?,10)').bind(id),env.DB.prepare("INSERT INTO wallet_ledger(id,user_id,event_type,amount_coins,reference,idempotency_key,status) VALUES(?,?,'welcome_bonus',10,'signup',?,'posted')").bind(uid(),id,'welcome:'+id),env.DB.prepare("INSERT INTO terms_acceptances(id,user_id,document_key,document_version,accepted_at,source) VALUES(?,?,'terms',?,?,'signup'),(?,?,'privacy',?,?,'signup'),(?,?,'content_policy',?,?,'signup')").bind(uid(),id,TERMS_VERSION,new Date().toISOString(),uid(),id,TERMS_VERSION,new Date().toISOString(),uid(),id,TERMS_VERSION,new Date().toISOString())]);
-    u={id,name,email,status:'active'};created=true;
+    await env.DB.batch([env.DB.prepare('INSERT INTO users(id,name,email,password_hash,password_salt,google_sub,account_type) VALUES(?,?,?,?,?,?,?)').bind(id,name.length>=2?name:email,email,hash,salt,c.sub,accountType),env.DB.prepare('INSERT INTO profiles(user_id) VALUES(?)').bind(id),env.DB.prepare('INSERT INTO wallets(user_id,available_coins) VALUES(?,10)').bind(id),env.DB.prepare("INSERT INTO wallet_ledger(id,user_id,event_type,amount_coins,reference,idempotency_key,status) VALUES(?,?,'welcome_bonus',10,'signup',?,'posted')").bind(uid(),id,'welcome:'+id),env.DB.prepare("INSERT INTO terms_acceptances(id,user_id,document_key,document_version,accepted_at,source) VALUES(?,?,'terms',?,?,'signup'),(?,?,'privacy',?,?,'signup'),(?,?,'content_policy',?,?,'signup')").bind(uid(),id,TERMS_VERSION,new Date().toISOString(),uid(),id,TERMS_VERSION,new Date().toISOString(),uid(),id,TERMS_VERSION,new Date().toISOString())]);
+    u={id,name,email,status:'active',account_type:accountType};created=true;
   }
   if(u.status!=='active')return err('Conta indisponível.',403);
   const security=await env.DB.prepare('SELECT totp_enabled FROM users WHERE id=?').bind(u.id).first();
   if(security?.totp_enabled)return issueLoginChallenge(u.id,env);
-  return out({user:{id:u.id,name:u.name,email:u.email,deletionRequestedAt:u.deletion_requested_at||null,deletionDueAt:u.deletion_due_at||null},...await session(u.id,env)},created?201:200);
+  return out({user:{id:u.id,name:u.name,email:u.email,accountType:u.account_type||'personal',deletionRequestedAt:u.deletion_requested_at||null,deletionDueAt:u.deletion_due_at||null},...await session(u.id,env)},created?201:200);
 }
 const PUSH_HOSTS=['googleapis.com','mozilla.com','push.apple.com','windows.com','samsung.com'];
 const ESSENTIAL_PUSH=new Set(['moderation','moderation_media','identity','payment','payment_confirmed','work_payment','plan','call']);
