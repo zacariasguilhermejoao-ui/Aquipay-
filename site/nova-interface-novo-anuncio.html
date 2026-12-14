@@ -591,6 +591,20 @@
         </div>
       </section>
 
+      <section class="form-card" id="jobDetailsCard" hidden aria-labelledby="secDetalhesVaga">
+        <div class="card-header"><h2 class="card-title" id="secDetalhesVaga">Detalhes da vaga</h2></div>
+        <div class="field-group"><label class="field-label" for="jobSkills">Competências necessárias</label><textarea class="native-textarea" id="jobSkills" placeholder="Ex.: comunicação, Excel, carta de condução. Separa por vírgulas." style="min-height:82px"></textarea></div>
+        <div class="field-group"><label class="field-label" for="jobRequirements">Requisitos</label><textarea class="native-textarea" id="jobRequirements" placeholder="Experiência, formação, documentos ou outros requisitos." style="min-height:82px"></textarea></div>
+        <div class="field-group"><label class="field-label" for="jobResponsibilities">Responsabilidades</label><textarea class="native-textarea" id="jobResponsibilities" placeholder="Descreve as tarefas e responsabilidades do cargo." style="min-height:82px"></textarea></div>
+        <div class="field-group"><label class="field-label" for="jobSalaryType">Salário (opcional)</label><select class="native-select" id="jobSalaryType"><option value="undisclosed">Não divulgar</option><option value="fixed">Valor fixo</option><option value="range">Intervalo salarial</option><option value="negotiable">Negociável</option><option value="to_agree">A combinar</option></select></div>
+        <div class="field-group" id="jobSalaryAmountField" hidden><label class="field-label" for="jobSalaryMin">Valor (moeda do anúncio)</label><input class="native-input" id="jobSalaryMin" type="number" min="0" step="any" placeholder="Valor" /></div>
+        <div class="field-group" id="jobSalaryMaxField" hidden><label class="field-label" for="jobSalaryMax">Valor máximo</label><input class="native-input" id="jobSalaryMax" type="number" min="0" step="any" placeholder="Valor máximo" /></div>
+        <div class="field-group"><label class="field-label" for="jobSalaryPeriod">Periodicidade</label><select class="native-select" id="jobSalaryPeriod"><option value="monthly">Mensal</option><option value="weekly">Semanal</option><option value="daily">Diária</option><option value="project">Por projeto</option></select></div>
+        <div class="field-group"><label class="field-label" for="jobContract">Tipo de contrato</label><select class="native-select" id="jobContract"><option value="unspecified">Não especificado</option><option value="permanent">Efetivo</option><option value="fixed_term">Prazo determinado</option><option value="temporary">Temporário</option><option value="freelance">Freelancer</option><option value="internship">Estágio</option></select></div>
+        <div class="field-group"><label class="field-label" for="jobSchedule">Horário</label><input class="native-input" id="jobSchedule" maxlength="120" placeholder="Ex.: Segunda a sexta, 8h às 17h" /></div>
+        <div class="field-group"><label class="field-label" for="jobDeadline">Prazo para candidatura</label><input class="native-input" id="jobDeadline" type="date" /></div>
+      </section>
+
       <!-- SECÇÃO 3: DESCRIÇÃO E FOTOS -->
       <section class="form-card" aria-labelledby="secDescricaoFotos">
         <div class="card-header">
@@ -738,6 +752,9 @@
       mountListingTurnstile();
 
       const inputTitulo = document.getElementById("inputTituloAnuncio");
+      const jobCard=document.getElementById("jobDetailsCard"),typeSelect=document.getElementById("selectTipoAnuncio"),salaryType=document.getElementById("jobSalaryType");
+      function updateJobFields(){const isJob=typeSelect?.value==="job";if(jobCard)jobCard.hidden=!isJob;const mode=salaryType?.value||"undisclosed";const amount=document.getElementById("jobSalaryAmountField"),max=document.getElementById("jobSalaryMaxField");if(amount)amount.hidden=!(isJob&&["fixed","range"].includes(mode));if(max)max.hidden=!(isJob&&mode==="range");}
+      typeSelect?.addEventListener("change",updateJobFields);salaryType?.addEventListener("change",updateJobFields);updateJobFields();
       const contadorTitulo = document.getElementById("contadorTitulo");
       const segmentBtns = document.querySelectorAll(".segment-btn");
       const inputModoTrabalho = document.getElementById("inputModoTrabalho");
@@ -888,6 +905,7 @@
           province: selectProvincia.value,
           city: document.getElementById("inputCidadeAnuncio").value.trim(),
           description: document.getElementById("textareaDescricaoAnuncio").value.trim(),
+          jobDetails: document.getElementById("selectTipoAnuncio").value==="job" ? { skills:document.getElementById("jobSkills").value.trim(), requirements:document.getElementById("jobRequirements").value.trim(), responsibilities:document.getElementById("jobResponsibilities").value.trim(), salaryType:document.getElementById("jobSalaryType").value, salaryMin:document.getElementById("jobSalaryMin").value||null, salaryMax:document.getElementById("jobSalaryMax").value||null, salaryPeriod:document.getElementById("jobSalaryPeriod").value, contractType:document.getElementById("jobContract").value, schedule:document.getElementById("jobSchedule").value.trim(), applicationDeadline:document.getElementById("jobDeadline").value||null } : null,
           photos: [...selectedFiles],
           turnstileToken
         };
