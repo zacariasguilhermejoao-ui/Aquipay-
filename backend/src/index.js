@@ -41,7 +41,7 @@ async function emailDomainCanReceive(email){
   return [a,aaaa].some(x=>x.Status===0&&(x.Answer||[]).some(y=>y.type===1||y.type===28));
  }catch(e){console.warn('Aquipay email domain check unavailable',e.message);return null}
 }
-async function session(userId,env){const token=b64(crypto.getRandomValues(new Uint8Array(32))),expires=new Date(Date.now()+7*86400000).toISOString();await env.DB.prepare('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)').bind(await digest(token),userId,expires).run();try{await ensureProfileInsights(env);await env.DB.prepare('INSERT INTO security_events(id,user_id,event_type,details,created_at) VALUES(?,?,?,?,?)').bind(uid(),userId,'session_created','Nova sessão iniciada',new Date().toISOString()).run()}catch(e){console.error('security event log',e)}return{token,expiresAt:expires}}
+async function session(userId,env){const token=b64(crypto.getRandomValues(new Uint8Array(32))),expires=new Date(Date.now()+7*86400000).toISOString();await env.DB.prepare('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,?)').bind(await digest(token),userId,expires).run();try{await ensureProfileInsights(env);const now=new Date().toISOString();await env.DB.prepare('INSERT INTO user_activity(user_id,last_active_at,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET last_active_at=excluded.last_active_at,updated_at=excluded.updated_at').bind(userId,now,now).run();await env.DB.prepare('INSERT INTO security_events(id,user_id,event_type,details,created_at) VALUES(?,?,?,?,?)').bind(uid(),userId,'session_created','Nova sessão iniciada',now).run()}catch(e){console.error('security event log',e)}return{token,expiresAt:expires}}
 
 const TOTP_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 function base32Encode(bytes){let bits=0,value=0,out='';for(const byte of bytes){value=(value<<8)|byte;bits+=8;while(bits>=5){out+=TOTP_ALPHABET[(value>>>(bits-5))&31];bits-=5}}if(bits)out+=TOTP_ALPHABET[(value<<(5-bits))&31];return out}
@@ -58,7 +58,7 @@ function angolaDayKey(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-C
 function angolaPeriodStart(period){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Luanda',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));const date=period==='month'?`${parts.year}-${parts.month}-01`:`${parts.year}-${parts.month}-${parts.day}`;return new Date(`${date}T00:00:00+01:00`).toISOString()}
 function angolaNextPeriod(period){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Luanda',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));if(period==='month'){let y=Number(parts.year),mo=Number(parts.month)+1;if(mo>12){mo=1;y+=1}return new Date(`${y}-${String(mo).padStart(2,'0')}-01T00:00:00+01:00`).toISOString()}return new Date(Date.parse(`${parts.year}-${parts.month}-${parts.day}T00:00:00+01:00`)+864e5).toISOString()}
 async function plusIsActive(env,userId){const r=await env.DB.prepare("SELECT 1 active FROM user_subscriptions WHERE user_id=? AND status='active' AND expires_at>? LIMIT 1").bind(userId,new Date().toISOString()).first();return !!r}
-async function current(req,env){const h=req.headers.get('authorization')||'',t=h.startsWith('Bearer ')?h.slice(7):'';if(!t)return null;return env.DB.prepare("SELECT u.id,u.name,u.email,u.created_at,u.deletion_requested_at,u.deletion_due_at,u.onboarding_completed_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.status='active'").bind(await digest(t),new Date().toISOString()).first()}
+async function current(req,env){const h=req.headers.get('authorization')||'',t=h.startsWith('Bearer ')?h.slice(7):'';if(!t)return null;const now=new Date(),nowIso=now.toISOString(),me=await env.DB.prepare("SELECT u.id,u.name,u.email,u.created_at,u.deletion_requested_at,u.deletion_due_at,u.onboarding_completed_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.status='active'").bind(await digest(t),nowIso).first();if(me){await ensureProfileInsights(env);const staleBefore=new Date(now.getTime()-30*60000).toISOString();await env.DB.prepare('INSERT INTO user_activity(user_id,last_active_at,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET last_active_at=excluded.last_active_at,updated_at=excluded.updated_at WHERE user_activity.last_active_at<?').bind(me.id,nowIso,nowIso,staleBefore).run();await env.DB.prepare("DELETE FROM pending_pushes WHERE user_id=? AND kind='reactivation'").bind(me.id).run();await env.DB.prepare("UPDATE reactivation_campaigns SET completed_at=COALESCE(completed_at,?) WHERE user_id=? AND completed_at IS NULL").bind(nowIso,me.id).run()}return me}
 let profileInsightsReady=false;
 async function ensureProfileInsights(env){
  if(profileInsightsReady)return;
@@ -69,6 +69,9 @@ async function ensureProfileInsights(env){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS security_events (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,event_type TEXT NOT NULL,details TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL)").run();
  await env.DB.prepare("CREATE INDEX IF NOT EXISTS security_events_user_date ON security_events(user_id,created_at)").run();
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS growth_preferences (user_id TEXT PRIMARY KEY,weekly_reports INTEGER NOT NULL DEFAULT 1,daily_tips INTEGER NOT NULL DEFAULT 1,business_followups INTEGER NOT NULL DEFAULT 1,plan_offers INTEGER NOT NULL DEFAULT 1,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS user_activity (user_id TEXT PRIMARY KEY,last_active_at TEXT NOT NULL,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS reactivation_campaigns (user_id TEXT PRIMARY KEY,started_at TEXT NOT NULL,last_sent_at TEXT,day_index INTEGER NOT NULL DEFAULT 0,completed_at TEXT)").run();
+ await env.DB.prepare("CREATE INDEX IF NOT EXISTS reactivation_campaigns_started ON reactivation_campaigns(started_at,completed_at)").run();
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS growth_dispatches (dispatch_key TEXT PRIMARY KEY,user_id TEXT NOT NULL,kind TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
  await env.DB.prepare("CREATE INDEX IF NOT EXISTS growth_dispatches_user_date ON growth_dispatches(user_id,created_at)").run();
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS pending_pushes (notification_id TEXT PRIMARY KEY,user_id TEXT NOT NULL,kind TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,data_json TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,attempts INTEGER NOT NULL DEFAULT 0)").run();
@@ -159,7 +162,7 @@ async function googleAuth(req,env){
 }
 const PUSH_HOSTS=['googleapis.com','mozilla.com','push.apple.com','windows.com','samsung.com'];
 const ESSENTIAL_PUSH=new Set(['moderation','moderation_media','identity','payment','payment_confirmed','work_payment','plan','call']);
-const PUSH_PREF={proposal:'candidaturas',proposal_status:'candidaturas',listing_closed:'candidaturas',rating:'candidaturas',auction:'candidaturas',message:'mensagens',call:'mensagens',payment:'pagamentos',payment_confirmed:'pagamentos',work_payment:'pagamentos',plan:'pagamentos',post:'novidades',weekly_report:'novidades',daily_tip:'novidades',business_followup:'novidades',plan_offer:'novidades'};
+const PUSH_PREF={proposal:'candidaturas',proposal_status:'candidaturas',listing_closed:'candidaturas',rating:'candidaturas',auction:'candidaturas',message:'mensagens',call:'mensagens',payment:'pagamentos',payment_confirmed:'pagamentos',work_payment:'pagamentos',plan:'pagamentos',post:'novidades',weekly_report:'novidades',daily_tip:'novidades',business_followup:'novidades',plan_offer:'novidades',reactivation:'novidades'};
 const Z=new Uint8Array([0]);
 const cat=(...a)=>{const o=new Uint8Array(a.reduce((t,x)=>t+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
 async function hkdf(salt,ikm,info,len){const k=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},k,len*8))}
@@ -1235,8 +1238,31 @@ async function runGrowthNotifications(env,now=new Date(),offset=0){
  if(Number(parts.hour)<9)return;
  const localDate=parts.year+'-'+parts.month+'-'+parts.day;
  const shiftDate=(date,offset)=>{const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10)};
- const users=await env.DB.prepare("SELECT u.id,u.name,u.created_at,p.bio,p.city,p.professions_json,p.skills_json,p.portfolio_json,p.avatar_key FROM users u JOIN profiles p ON p.user_id=u.id WHERE u.status='active' AND u.deletion_requested_at IS NULL ORDER BY u.id LIMIT 1 OFFSET ?").bind(offset).all();
+ const users=await env.DB.prepare("SELECT u.id,u.name,u.created_at,COALESCE(u.account_type,'personal') account_type,COALESCE((SELECT a.last_active_at FROM user_activity a WHERE a.user_id=u.id),(SELECT MAX(s.created_at) FROM sessions s WHERE s.user_id=u.id),u.created_at) last_active_at,p.bio,p.city,p.professions_json,p.skills_json,p.portfolio_json,p.avatar_key FROM users u JOIN profiles p ON p.user_id=u.id WHERE u.status='active' AND u.deletion_requested_at IS NULL ORDER BY u.id LIMIT 1 OFFSET ?").bind(offset).all();
  for(const user of users.results||[]){
+  const lastActiveMs=Date.parse(user.last_active_at||user.created_at||now.toISOString()),inactive=Number.isFinite(lastActiveMs)&&now.getTime()-lastActiveMs>=48*3600000;
+  let campaign=await env.DB.prepare('SELECT started_at,last_sent_at,day_index,completed_at FROM reactivation_campaigns WHERE user_id=?').bind(user.id).first();
+  if(!inactive){if(campaign&&!campaign.completed_at)await env.DB.prepare('UPDATE reactivation_campaigns SET completed_at=? WHERE user_id=? AND completed_at IS NULL').bind(now.toISOString(),user.id).run();await env.DB.prepare("DELETE FROM pending_pushes WHERE user_id=? AND kind='reactivation'").bind(user.id).run();}
+  else{
+   const nowIso=now.toISOString(),campaignExpired=!campaign||now.getTime()-Date.parse(campaign.started_at)>=7*86400000;
+   if(campaignExpired){campaign={started_at:nowIso,last_sent_at:null,day_index:0,completed_at:null};await env.DB.prepare('INSERT INTO reactivation_campaigns(user_id,started_at,last_sent_at,day_index,completed_at) VALUES(?,?,NULL,0,NULL) ON CONFLICT(user_id) DO UPDATE SET started_at=excluded.started_at,last_sent_at=NULL,day_index=0,completed_at=NULL').bind(user.id,nowIso).run();}
+   const day=Number(campaign.day_index||0),lastSent=Date.parse(campaign.last_sent_at||'');
+   if(!campaign.completed_at&&day<3&&(!Number.isFinite(lastSent)||now.getTime()-lastSent>=20*3600000)){
+    const business=String(user.account_type||'personal')==='business';
+    const messages=business?[
+     ['A tua empresa continua no AquiPay','Há novas pessoas e oportunidades por descobrir. Entra, acompanha as tuas publicações e vê os perfis profissionais.'],
+     ['Não deixes candidaturas por analisar','Volta ao AquiPay para acompanhar propostas, rever perfis e manter as tuas vagas atualizadas.'],
+     ['Uma boa oportunidade começa com presença','Revê os requisitos das tuas vagas e mantém a tua empresa visível para quem procura trabalho.']
+    ]:[
+     ['Ainda estás por aqui?','Não deixes as oportunidades passar. Entra no AquiPay e descobre novas propostas, serviços e vagas.'],
+     ['À procura de emprego?','Atualiza as tuas competências e o teu portefólio. Um perfil completo ajuda as empresas a conhecer melhor o teu trabalho.'],
+     ['Não percas as novidades','Procura novas vagas, apresenta propostas e acompanha oportunidades que podem ajudar-te a avançar.']
+    ];
+    const [title,body]=messages[Math.min(day,2)],key='reactivation:'+user.id+':'+campaign.started_at+':'+day;
+    await queueNotice(env,user.id,'reactivation',title,body,{url:'/',campaignDay:day+1},await digest(key));
+    await env.DB.prepare('UPDATE reactivation_campaigns SET last_sent_at=?,day_index=?,completed_at=? WHERE user_id=?').bind(nowIso,day+1,day===2?nowIso:null,user.id).run();
+   }
+  }
   const pref=await env.DB.prepare('SELECT weekly_reports,daily_tips,business_followups,plan_offers FROM growth_preferences WHERE user_id=?').bind(user.id).first();
   const enabled=(key)=>!pref||pref[key]!==0;
   if(parts.weekday==='Mon'&&enabled('weekly_reports')){
