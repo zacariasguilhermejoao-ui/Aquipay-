@@ -40,7 +40,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx --yes wrangler@4 d1 migrations apply aquipay-db --remote --config backend/wrangler.jsonc --directory backend/migrations
+        run: cd backend && npx --yes wrangler@4 d1 migrations apply aquipay-db --remote --config wrangler.jsonc
 
       - name: Deploy AquiPay API Worker
         if: github.event_name != 'pull_request'
