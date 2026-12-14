@@ -401,6 +401,7 @@
     .preference-option small { color: var(--text-secondary); font-size: 12px; line-height: 1.35; }
     .preference-option input { width: 21px; height: 21px; flex: 0 0 21px; margin: 0; accent-color: #20252b; cursor: pointer; }
     .preference-reset { width: 100%; margin-top: 3px; }
+    #panel-notifications .preference-option input { accent-color: var(--brand-primary); }
 
 </style>
 <style id="aq-no-select">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none}</style>
@@ -575,7 +576,16 @@
         </div>
       </section>
 
-      <!-- Secção 4: Feed e Interação -->
+      <!-- Secção 4: Notificações -->
+      <section class="section-group">
+        <h2 class="section-label">Notificações</h2>
+        <div class="card"><div class="accordion-item" data-accordion="notifications">
+          <button type="button" class="accordion-trigger" aria-expanded="false"><span class="row-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span class="row-text"><span class="row-title">Preferências de notificações</span><span class="row-subtitle">Escolhe o que queres receber no Android e no site</span></span><svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+          <div class="accordion-panel" id="panel-notifications"></div>
+        </div></div>
+      </section>
+
+      <!-- Secção 5: Feed e Interação -->
       <section class="section-group">
         <h2 class="section-label">Feed e Interação</h2>
         <div class="card">
@@ -729,6 +739,7 @@
           if (data.panels.googlePlay != null) document.getElementById('panel-google-play').innerHTML = data.panels.googlePlay;
           if (data.panels.conteudo != null) document.getElementById('panel-conteudo').innerHTML = data.panels.conteudo;
           if (data.panels.interacao != null) document.getElementById('panel-interacao').innerHTML = data.panels.interacao;
+          if (data.panels.notifications != null) document.getElementById('panel-notifications').innerHTML = data.panels.notifications;
         }
       };
     })();

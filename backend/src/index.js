@@ -86,6 +86,8 @@ function quietNow(pref){
  const start=toMin(pref.quiet_start),end=toMin(pref.quiet_end);
  return start===end?true:start<end?now>=start&&now<end:now>=start||now<end;
 }
+async function ensureNotificationPreferences(env){await env.DB.prepare("CREATE TABLE IF NOT EXISTS notification_preferences (user_id TEXT PRIMARY KEY, preferences_json TEXT NOT NULL DEFAULT '{\"mensagens\":true,\"propostas\":true,\"oportunidades\":true,\"leiloes\":true,\"pagamentos\":true,\"atividade\":true,\"novidades\":true}', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run()}
+async function getNotificationPreferences(env,userId){await ensureNotificationPreferences(env);const row=await env.DB.prepare('SELECT preferences_json FROM notification_preferences WHERE user_id=?').bind(userId).first();let saved={};try{saved=JSON.parse(row?.preferences_json||'{}')}catch{}return Object.fromEntries(Object.keys(NOTIFICATION_DEFAULTS).map(key=>[key,saved[key]!==false]))}
 async function notice(env,userId,kind,title,body,data={},notificationId=null){const active=await env.DB.prepare("SELECT id FROM users WHERE id=? AND status='active' AND deletion_requested_at IS NULL").bind(userId).first();if(!active)return;const id=notificationId||uid(),inserted=await env.DB.prepare('INSERT OR IGNORE INTO notifications(id,user_id,kind,title,body,data_json) VALUES(?,?,?,?,?,?)').bind(id,userId,kind,title.slice(0,100),body.slice(0,500),JSON.stringify(data)).run();if(Number(inserted?.meta?.changes||0)===0)return;await pushTo(env,userId,kind,title,body,data,id)}
 async function verifyTurnstile(req,env,token){
  if(!env.TURNSTILE_SECRET||typeof token!=='string'||!token.trim())return {ok:false,reason:'missing'};
@@ -167,8 +169,9 @@ async function googleAuth(req,env){
   return out({user:{id:u.id,name:u.name,email:u.email,accountType:u.account_type||'personal',activeProfileType:u.active_profile_type||'personal',deletionRequestedAt:u.deletion_requested_at||null,deletionDueAt:u.deletion_due_at||null},...await session(u.id,env)},created?201:200);
 }
 const PUSH_HOSTS=['googleapis.com','mozilla.com','push.apple.com','windows.com','samsung.com'];
-const ESSENTIAL_PUSH=new Set(['moderation','moderation_media','identity','payment','payment_confirmed','work_payment','plan','call']);
-const PUSH_PREF={proposal:'candidaturas',proposal_status:'candidaturas',listing_closed:'candidaturas',rating:'candidaturas',auction:'candidaturas',message:'mensagens',call:'mensagens',payment:'pagamentos',payment_confirmed:'pagamentos',work_payment:'pagamentos',plan:'pagamentos',post:'novidades',weekly_report:'novidades',daily_tip:'novidades',business_followup:'novidades',plan_offer:'novidades',reactivation:'novidades'};
+const ESSENTIAL_PUSH=new Set(['moderation','moderation_media','identity']);
+const NOTIFICATION_DEFAULTS={mensagens:true,propostas:true,oportunidades:true,leiloes:true,pagamentos:true,atividade:true,novidades:true};
+const PUSH_PREF={message:'mensagens',call:'mensagens',proposal:'propostas',proposal_status:'propostas',listing_closed:'propostas',rating:'propostas',auction:'leiloes',payment:'pagamentos',payment_confirmed:'pagamentos',work_payment:'pagamentos',plan:'pagamentos',post:'oportunidades',weekly_report:'novidades',daily_tip:'novidades',business_followup:'novidades',plan_offer:'novidades',reactivation:'novidades',security:'atividade',identity:'atividade',account:'atividade',follow:'atividade'};
 const Z=new Uint8Array([0]);
 const cat=(...a)=>{const o=new Uint8Array(a.reduce((t,x)=>t+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
 async function hkdf(salt,ikm,info,len){const k=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},k,len*8))}
@@ -243,20 +246,22 @@ async function sendFcm(env,account,token,payload){
 async function registerFcmToken(req,env,me){
   const b=await json(req,5000),token=clean(b.token,4096),platform=clean(b.platform,20)||'android',pr=b.prefs||{};
   if(token.length<40||platform!=='android')return err('Token FCM inválido.');
-  const prefs=JSON.stringify({candidaturas:pr.candidaturas!==false,pagamentos:pr.pagamentos!==false,mensagens:pr.mensagens!==false,novidades:pr.novidades===true});
+  const prefs=JSON.stringify(await getNotificationPreferences(env,me.id));
   await env.DB.prepare("INSERT INTO fcm_tokens(token,user_id,platform,prefs) VALUES(?,?,?,?) ON CONFLICT(token) DO UPDATE SET user_id=excluded.user_id,platform=excluded.platform,prefs=excluded.prefs,created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(token,me.id,platform,prefs).run();
   await env.DB.prepare('DELETE FROM fcm_tokens WHERE user_id=? AND token NOT IN (SELECT token FROM fcm_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 5)').bind(me.id,me.id).run();
   return out({ok:true},201);
 }
 async function deliverPush(env,userId,kind,title,body,data={}){
- const pref=PUSH_PREF[kind]||'novidades',payload={title:title.slice(0,80),body:body.slice(0,200),url:String(data.url||'/'),kind,callId:String(data.callId||''),callType:String(data.callType||''),conversationId:String(data.conversationId||'')};
+ const pref=PUSH_PREF[kind]||'novidades';
+ if(!ESSENTIAL_PUSH.has(kind)){const preferences=await getNotificationPreferences(env,userId);if(preferences[pref]===false)return true;}
+ const payload={title:title.slice(0,80),body:body.slice(0,200),url:String(data.url||'/'),kind,callId:String(data.callId||''),callType:String(data.callType||''),conversationId:String(data.conversationId||'')};
  const outcomes=[];
  if(env.VAPID_PRIVATE_KEY&&env.VAPID_PUBLIC_KEY){
   try{
    const subs=await env.DB.prepare('SELECT endpoint,p256dh,auth,prefs FROM push_subscriptions WHERE user_id=? ORDER BY created_at DESC LIMIT 5').bind(userId).all();
    const rows=subs.results||[];
    if(rows.length){
-    const active=rows.filter(row=>{let p={};try{p=JSON.parse(row.prefs||'{}')}catch{return false}return ESSENTIAL_PUSH.has(kind)||p[pref]!==false});
+    const active=rows;
     if(!active.length)outcomes.push(true);
     else{
      const results=await Promise.allSettled(active.map(async row=>{const response=await sendPush(env,row,JSON.stringify(payload));if(response.status===404||response.status===410)await env.DB.prepare('DELETE FROM push_subscriptions WHERE endpoint=?').bind(row.endpoint).run();if(!response.ok&&response.status!==404&&response.status!==410)throw Error('web_push_'+response.status);return response.ok}));
@@ -271,7 +276,7 @@ async function deliverPush(env,userId,kind,title,body,data={}){
    const [account,tokens]=await Promise.all([firebaseCredentials(env),env.DB.prepare('SELECT token,prefs FROM fcm_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 5').bind(userId).all()]);
    const rows=tokens.results||[];
    if(rows.length){
-    const active=rows.filter(row=>{let p={};try{p=JSON.parse(row.prefs||'{}')}catch{return false}return ESSENTIAL_PUSH.has(kind)||p[pref]!==false});
+    const active=rows;
     if(!active.length)outcomes.push(true);
     else{
      const results=await Promise.allSettled(active.map(async row=>{const response=await sendFcm(env,account,row.token,payload);if(!response.ok){const detail=await response.json().catch(()=>({}));const code=String(detail?.error?.status||'UNKNOWN').slice(0,50);if(code==='UNREGISTERED'||JSON.stringify(detail).includes('UNREGISTERED'))await env.DB.prepare('DELETE FROM fcm_tokens WHERE token=?').bind(row.token).run();throw Error('fcm_'+response.status+'_'+code)}return true}));
@@ -330,7 +335,7 @@ async function pushSubscribe(req,env,me){
   const b=await json(req,4000),s=b.subscription||{},ep=clean(s.endpoint,600),k=s.keys||{},p256=clean(k.p256dh,200),au=clean(k.auth,60),pr=b.prefs||{};
   let host='';try{const x=new URL(ep);if(x.protocol==='https:')host=x.hostname}catch{}
   if(!host||!PUSH_HOSTS.some(h=>host===h||host.endsWith('.'+h))||!p256||!au)return err('Subscrição inválida.');
-  const prefs=JSON.stringify({candidaturas:pr.candidaturas!==false,pagamentos:pr.pagamentos!==false,mensagens:pr.mensagens!==false,novidades:pr.novidades===true});
+  const prefs=JSON.stringify(await getNotificationPreferences(env,me.id));
   await env.DB.prepare("INSERT INTO push_subscriptions(endpoint,user_id,p256dh,auth,prefs) VALUES(?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id,p256dh=excluded.p256dh,auth=excluded.auth,prefs=excluded.prefs,created_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(ep,me.id,p256,au,prefs).run();
   await env.DB.prepare('DELETE FROM push_subscriptions WHERE user_id=? AND endpoint NOT IN (SELECT endpoint FROM push_subscriptions WHERE user_id=? ORDER BY created_at DESC LIMIT 5)').bind(me.id,me.id).run();
   return out({ok:true},201);
@@ -972,6 +977,14 @@ if(p==='/api/usage'&&m==='GET'){const [subscription,dayStart,monthStart]=await P
   const target=await env.DB.prepare('SELECT token_hash FROM sessions WHERE user_id=? AND substr(token_hash,1,32)=?').bind(me.id,sessionMatch[1]).first();
   if(!target)return err('Sessão não encontrada.',404);
   await env.DB.prepare('DELETE FROM sessions WHERE token_hash=? AND user_id=?').bind(target.token_hash,me.id).run();await ensureProfileInsights(env);await env.DB.prepare('INSERT INTO security_events(id,user_id,event_type,details,created_at) VALUES(?,?,?,?,?)').bind(uid(),me.id,'session_revoked','Uma sessão foi terminada manualmente',new Date().toISOString()).run();return out({ok:true});
+ }
+ if(p==='/api/notifications/preferences'&&m==='GET')return out({preferences:await getNotificationPreferences(env,me.id)});
+ if(p==='/api/notifications/preferences'&&m==='PATCH'){
+  const b=await json(req,3000),currentPrefs=await getNotificationPreferences(env,me.id),next={...currentPrefs};
+  for(const key of Object.keys(NOTIFICATION_DEFAULTS)){if(Object.prototype.hasOwnProperty.call(b,key)){if(typeof b[key]!=='boolean')return err('Preferência de notificação inválida.');next[key]=b[key]}}
+  await env.DB.prepare('INSERT INTO notification_preferences(user_id,preferences_json,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET preferences_json=excluded.preferences_json,updated_at=excluded.updated_at').bind(me.id,JSON.stringify(next),new Date().toISOString()).run();
+  const stored=JSON.stringify(next);await env.DB.batch([env.DB.prepare('UPDATE fcm_tokens SET prefs=? WHERE user_id=?').bind(stored,me.id),env.DB.prepare('UPDATE push_subscriptions SET prefs=? WHERE user_id=?').bind(stored,me.id)]);
+  return out({ok:true,preferences:next});
  }
  if(p==='/api/push/subscribe'&&m==='POST')return pushSubscribe(req,env,me);
  if(p==='/api/push/fcm/register'&&m==='POST')return registerFcmToken(req,env,me);
