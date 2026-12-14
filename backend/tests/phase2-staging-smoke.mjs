@@ -4,11 +4,11 @@ const email='aquipay.phase2.ci+'+run+'@gmail.com';
 const password='Staging-'+crypto.randomUUID()+'-A9!';
 async function attempt(path,body,token){
  const headers={origin:'https://localhost'};if(body)headers['content-type']='application/json';if(token)headers.authorization='Bearer '+token;
- const response=await fetch(base+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined});
+ const response=await fetch(base+path,{method:method||(body?'POST':'GET'),headers,body:body?JSON.stringify(body):undefined});
  const data=await response.json().catch(()=>({}));
  return {status:response.status,data};
 }
-async function request(path,body,token){
+async function request(path,body,token,method){
  const headers={origin:'https://localhost'};if(body)headers['content-type']='application/json';if(token)headers.authorization='Bearer '+token;
  const response=await fetch(base+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined});
  const data=await response.json().catch(()=>({}));
@@ -16,14 +16,24 @@ async function request(path,body,token){
  return data;
 }
 const health=await request('/api/health');if(health.ok!==true)throw new Error('staging health failed');
-const registration=await request('/api/auth/register',{name:'AquiPay Staging CI',email,password,ageConfirmed:true,termsAccepted:true,termsVersion:'1.0-2026-12-10'});
-if(!registration.token||!registration.user?.id)throw new Error('staging registration did not return a session');
-const listing=await request('/api/listings',{kind:'job',title:'Assistente administrativo para equipa comercial',description:'Empresa procura assistente administrativo para organizar documentos, apoiar a equipa comercial e responder a clientes. Trabalho remunerado com funções e condições descritas claramente.',currency:'AOA',country:'AO',province:'Luanda',city:'Luanda'},registration.token);
+const registration=await request('/api/auth/register',{name:'AquiPay Staging CI',email,password,accountType:'business',ageConfirmed:true,termsAccepted:true,termsVersion:'1.0-2026-12-10'});
+if(!registration.token||!registration.user?.id||registration.user.accountType!=='business'||registration.user.activeProfileType!=='business')throw new Error('business account registration did not preserve the selected account type');
+const initialBusiness=await request('/api/business-profile',undefined,registration.token);if(!initialBusiness.profile)throw new Error('business signup did not create its business profile');
+await request('/api/business-profile',{displayName:'AquiPay Staging Empresa',legalName:'AquiPay Staging Empresa Lda',description:'Perfil empresarial isolado para testes.'},registration.token);
+const savedBusiness=await request('/api/business-profile',undefined,registration.token);if(savedBusiness.profile?.displayName!=='AquiPay Staging Empresa')throw new Error('business profile was not saved');
+const personalMode=await request('/api/profile/active',{activeProfileType:'personal'},registration.token,'PATCH');if(personalMode.activeProfileType!=='personal')throw new Error('could not switch to personal profile');
+const businessMode=await request('/api/profile/active',{activeProfileType:'business'},registration.token,'PATCH');if(businessMode.activeProfileType!=='business')throw new Error('could not switch back to business profile');
+const listing=await request('/api/listings',{kind:'job',title:'Assistente administrativo para equipa comercial',description:'Empresa procura assistente administrativo para organizar documentos, apoiar a equipa comercial e responder a clientes. Trabalho remunerado com funções e condições descritas claramente.',currency:'AOA',country:'AO',province:'Luanda',city:'Luanda',jobDetails:{skills:'Excel, comunicação',requirements:'Ensino médio',responsibilities:'Organizar documentos',salaryType:'range',salaryMin:120000,salaryMax:180000,salaryPeriod:'monthly',contractType:'permanent',schedule:'Segunda a sexta',applicationDeadline:'2027-01-15'}},registration.token);
 if(!listing.ok&&listing.status!=='pending_review')throw new Error('staging moderation returned an unexpected result');
 if(listing.status!=='pending_review'&&!listing.id)throw new Error('listing was not created or placed in review');
+if(listing.id){const feed=await request('/api/listings?kind=job',undefined,registration.token);const stored=feed.listings?.find(x=>x.id===listing.id);const details=stored?.job_details_json?JSON.parse(stored.job_details_json):null;if(details?.skills!=='Excel, comunicação'||details?.salaryMin!==120000||details?.salaryMax!==180000)throw new Error('structured business job details were not returned from the feed');}
 const sellerToken=registration.token;
 const bidderOne=await request('/api/auth/register',{name:'Leilão Teste Licitante Um',email:'aquipay.auction.one+'+run+'@gmail.com',password:'Staging-'+crypto.randomUUID()+'-A9!',ageConfirmed:true,termsAccepted:true,termsVersion:'1.0-2026-12-10'});
 const bidderTwo=await request('/api/auth/register',{name:'Leilão Teste Licitante Dois',email:'aquipay.auction.two+'+run+'@gmail.com',password:'Staging-'+crypto.randomUUID()+'-A9!',ageConfirmed:true,termsAccepted:true,termsVersion:'1.0-2026-12-10'});
+if(bidderOne.user?.accountType!=='personal')throw new Error('personal account did not retain its selected/default account type');
+const personalJob=await request('/api/listings',{kind:'job',title:'Designer freelancer conta pessoal',description:'Profissional independente procura novos projectos de design e criação de conteúdos digitais.',currency:'AOA',country:'AO',province:'Luanda',city:'Luanda',jobDetails:{skills:'Design gráfico',requirements:'Portfólio',responsibilities:'Criar peças gráficas',salaryType:'fixed',salaryMin:50000,salaryPeriod:'project'}},bidderOne.token);
+if(!personalJob.id)throw new Error('personal account could not publish a job');
+const personalFeed=await request('/api/listings?kind=job',undefined,bidderOne.token);const personalStored=personalFeed.listings?.find(x=>x.id===personalJob.id);if(!personalStored?.job_details_json||JSON.parse(personalStored.job_details_json).salaryMin!==50000)throw new Error('personal job details were not persisted');
 const auctionListing=await request('/api/listings',{kind:'product',title:'Produto de teste para leilão real',description:'Produto de teste para validar lances reais, privacidade dos licitantes e escolha do vendedor no ambiente isolado de staging.',currency:'AOA',country:'AO',province:'Luanda',city:'Luanda',auction:{enabled:true,startPriceMinor:100000,currency:'AOA',durationDays:1}},sellerToken);
 if(!auctionListing.id||auctionListing.auction?.enabled!==true)throw new Error('staging auction was not created');
 const auctionPath='/api/auctions/'+encodeURIComponent(auctionListing.id);
