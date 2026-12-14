@@ -529,7 +529,7 @@ jobs:
           print("Configured minSdkVersion=24, compileSdkVersion=36, targetSdkVersion=36, Android Gradle Plugin 8.9.1 and Gradle 8.11.1.")
           PY
 
-      - name: Set @Pay release version (42 / 1.0.42)
+      - name: Set @Pay release version (43 / 1.0.43)
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -540,15 +540,15 @@ jobs:
               raise SystemExit("android/app/build.gradle was not generated")
           source = gradle.read_text(encoding="utf-8")
           patterns = [
-              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>42\g<2>", "versionCode"),
-              (r'(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?)$', r'\g<1>"1.0.42"\g<2>', "versionName"),
+              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>43\g<2>", "versionCode"),
+              (r'(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?)$', r'\g<1>"1.0.43"\g<2>', "versionName"),
           ]
           for pattern, replacement, label in patterns:
               source, count = re.subn(pattern, replacement, source)
               if count != 1:
                   raise SystemExit(f"Expected exactly one {label} setting in android/app/build.gradle; found {count}.")
           gradle.write_text(source, encoding="utf-8")
-          print("@Pay Android version set to versionCode 42 and versionName 1.0.42.")
+          print("@Pay Android version set to versionCode 43 and versionName 1.0.43.")
           PY
 
       - name: Resolve AndroidX Browser dependency conflict
@@ -758,12 +758,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          release_tag="aquipay-android-1.0.41-build-${GITHUB_RUN_NUMBER}"
+          release_tag="aquipay-android-1.0.43-build-${GITHUB_RUN_NUMBER}"
           gh release create "$release_tag" \
             android/app/build/outputs/apk/release/*.apk \
             android/app/build/outputs/bundle/release/*.aab \
             --repo "$GITHUB_REPOSITORY" \
-            --title "AquiPay Android 1.0.41 (build ${GITHUB_RUN_NUMBER})" \
+            --title "AquiPay Android 1.0.43 (build ${GITHUB_RUN_NUMBER})" \
             --notes "Signed APK and AAB built from commit ${GITHUB_SHA}." \
             --target "$GITHUB_SHA" \
             --latest=false
