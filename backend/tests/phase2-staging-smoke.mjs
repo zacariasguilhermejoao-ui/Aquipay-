@@ -4,13 +4,13 @@ const email='aquipay.phase2.ci+'+run+'@gmail.com';
 const password='Staging-'+crypto.randomUUID()+'-A9!';
 async function attempt(path,body,token){
  const headers={origin:'https://localhost'};if(body)headers['content-type']='application/json';if(token)headers.authorization='Bearer '+token;
- const response=await fetch(base+path,{method:method||(body?'POST':'GET'),headers,body:body?JSON.stringify(body):undefined});
+ const response=await fetch(base+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined});
  const data=await response.json().catch(()=>({}));
  return {status:response.status,data};
 }
 async function request(path,body,token,method){
  const headers={origin:'https://localhost'};if(body)headers['content-type']='application/json';if(token)headers.authorization='Bearer '+token;
- const response=await fetch(base+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined});
+ const response=await fetch(base+path,{method:method||(body?'POST':'GET'),headers,body:body?JSON.stringify(body):undefined});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(path+' returned '+response.status+': '+(data.error||'unknown error'));
  return data;
