@@ -171,7 +171,7 @@ async function googleAuth(req,env){
 const PUSH_HOSTS=['googleapis.com','mozilla.com','push.apple.com','windows.com','samsung.com'];
 const ESSENTIAL_PUSH=new Set(['moderation','moderation_media','identity']);
 const NOTIFICATION_DEFAULTS={mensagens:true,propostas:true,oportunidades:true,leiloes:true,pagamentos:true,atividade:true,novidades:true};
-const PUSH_PREF={message:'mensagens',call:'mensagens',proposal:'propostas',proposal_status:'propostas',listing_closed:'propostas',rating:'propostas',auction:'leiloes',payment:'pagamentos',payment_confirmed:'pagamentos',work_payment:'pagamentos',plan:'pagamentos',post:'oportunidades',weekly_report:'novidades',daily_tip:'novidades',business_followup:'novidades',plan_offer:'novidades',reactivation:'novidades',security:'atividade',identity:'atividade',account:'atividade'};
+const PUSH_PREF={message:'mensagens',call:'mensagens',proposal:'propostas',proposal_status:'propostas',listing_closed:'propostas',rating:'propostas',auction:'leiloes',payment:'pagamentos',payment_confirmed:'pagamentos',work_payment:'pagamentos',plan:'pagamentos',post:'oportunidades',weekly_report:'novidades',daily_tip:'novidades',business_followup:'novidades',plan_offer:'novidades',reactivation:'novidades',security:'atividade',identity:'atividade',account:'atividade',follow:'atividade'};
 const Z=new Uint8Array([0]);
 const cat=(...a)=>{const o=new Uint8Array(a.reduce((t,x)=>t+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
 async function hkdf(salt,ikm,info,len){const k=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},k,len*8))}
