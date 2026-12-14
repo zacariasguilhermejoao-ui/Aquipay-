@@ -111,6 +111,12 @@ async function limitedUserAction(env,userId){
  const limited=await consumeUserActionLimit(env,userId);
  return limited?err('Estás a enviar ações demasiado depressa. Aguarda alguns segundos e tenta novamente.',429):null;
 }
+async function limitedAccountAction(env,userId,name,max,sec){
+ const id=String(userId||'').trim();if(!id)return err('Sessão inválida.',401);
+ const now=Date.now(),bucket=Math.floor(now/(sec*1000)),key='account:'+name+':'+id+':'+bucket;
+ const row=await env.DB.prepare('INSERT INTO rate_limits(k,n,exp) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n').bind(key,now+sec*2000).first();
+ return Number(row?.n||0)>max?err('Atingiste o limite temporário desta ação. Aguarda e tenta novamente.',429):null;
+}
 async function newAccountDailyLimit(env,userId,action,max){
  const user=await env.DB.prepare('SELECT created_at FROM users WHERE id=?').bind(userId).first();
  if(!user?.created_at||Date.now()-Date.parse(user.created_at)>7*86400000)return null;
@@ -475,11 +481,14 @@ const avatarPublic=p.match(/^\/api\/avatars\/([\w-]+)$/);if(avatarPublic&&m==='G
   if(req.headers.get('Upgrade')!=='websocket')return err('WebSocket necessário.',426);
   const ticket=clean(u.searchParams.get('ticket'),160);
   if(!ticket)return err('Bilhete inválido.',401);
-  const hash=await digest(ticket);
-  const row=await env.DB.prepare('SELECT t.user_id,t.call_id,c.caller_id,c.callee_id,c.status FROM call_tickets t LEFT JOIN calls c ON c.id=t.call_id WHERE t.token_hash=? AND t.expires_at>?').bind(hash,new Date().toISOString()).first();
+  const hash=await digest(ticket),now=new Date().toISOString();
+  // Atomic consume: only one concurrent WebSocket upgrade can claim a ticket.
+  const row=await env.DB.prepare('DELETE FROM call_tickets WHERE token_hash=? AND expires_at>? RETURNING user_id,call_id').bind(hash,now).first();
   if(!row)return err('Bilhete expirado ou já utilizado.',401);
-  await env.DB.prepare('DELETE FROM call_tickets WHERE token_hash=?').bind(hash).run();
-  if(row.call_id&&(![row.caller_id,row.callee_id].includes(row.user_id)||!['ringing','active'].includes(row.status)))return err('Chamada indisponível.',403);
+  if(row.call_id){
+   const call=await env.DB.prepare('SELECT caller_id,callee_id,status FROM calls WHERE id=?').bind(row.call_id).first();
+   if(!call||![call.caller_id,call.callee_id].includes(row.user_id)||!['ringing','active'].includes(call.status))return err('Chamada indisponível.',403);
+  }
   const room=env.CALL_ROOMS.getByName(row.call_id||'user:'+row.user_id);
   const target=new URL('https://call-room/websocket');
   target.searchParams.set('userId',row.user_id);
@@ -762,11 +771,13 @@ if(p==='/api/billing/google/verify'&&m==='POST'){
 }
 
  if(p==='/api/calls/realtime-ticket'&&m==='POST'){
+  const rate=await limitedAccountAction(env,me.id,'call-realtime-ticket',5,60);if(rate)return rate;
   const ticket=b64(crypto.getRandomValues(new Uint8Array(32)));
   await env.DB.prepare('INSERT INTO call_tickets(token_hash,user_id,call_id,expires_at) VALUES(?,?,NULL,?)').bind(await digest(ticket),me.id,new Date(Date.now()+60000).toISOString()).run();
   return out({ticket,expiresIn:60},201);
  }
  if(p==='/api/calls'&&m==='POST'){
+  const rate=await limitedAccountAction(env,me.id,'call-create',5,60);if(rate)return rate;
   const b=await json(req,3000),conversationId=clean(b.conversationId,80),type=b.type==='video'?'video':'voice';
   const c=await env.DB.prepare('SELECT id,participant_a,participant_b FROM conversations WHERE id=? AND (participant_a=? OR participant_b=?)').bind(conversationId,me.id,me.id).first();
   if(!c)return err('Conversa não encontrada.',404);
@@ -787,6 +798,7 @@ if(p==='/api/billing/google/verify'&&m==='POST'){
   if(!call)return err('Chamada não encontrada.',404);
   if(m==='GET'&&!action){const other=await env.DB.prepare('SELECT name FROM users WHERE id=?').bind(call.caller_id===me.id?call.callee_id:call.caller_id).first();return out({call:{...call,otherName:other?.name||'Utilizador'}})}
   if(m==='POST'&&action==='ticket'){
+   const rate=await limitedAccountAction(env,me.id,'call-ticket',10,60);if(rate)return rate;
    if(!['ringing','active'].includes(call.status))return err('Esta chamada já terminou.',409);
    const ticket=b64(crypto.getRandomValues(new Uint8Array(32)));
    await env.DB.prepare('INSERT INTO call_tickets(token_hash,user_id,call_id,expires_at) VALUES(?,?,?,?)').bind(await digest(ticket),me.id,id,new Date(Date.now()+60000).toISOString()).run();
@@ -794,13 +806,16 @@ if(p==='/api/billing/google/verify'&&m==='POST'){
   }
   if(m==='POST'&&action==='answer'){
    if(me.id!==call.callee_id||call.status!=='ringing')return err('Esta chamada já não pode ser atendida.',409);
-   await env.DB.prepare("UPDATE calls SET status='active',answered_at=? WHERE id=? AND status='ringing'").bind(new Date().toISOString(),id).run();
+   const changed=await env.DB.prepare("UPDATE calls SET status='active',answered_at=? WHERE id=? AND callee_id=? AND status='ringing' RETURNING id").bind(new Date().toISOString(),id,me.id).first();
+   if(!changed)return err('Esta chamada já foi atendida ou terminou.',409);
    await notice(env,call.caller_id,'call','Chamada atendida','A tua chamada foi atendida.',{callId:id,callType:call.call_type,url:'/?call='+id});
    return out({ok:true,status:'active'});
   }
   if(m==='POST'&&(action==='decline'||action==='end')){
    if(!['ringing','active'].includes(call.status))return out({ok:true,status:call.status});
-   await env.DB.prepare('UPDATE calls SET status=?,ended_at=? WHERE id=?').bind(action==='decline'?'declined':'ended',new Date().toISOString(),id).run();
+   const nextStatus=action==='decline'?'declined':'ended';
+   const changed=await env.DB.prepare("UPDATE calls SET status=?,ended_at=? WHERE id=? AND status IN ('ringing','active') AND (caller_id=? OR callee_id=?) RETURNING id").bind(nextStatus,new Date().toISOString(),id,me.id,me.id).first();
+   if(!changed){const latest=await env.DB.prepare('SELECT status FROM calls WHERE id=?').bind(id).first();return out({ok:true,status:latest?.status||call.status});}
    const other=call.caller_id===me.id?call.callee_id:call.caller_id;
    await notice(env,other,'call',action==='decline'?'Chamada recusada':'Chamada terminada',action==='decline'?'A tua chamada foi recusada.':'A chamada terminou.',{callId:id,callType:call.call_type,url:'/'});
    try{const room=env.CALL_ROOMS.getByName(id);await room.fetch(new Request('https://call-room/broadcast',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'call-ended',by:me.id})}))}catch{}
