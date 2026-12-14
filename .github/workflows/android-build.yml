@@ -15,7 +15,7 @@ jobs:
     name: Build APK e AAB
     permissions:
       actions: write
-      contents: read
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 50
 
@@ -752,7 +752,24 @@ jobs:
           jarsigner -verify app/build/outputs/apk/release/*.apk
           jarsigner -verify app/build/outputs/bundle/release/*.aab
 
+      - name: Publish APK and AAB as GitHub Release assets
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          release_tag="aquipay-android-1.0.41-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$release_tag" \
+            android/app/build/outputs/apk/release/*.apk \
+            android/app/build/outputs/bundle/release/*.aab \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "AquiPay Android 1.0.41 (build ${GITHUB_RUN_NUMBER})" \
+            --notes "Signed APK and AAB built from commit ${GITHUB_SHA}." \
+            --target "$GITHUB_SHA" \
+            --latest=false
+
       - name: Upload APK (release)
+        if: github.event_name != 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: aquipay-release-apk
@@ -762,6 +779,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload AAB (release)
+        if: github.event_name != 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: aquipay-release-aab
