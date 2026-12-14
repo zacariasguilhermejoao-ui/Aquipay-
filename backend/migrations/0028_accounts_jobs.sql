@@ -1,5 +1,6 @@
 -- Tipos de conta e dados estruturados de vagas.
 ALTER TABLE users ADD COLUMN account_type TEXT NOT NULL DEFAULT 'personal' CHECK(account_type IN ('personal','business'));
+ALTER TABLE users ADD COLUMN active_profile_type TEXT NOT NULL DEFAULT 'personal' CHECK(active_profile_type IN ('personal','business'));
 ALTER TABLE listings ADD COLUMN job_details_json TEXT;
 CREATE TABLE business_profiles (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
