@@ -469,6 +469,8 @@
     }
 
     /* Área de mensagens */
+.aq-chat-listing-context{margin:0 14px 8px;padding:10px 12px;border:1px solid var(--aq-border);border-radius:12px;background:var(--aq-primary-soft);display:flex;flex-direction:column;gap:2px}.aq-chat-listing-context[hidden]{display:none!important}.aq-chat-listing-label{font-size:11px;font-weight:700;color:var(--aq-primary);text-transform:uppercase;letter-spacing:.03em}.aq-chat-listing-title{font-size:13px;font-weight:650;color:var(--aq-text-primary);overflow-wrap:anywhere}
+
     .aq-chat-messages {
       flex: 1;
       overflow-y: auto;
@@ -709,6 +711,8 @@
       </div>
     </header>
 
+    <section id="aqChatListingContext" class="aq-chat-listing-context" aria-label="Anúncio relacionado" hidden><span class="aq-chat-listing-label">Anúncio relacionado</span><strong id="aqChatListingTitle" class="aq-chat-listing-title"></strong></section>
+
     <main class="aq-chat-messages" id="aqChatMessagesContainer" aria-live="polite"></main>
 
     <form class="aq-composer-bar" id="aqChatComposerForm">
@@ -855,6 +859,10 @@
           : `<img src="avatar-padrao.svg" alt="Avatar padrão" /><span class="aq-online-dot" ${conversation.online ? '' : 'hidden'}></span>`;
 
         document.getElementById('aqChatPeerName').textContent = conversation.peerName || '';
+        const listingContext = document.getElementById('aqChatListingContext');
+        const listingTitle = String(conversation.listingTitle || '').trim();
+        document.getElementById('aqChatListingTitle').textContent = listingTitle;
+        listingContext.hidden = !listingTitle;
         const statusEl = document.getElementById('aqChatPeerStatus');
         statusEl.textContent = conversation.statusText || '';
         statusEl.classList.toggle('is-online', Boolean(conversation.online));
