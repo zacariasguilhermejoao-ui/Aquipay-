@@ -3,6 +3,7 @@
 const APP_VERSION='1.0.40';
 const CFG={payUrl:'',vapidKey:'BH-wW8rBNSru4t4iAiHetwaqYhLpaq59JitYbwYEpYzk9bc4W9vy25QxwFCn5bjlQ12PaO15ufvQS7ivcU_4D6g',googleClientId:'970904129691-o9kue5rrcrlotldqmmg219ngh53c9u4u.apps.googleusercontent.com',nativeGoogleClientId:'970904129691-o9kue5rrcrlotldqmmg219ngh53c9u4u.apps.googleusercontent.com',supportEmail:'suporte@isabstudio.dev',apiBase:'https://api.aquipay.isabstudio.dev'};
 const TIPO={biscato:'Serviço pontual',freelancer:'Freelancer',emprego:'Emprego',product:'Produto'};
+const NOTIFICATION_PREF_KEYS={mensagens:1,propostas:1,oportunidades:1,leiloes:1,pagamentos:1,atividade:1,novidades:1};
 const COUNTRY_CODES='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
 const COUNTRY_LABELS=(()=>{try{return typeof Intl.DisplayNames==='function'?new Intl.DisplayNames([LANG||'pt'],{type:'region'}):{of:c=>c}}catch{return{of:c=>c}}})();
 const countryOptions=()=>COUNTRY_CODES.map(c=>[c,COUNTRY_LABELS.of(c)||c]);
@@ -396,10 +397,11 @@ function renderNovaCoins(root){root.innerHTML='<iframe id="novaCoinsFrame" title
 function renderNovaSettings(root){
  root.innerHTML='<iframe id="novaSettingsFrame" title="Definições @Pay" src="nova-interface-definicoes.html" style="display:block;width:100%;height:var(--vvh,100dvh);min-height:0;border:0;background:#F7F8FA"></iframe>';
  const f=$('novaSettingsFrame');
- f.addEventListener('load',()=>{
+ f.addEventListener('load',async()=>{
   const countries=COUNTRY_CODES.map(code=>({code,name:COUNTRY_LABELS.of(code)||code}));
   const currencies=CURRENCY_OPTIONS.map(code=>({code,label:code+' — '+currencyLabel(code)}));
   const u=S.me||{};
+  try{const n=await api('/api/notifications/preferences');S.st.notif={...(S.st.notif||{}),...(n.preferences||{})}}catch{}
   const accountPanel='<div class="settings-action-list">'+
    '<p class="settings-account-summary"><strong>'+esc(u.nome||'Conta @Pay')+'</strong><span>'+esc(u.email||'')+'</span></p>'+
    '<button type="button" class="settings-action-row" data-settings-action="edit-profile"><span class="settings-action-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span><strong>Editar perfil</strong><small>Dados pessoais, profissões e documentos</small></span><span aria-hidden="true">›</span></button>'+
@@ -421,7 +423,8 @@ function renderNovaSettings(root){
    '<p class="preference-intro">Controla os sinais emitidos pela aplicação quando utilizas os seus controlos.</p>'+
    '<label class="preference-option"><span><strong>Sons da interface</strong><small>Reproduz sons discretos ao tocar e ao receber confirmações.</small></span><input type="checkbox" data-preference-group="interaction" data-preference-key="sound" '+(S.st.feedback?.sound!==false?'checked':'')+'></label>'+
    '<label class="preference-option"><span><strong>Resposta tátil</strong><small>Activa uma vibração curta ao interagir com os controlos.</small></span><input type="checkbox" data-preference-group="interaction" data-preference-key="haptics" '+(S.st.feedback?.haptics!==false?'checked':'')+'></label></div>';
-  novaFramePost('novaSettingsFrame','render-data',{countries,currencies,country:S.st.profileCountry||'AO',currency:S.st.currency||'AOA',language:LANG||'pt',theme:S.st.theme||'light',fontFamily:S.st.font||'padrao',fontSize:String(S.st.size||100),animations:S.st.motion||'auto',nativeApp:isAndroidApp(),panels:{conta:accountPanel,googlePlay:googlePanel,conteudo:contentPanel,interacao:interactionPanel}});
+  const notificationPanel='<div class="preference-list"><p class="preference-intro">Todas as categorias começam activadas. Podes alterar estas escolhas quando quiseres. As notificações essenciais de segurança continuam activas.</p>'+[['mensagens','Mensagens','Mensagens e novas conversas.'],['propostas','Propostas e candidaturas','Propostas recebidas, candidaturas e respostas.'],['oportunidades','Oportunidades e anúncios','Novos anúncios e oportunidades de emprego.'],['leiloes','Leilões','Novas licitações e actualizações dos teus leilões.'],['pagamentos','Pagamentos e subscrições','Movimentos, pagamentos e estado do plano.'],['atividade','Actividade da conta','Avisos importantes sobre a tua conta.'],['novidades','Novidades do @Pay','Funcionalidades, comunicados e dicas.']].map(([k,t,d])=>'<label class="preference-option"><span><strong>'+t+'</strong><small>'+d+'</small></span><input type="checkbox" data-preference-group="notifications" data-preference-key="'+k+'" '+(S.st.notif?.[k]!==false?'checked':'')+'></label>').join('')+'<button type="button" class="btn btn-secondary preference-reset" data-preference-reset="notifications">Activar todas</button></div>';
+  novaFramePost('novaSettingsFrame','render-data',{countries,currencies,country:S.st.profileCountry||'AO',currency:S.st.currency||'AOA',language:LANG||'pt',theme:S.st.theme||'light',fontFamily:S.st.font||'padrao',fontSize:String(S.st.size||100),animations:S.st.motion||'auto',nativeApp:isAndroidApp(),panels:{conta:accountPanel,googlePlay:googlePanel,conteudo:contentPanel,interacao:interactionPanel,notifications:notificationPanel}});
  },{once:true});
 }
 function renderNovaGiftBox(root){root.innerHTML='<iframe id="novaGiftBoxFrame" title="Ofertas e presentes @Pay" src="nova-interface-caixa-presentes.html" style="display:block;width:100%;height:var(--vvh,100dvh);min-height:0;border:0;background:#F7F8FA"></iframe>';const f=$('novaGiftBoxFrame');f.addEventListener('load',()=>novaGiftBoxData(),{once:true})}
@@ -470,6 +473,11 @@ window.addEventListener('message',async function(e){if(e.origin!==location.origi
    S.st.feedKinds={...(S.st.feedKinds||{biscato:true,freelancer:true,emprego:true}),[key]:value};
    await put('kv',S.st);
    toast('Preferência de conteúdo guardada.');
+  }else if(group==='notifications'&&(key==='all'||Object.prototype.hasOwnProperty.call(NOTIFICATION_PREF_KEYS,key))){
+   const patch=key==='all'?Object.fromEntries(Object.keys(NOTIFICATION_PREF_KEYS).map(k=>[k,true])):{[key]:value};
+   const saved=await api('/api/notifications/preferences',{method:'PATCH',body:JSON.stringify(patch)});
+   S.st.notif={...(S.st.notif||{}),...(saved.preferences||patch)};await put('kv',S.st);
+   toast(key==='all'?'Todas as notificações foram activadas.':'Preferência de notificações guardada.');
   }else if(group==='interaction'&&['sound','haptics'].includes(key)){
    S.st.feedback={...(S.st.feedback||{sound:true,haptics:true}),[key]:value};
    await put('kv',S.st);
