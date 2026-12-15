@@ -4,10 +4,16 @@ import { handleGooglePlayBilling } from "./google-play-billing.js";
 import { deterministicTextCheck, saveModerationDecision, isAllowedTurnstileHostname, requiresTurnstile } from './moderation.mjs';
 import { consumeUserActionLimit } from './security-limits.mjs';
 import { FREE_LIMITS } from './free-limits.mjs';
-import { moderateTextWithAI } from './moderation-ai.mjs';
-import { moderateImageWithAI, moderateVideoWithAI } from './moderation-media.mjs';
+import { moderateTextWithAI as analyseText } from './moderation-ai.mjs';
+import { moderateImageWithAI as analyseImage, moderateVideoWithAI as analyseVideo } from './moderation-media.mjs';
 import { createAuctionForListing, handleAuctionRequest, closeExpiredAuctions } from './auctions.js';
 export { CallRoom } from "./call-room.js";
+// Sem revisão humana no dia a dia: o que a análise enviaria para revisão é publicado.
+// Continuam iguais os bloqueios automáticos e a revisão de suspeitas de segurança infantil.
+const releaseReview=v=>v?.decision==='review'&&!['child_safety','safety_priority'].includes(v.category)?{...v,decision:'publish'}:v;
+const moderateTextWithAI=async(...args)=>releaseReview(await analyseText(...args));
+const moderateImageWithAI=async(...args)=>releaseReview(await analyseImage(...args));
+const moderateVideoWithAI=async(...args)=>releaseReview(await analyseVideo(...args));
 const H={"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","x-frame-options":"DENY","referrer-policy":"strict-origin-when-cross-origin","strict-transport-security":"max-age=63072000; includeSubDomains; preload"};
 const enc=new TextEncoder();
 function hasWebpSignature(bytes){const b=new Uint8Array(bytes);return b.length>=12&&String.fromCharCode(...b.slice(0,4))==='RIFF'&&String.fromCharCode(...b.slice(8,12))==='WEBP';}
@@ -1113,7 +1119,7 @@ if(p==='/api/usage'&&m==='GET'){const [subscription,dayStart,monthStart]=await P
   const valid=file.type==='application/pdf'?hex.startsWith('25504446'):file.type==='image/jpeg'?hex.startsWith('ffd8ff'):file.type==='image/png'?hex.startsWith('89504e470d0a1a0a'):file.type==='image/webp'?hasWebpSignature(bytes):file.type==='video/mp4'?String.fromCharCode(...head.slice(4,8))==='ftyp':file.type==='video/webm'?hex.startsWith('1a45dfa3'):false;
   if(!valid)return err('O conteúdo do ficheiro não corresponde ao formato indicado.');
   const id=uid(),key='private/'+me.id+'/'+id,name=clean(file.name.replace(/[\\\\/]/g,'_'),180)||'documento';
-  let verdict={decision:'review',category:'document_review',reason:'Documento requer revisão humana antes de ficar público.',layer:'document_manual_review'};
+  let verdict={decision:'publish',category:'document_review',reason:'Documento publicado sem revisão humana.',layer:'document_manual_review'};
   if(video)verdict=await moderateVideoWithAI(env,{bytes,contentType:file.type,context:'Vídeo de apresentação profissional'});
   else if(file.type.startsWith('image/'))verdict=await moderateImageWithAI(env,{bytes,contentType:file.type,context:'Imagem de documento profissional'});
   const metadata={category,original_name:name,size_bytes:file.size,is_public:1};

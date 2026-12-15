@@ -42,7 +42,7 @@ export async function moderateTextWithAI(env, userId, contentType, text) {
   if (!parsed) return { ...base, decision:'review', category:'other', reason:'A classificação da IA não pôde ser validada; o conteúdo aguarda revisão.', layer:'ai_invalid' };
   if (parsed.decision === 'block' && parsed.confidence >= 0.90) return { ...base, ...parsed, hash:base.hash, layer:'ai' };
   if (parsed.decision === 'allow' && parsed.confidence >= 0.90) return { ...base, decision:'publish', category:parsed.category, reason:guardUnsafe?'A IA contextual avaliou o conteúdo como permitido.':'A análise de segurança não identificou conteúdo proibido.', confidence:parsed.confidence, layer:'ai' };
-  return { ...base, decision:'review', category:parsed.category, reason:parsed.reason, confidence:parsed.confidence, layer:'ai' };
+  return { ...base, decision:'review', category:/\bs4\b/.test(guardText)?'child_safety':parsed.category, reason:parsed.reason, confidence:parsed.confidence, layer:'ai' };
  } catch (error) {
   console.warn('AquiPay AI moderation unavailable', error?.message || 'error');
   return { ...base, decision:'review', category:'other', reason:'Não foi possível concluir a análise automática; o conteúdo aguarda revisão humana.', layer:'ai_unavailable' };
