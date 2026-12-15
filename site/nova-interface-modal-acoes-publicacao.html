@@ -245,7 +245,13 @@
     .aq-action-item--danger:active {
       background-color: rgba(220, 38, 38, 0.06);
     }
-  </style>
+  
+    /* Modal único @Pay */
+    :root{--aq-radius-sheet:24px}
+    .aq-bottom-sheet{padding-top:0;box-shadow:0 -10px 40px rgba(15,23,42,.18)}
+    .aq-sheet-handle-wrap{height:30px;padding:0;align-items:center;cursor:grab;touch-action:none}
+    .aq-sheet-handle{width:40px;height:5px;background:#CBD5E1}
+</style>
 <style id="aq-no-select">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none}</style>
 </head>
 <body>
@@ -395,5 +401,7 @@
 
 <script>(function(){const events=["aquipay:listing-actions-close","aquipay:listing-action"];events.forEach(name=>window.addEventListener(name,e=>parent.postMessage({source:'atpay-model',event:name,detail:e.detail||{}},location.origin)));window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.source!=='atpay-app')return;const d=e.data;if(d.type==='render-data'&&typeof window.openAcoesPublicacaoModal==='function')window.openAcoesPublicacaoModal(d.data);})})();</script>
 <script>(function(){function ping(){parent.postMessage({source:'atpay-frame',type:'rendered'},location.origin)}addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.source==='atpay-app')requestAnimationFrame(function(){requestAnimationFrame(ping)})})})();</script>
+<script src="sheet-kit.js"></script>
+<script>(function(){var o=document.getElementById("aqListingActionsOverlay"),c=o&&o.querySelector(".aq-bottom-sheet"),b=document.getElementById("aqListingActionsCloseBtn");if(window.AquiSheetKit&&o&&c&&b)AquiSheetKit.attach({card:c,close:function(){b.click()},isOpen:function(){return !o.hidden}})})();</script>
 </body>
 </html>

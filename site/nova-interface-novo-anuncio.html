@@ -425,7 +425,24 @@
     [hidden] {
       display: none !important;
     }
-  </style>
+  
+    .skills-notice{display:flex;gap:10px;align-items:flex-start;margin:2px 0 4px;padding:12px 14px;background:#FFF7E6;border:1px solid #F8D79A;border-radius:var(--radius-md);color:#7A4A00;font-size:13px;line-height:1.4}
+    .skills-notice[hidden]{display:none}
+    .skills-notice-ico{flex:none;width:22px;height:22px;border-radius:50%;background:#F59E0B;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+    .skills-notice-body{display:grid;gap:4px}
+    .skills-notice-body b{font-size:13.5px;color:#5C3600}
+    .skills-notice-body span{color:#8A5A12}
+    .skills-notice-btn{justify-self:start;margin-top:6px;padding:8px 12px;border:0;border-radius:10px;background:#17191C;color:#fff;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+    .skills-notice.pulse{animation:skillsPulse .6s ease 2}
+    @keyframes skillsPulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}50%{box-shadow:0 0 0 5px rgba(245,158,11,.35)}}
+
+    .skills-suggest{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+    .skills-suggest[hidden]{display:none}
+    .skills-suggest small{font-size:12.5px;color:#8A5A12;margin-right:2px}
+    .skills-chip{padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #F1C879;color:#5C3600;font-size:12.5px;font-weight:700}
+    .skills-notice-alt{justify-self:start;border:0;background:transparent;color:#7A4A00;font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;padding:4px 0 0;cursor:pointer}
+    .skills-notice-alt[hidden]{display:none}
+</style>
 <style id="aq-no-select">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none}</style>
 </head>
 <body>
@@ -453,7 +470,7 @@
         </svg>
         <div class="quota-banner-content">
           <div id="textoQuotaAnuncio">A verificar anúncios disponíveis no teu plano...</div>
-          <button type="button" class="quota-banner-link" id="btnConhecerPlusAnuncio">Ver planos e limites →</button>
+          <button type="button" class="quota-banner-link" id="btnConhecerPlusAnuncio">Ver planos e limites</button>
         </div>
       </div>
 
@@ -477,6 +494,17 @@
             placeholder="Ex.: Montagem de móveis"
             required
           />
+        </div>
+
+        <div class="skills-notice" id="avisoCompetencias" role="alert" hidden>
+          <div class="skills-notice-ico" aria-hidden="true">!</div>
+          <div class="skills-notice-body">
+            <b>Antes de publicar, adicione as suas competências ao perfil.</b>
+            <span>As empresas pesquisam por competências. Perfis completos são encontrados mais rápido.</span>
+            <div class="skills-suggest" id="skillsSuggest" hidden><small>Detetámos:</small></div>
+            <button type="button" class="skills-notice-btn" id="btnAvisoCompetencias">Adicionar competências</button>
+            <button type="button" class="skills-notice-alt" id="btnAvisoManual" hidden>Escolher outras competências</button>
+          </div>
         </div>
 
         <div class="field-group">
@@ -972,7 +1000,26 @@
     })();
   </script>
 
-<script>(function(){const events=["aquipay:listing-country-change","aquipay:listing-create-close","aquipay:open-plans","aquipay:listing-submit"];events.forEach(name=>window.addEventListener(name,e=>parent.postMessage({source:'atpay-model',event:name,detail:e.detail||{}},location.origin)));window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.source!=='atpay-app')return;const d=e.data;if(d.type==='render-data'&&typeof window.renderNovoAnuncio==='function')window.renderNovoAnuncio(d.data);})})();</script>
+<script>(function(){
+  var box=document.getElementById("avisoCompetencias"),btn=document.getElementById("btnAvisoCompetencias"),alt=document.getElementById("btnAvisoManual"),sug=document.getElementById("skillsSuggest"),pub=document.getElementById("btnPublicarAnuncio");
+  var t=document.getElementById("inputTituloAnuncio"),d=document.getElementById("textareaDescricaoAnuncio");
+  if(!box||!t||!d)return;
+  window.__skillsCount=window.__skillsCount==null?null:window.__skillsCount;var ack=false,found=[];
+  var RE1=/\b(preciso|precisa|procuro|procura|busco|quero|necessito|estou a procura|a procura)\b[^.\n]{0,30}\b(emprego|trabalho|vaga|biscato|oportunidade|estagio)\b/;
+  var RE2=/\b(sou|sou um|sou uma)\b[^.\n]{0,70}\b(preciso|procuro|busco|disponivel)\b/;
+  var DICT=[[/secretari[oa]/,"Secretariado"],[/enfermeir[oa]/,"Enfermagem"],[/motorista|condutor/,"Condução"],[/eletricist/,"Eletricidade"],[/canalizador|picheleiro/,"Canalização"],[/pedreiro/,"Construção civil"],[/pintor/,"Pintura"],[/cozinheir/,"Cozinha"],[/costureir|alfaiate/,"Costura"],[/professor|explicador|explicacoes/,"Ensino"],[/designer|design grafico/,"Design gráfico"],[/programador|desenvolvedor/,"Programação"],[/contabilist/,"Contabilidade"],[/vigilante|agente de seguranca|guarda noturno/,"Segurança"],[/empregada domestica|limpeza|domestica/,"Limpeza"],[/\bbaba\b|babysitter/,"Cuidado de crianças"],[/cuidador/,"Cuidado de idosos"],[/mecanic/,"Mecânica"],[/soldador/,"Soldadura"],[/vendedor|\bvendas\b/,"Vendas"],[/atendimento/,"Atendimento ao cliente"],[/\bexcel\b/,"Excel"],[/fotograf/,"Fotografia"],[/barbeir|cabeleireir/,"Cabeleireiro"]];
+  function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+  function detect(txt){var out=[];DICT.forEach(function(x){if(x[0].test(txt)&&out.indexOf(x[1])<0)out.push(x[1])});return out.slice(0,6)}
+  function renderSug(){var old=sug.querySelectorAll(".skills-chip");old.forEach(function(n){n.remove()});found.forEach(function(s){var c=document.createElement("span");c.className="skills-chip";c.textContent=s;sug.appendChild(c)});sug.hidden=!found.length;alt.hidden=!found.length;btn.textContent=found.length?"Adicionar ao perfil":"Adicionar competências";btn.setAttribute("data-mode",found.length?"suggest":"manual")}
+  function check(){var txt=norm(t.value+" "+d.value),seeking=RE1.test(txt)||RE2.test(txt),show=seeking&&window.__skillsCount===0;box.hidden=!show;if(show){found=detect(txt);renderSug()}else{ack=false;if(pub)pub.textContent="Publicar"}}
+  window.__aqCheckSkills=check;
+  t.addEventListener("input",check);d.addEventListener("input",check);
+  btn.addEventListener("click",function(){if(found.length){window.dispatchEvent(new CustomEvent("aquipay:add-profile-skills",{detail:{skills:found.slice()}}));window.__skillsCount=found.length;check()}else{window.dispatchEvent(new CustomEvent("aquipay:open-profile-skills"))}});
+  alt.addEventListener("click",function(){window.dispatchEvent(new CustomEvent("aquipay:open-profile-skills"))});
+  window.addEventListener("message",function(e){if(e.origin!==location.origin||!e.data||e.data.source!=="atpay-app"||e.data.type!=="render-data")return;var n=e.data.data&&e.data.data.profileSkillsCount;if(typeof n==="number"){window.__skillsCount=n;check()}});
+  window.addEventListener("submit",function(e){if(box.hidden||ack)return;e.preventDefault();e.stopImmediatePropagation();ack=true;if(pub)pub.textContent="Publicar mesmo assim";box.classList.remove("pulse");void box.offsetWidth;box.classList.add("pulse");box.scrollIntoView({behavior:"smooth",block:"center"})},true);
+})();</script>
+<script>(function(){const events=["aquipay:listing-country-change","aquipay:listing-create-close","aquipay:open-plans","aquipay:listing-submit","aquipay:open-profile-skills","aquipay:add-profile-skills"];events.forEach(name=>window.addEventListener(name,e=>parent.postMessage({source:'atpay-model',event:name,detail:e.detail||{}},location.origin)));window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.source!=='atpay-app')return;const d=e.data;if(d.type==='render-data'&&typeof window.renderNovoAnuncio==='function')window.renderNovoAnuncio(d.data);})})();</script>
 <script>(function(){function ping(){parent.postMessage({source:'atpay-frame',type:'rendered'},location.origin)}addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.source==='atpay-app')requestAnimationFrame(function(){requestAnimationFrame(ping)})})})();</script>
 </body>
 </html>

@@ -354,12 +354,21 @@
       line-height: 1.4;
       color: var(--text-muted);
     }
-  </style>
+  
+    /* Modal único @Pay */
+    .overlay{align-items:flex-end;padding:0;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+    .modal-card{max-width:480px;max-height:90dvh;border-radius:24px 24px 0 0;padding:0 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(15,23,42,.18);animation:skSlideUp .3s cubic-bezier(.32,.72,0,1)}
+    @keyframes skSlideUp{from{transform:translateY(100%)}to{transform:none}}
+    .sk-grip{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:center;height:30px;margin:0 -20px 6px;background:var(--surface,#fff);border-radius:24px 24px 0 0;cursor:grab;touch-action:none}
+    .sk-grip::before{content:"";width:40px;height:5px;border-radius:999px;background:#CBD5E1}
+    @media(prefers-reduced-motion:reduce){.modal-card{animation:none}}
+</style>
 <style id="aq-no-select">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none}</style>
 </head>
 <body>
   <div class="overlay" id="limiteOverlay" role="dialog" aria-modal="true" aria-labelledby="limiteTitle" hidden>
     <div class="modal-card" id="limiteCard" tabindex="-1">
+      <div class="sk-grip" aria-hidden="true"></div>
       <div class="modal-header">
         <h2 class="modal-title" id="limiteTitle"></h2>
         <button class="close-btn" id="limiteClose" type="button" aria-label="Fechar">
@@ -816,5 +825,7 @@
     })();
   </script>
 <script>(function(){function ping(){parent.postMessage({source:'atpay-frame',type:'rendered'},location.origin)}addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.source==='atpay-app')requestAnimationFrame(function(){requestAnimationFrame(ping)})})})();</script>
+<script src="sheet-kit.js"></script>
+<script>(function(){var o=document.getElementById("limiteOverlay"),c=document.getElementById("limiteCard"),b=document.getElementById("limiteClose");if(window.AquiSheetKit&&o&&c&&b)AquiSheetKit.attach({card:c,close:function(){b.click()},isOpen:function(){return !o.hidden}})})();</script>
 </body>
 </html>
