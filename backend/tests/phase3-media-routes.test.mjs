@@ -139,3 +139,14 @@ test('all image upload routes validate both RIFF and WEBP markers',()=>{
  assert.match(source,/String\.fromCharCode\(\.\.\.b\.slice\(8,12\)\)==='WEBP'/);
  assert.equal((source.match(/hasWebpSignature\(bytes\)/g)||[]).length,5);
 });
+
+
+test('public listing media is cached at the edge to avoid repeated D1 reads',()=>{
+ const start=source.indexOf('const listingMediaPublic=');
+ const end=source.indexOf('const sharedListing=',start);
+ const route=source.slice(start,end);
+ assert.match(route,/caches\.default/);
+ assert.match(route,/cache\.match\(cacheKey\)/);
+ assert.match(route,/cache\.put\(cacheKey,response\.clone\(\)\)/);
+ assert.match(route,/max-age=300, s-maxage=300/);
+});
