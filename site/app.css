@@ -1275,3 +1275,13 @@ button,input,textarea,select{font-family:var(--ff)}
 .pp-member{margin:.35rem 0 0;font-size:.85rem;color:#6b7280}
 .pp-member .new-badge{font-size:.78rem;padding:.15rem .6rem}
 .job-client .member-line{display:block}
+
+/* Badges de não lidas: vermelho vivo, círculo com contorno e número bem legível */
+:root{--badge-bg:#e0192b;--badge-fg:#fff}
+.top .notification-badge.badge,.main-tabs .tab .notification-badge.badge{min-width:1.25rem;height:1.25rem;padding:0 .35rem;border:0;background:var(--badge-bg);color:var(--badge-fg);font-size:.7rem;font-weight:800;letter-spacing:0;box-shadow:none}
+.top .notification-badge.badge{top:-.3rem;right:-.4rem}
+.main-tabs .tab .notification-badge.badge{top:-.4rem;right:-.75rem}
+
+/* Os números das abas estavam cortados: o ícone e o próprio badge herdavam overflow:hidden */
+.main-tabs .tab .main-tab-icon{overflow:visible;max-width:none}
+.main-tabs .tab .notification-badge.badge{overflow:visible;max-width:none;text-overflow:clip}
