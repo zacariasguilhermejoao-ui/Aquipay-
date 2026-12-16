@@ -246,7 +246,7 @@ async function sendFcm(env,account,token,payload){
   const access=await firebaseAccessToken(account);
   return fetch('https://fcm.googleapis.com/v1/projects/'+encodeURIComponent(account.project_id)+'/messages:send',{
     method:'POST',headers:{authorization:'Bearer '+access,'content-type':'application/json'},
-    body:JSON.stringify({message:{token,notification:{title:payload.title,body:payload.body},data:{url:String(payload.url||'/'),kind:String(payload.kind||'novidades'),callId:String(payload.callId||''),callType:String(payload.callType||''),conversationId:String(payload.conversationId||'')},android:{priority:'HIGH',ttl:payload.kind==='call'?'60s':'86400s',notification:{channel_id:'default',sound:'default',icon:'ic_stat_notification',visibility:'PUBLIC',notification_priority:'PRIORITY_HIGH',default_vibrate_timings:true,...(payload.callId?{tag:'call-'+payload.callId}:payload.conversationId?{tag:'chat-'+payload.conversationId}:{})}}}}),
+    body:JSON.stringify({message:{token,notification:{title:payload.title,body:payload.body},data:{url:String(payload.url||'/'),kind:String(payload.kind||'novidades'),callId:String(payload.callId||''),callType:String(payload.callType||''),conversationId:String(payload.conversationId||'')},android:{priority:'HIGH',ttl:payload.kind==='call'?'60s':'86400s',notification:{channel_id:'default',sound:'default',icon:'ic_stat_notification',visibility:'PUBLIC',notification_priority:'PRIORITY_HIGH',default_vibrate_timings:true,...(Number(payload.badge)>0?{notification_count:Math.min(99,Number(payload.badge))}:{}),...(payload.callId?{tag:'call-'+payload.callId}:payload.conversationId?{tag:'chat-'+payload.conversationId}:{})}}}}),
     signal:AbortSignal.timeout(8000)
   });
 }
@@ -283,10 +283,10 @@ async function deliverPush(env,userId,kind,title,body,data={}){
    const [account,tokens]=await Promise.all([firebaseCredentials(env),env.DB.prepare('SELECT token,prefs FROM fcm_tokens WHERE user_id=? ORDER BY created_at DESC LIMIT 5').bind(userId).all()]);
    const rows=tokens.results||[];
    if(rows.length){
-    const active=rows;
+    const active=rows;const unreadRow=await env.DB.prepare('SELECT COUNT(*) n FROM notifications WHERE user_id=? AND read_at IS NULL').bind(userId).first().catch(()=>null);const fcmPayload={...payload,badge:Number(unreadRow?.n||0)};
     if(!active.length)outcomes.push(true);
     else{
-     const results=await Promise.allSettled(active.map(async row=>{const response=await sendFcm(env,account,row.token,payload);if(!response.ok){const detail=await response.json().catch(()=>({}));const code=String(detail?.error?.status||'UNKNOWN').slice(0,50);if(code==='UNREGISTERED'||JSON.stringify(detail).includes('UNREGISTERED'))await env.DB.prepare('DELETE FROM fcm_tokens WHERE token=?').bind(row.token).run();throw Error('fcm_'+response.status+'_'+code)}return true}));
+     const results=await Promise.allSettled(active.map(async row=>{const response=await sendFcm(env,account,row.token,fcmPayload);if(!response.ok){const detail=await response.json().catch(()=>({}));const code=String(detail?.error?.status||'UNKNOWN').slice(0,50);if(code==='UNREGISTERED'||JSON.stringify(detail).includes('UNREGISTERED'))await env.DB.prepare('DELETE FROM fcm_tokens WHERE token=?').bind(row.token).run();throw Error('fcm_'+response.status+'_'+code)}return true}));
      for(const result of results)if(result.status==='rejected')console.error('FCM delivery failed',String(result.reason?.message||result.reason).slice(0,120));
      outcomes.push(results.some(x=>x.status==='fulfilled'&&x.value===true));
     }
