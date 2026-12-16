@@ -1257,3 +1257,11 @@ button,input,textarea,select{font-family:var(--ff)}
 .pp-actions{flex:none;display:flex;gap:.6rem;padding:.7rem 1rem;background:var(--card);border-top:1px solid #e6e9ed}
 .pp-actions .btn{flex:1;min-width:0;white-space:nowrap}.pp-actions .btn:first-child{flex:1.5}
 .pf-work video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+
+/* Anúncio partilhado: carrossel de fotos completo, centrado em cada slide e sem cortes */
+.share-preview .post-card .ph{justify-content:flex-start!important;align-items:stretch!important;gap:.5rem!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;margin:.35rem 0 .3rem!important;border-radius:.75rem!important}
+.share-preview .post-card .ph::-webkit-scrollbar{display:none}
+.share-preview .post-card .ph .post-photo{flex:0 0 100%!important;width:100%!important;min-width:100%!important;max-width:100%!important;height:min(92vw,24rem);display:flex;justify-content:center;align-items:center;background:#f1f2f4;border-radius:.75rem;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always}
+.share-preview .post-card .ph .post-photo img{width:100%!important;height:100%!important;max-width:100%!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important;margin:0!important;background:transparent}
+.share-preview .post-card .post-photo-count{padding:.2rem .1rem 0;text-align:center}
+.share-preview .post-author .link{font-size:.82rem;font-weight:600}
