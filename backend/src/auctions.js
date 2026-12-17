@@ -75,16 +75,17 @@ export async function handleAuctionRequest(req, env, me) {
   if (!auction) return err("Leilão não encontrado ou indisponível.", 404);
   const isSeller = auction.seller_id === me.id;
   if (method === "GET" && !action) {
-    const rows = await env.DB.prepare("SELECT b.id,b.amount_minor,b.currency,b.created_at,b.hide_name,u.name bidder_name FROM auction_bids b JOIN users u ON u.id=b.bidder_id WHERE b.listing_id=? ORDER BY b.amount_minor DESC,b.created_at ASC").bind(listingId).all();
+    const rows = await env.DB.prepare("SELECT b.id,b.bidder_id,b.amount_minor,b.currency,b.created_at,b.hide_name,u.name bidder_name FROM auction_bids b JOIN users u ON u.id=b.bidder_id WHERE b.listing_id=? ORDER BY b.amount_minor DESC,b.created_at ASC").bind(listingId).all();
     const bids = (rows.results || []).map(b => ({
       bidId: isSeller ? b.id : null,
       amountMinor: Number(b.amount_minor),
       currency: b.currency,
       createdAt: b.created_at,
+      isMine: b.bidder_id === me.id,
       bidderName: isSeller ? b.bidder_name : (Number(b.hide_name) === 1 ? null : b.bidder_name)
     }));
     const highest = Number((rows.results || []).reduce((v, b) => Math.max(v, Number(b.amount_minor)), Number(auction.start_price_minor)) || auction.start_price_minor);
-    return out({ auction: { listingId, title: auction.title, startPriceMinor: Number(auction.start_price_minor), currency: auction.currency, endsAt: auction.ends_at, status: auction.status, isSeller, highestBidMinor: highest, bidCount: bids.length, selectedBidId: isSeller ? auction.selected_bid_id : null }, bids });
+    return out({ auction: { listingId, title: auction.title, startPriceMinor: Number(auction.start_price_minor), currency: auction.currency, endsAt: auction.ends_at, status: auction.status, isSeller, highestBidMinor: highest, myHighestMinor: (rows.results || []).filter(b => b.bidder_id === me.id).reduce((v, b) => Math.max(v, Number(b.amount_minor)), 0) || null, bidCount: bids.length, selectedBidId: isSeller ? auction.selected_bid_id : null }, bids });
   }
   if (method === "POST" && action === "bids") {
     const body = await req.json();
@@ -96,13 +97,18 @@ export async function handleAuctionRequest(req, env, me) {
       if (auction.status === "active") await env.DB.prepare("UPDATE auctions SET status='awaiting_choice' WHERE listing_id=? AND status='active' AND ends_at<=?").bind(listingId, now).run();
       return err("O tempo do leilão terminou. Aguarda a escolha do vendedor.", 409, "auction_ended");
     }
+    const sameBid = await env.DB.prepare("SELECT id FROM auction_bids WHERE listing_id=? AND bidder_id=? AND amount_minor=? AND created_at>=? LIMIT 1").bind(listingId, me.id, amountMinor, new Date(Date.now() - 15000).toISOString()).first();
+    if (sameBid) return out({ ok: true, bidId: sameBid.id, amountMinor, replayed: true }, 200);
     const bidId = uid();
     const result = await env.DB.prepare("INSERT INTO auction_bids(id,listing_id,bidder_id,amount_minor,currency,hide_name) SELECT ?,a.listing_id,?,?,a.currency,? FROM auctions a WHERE a.listing_id=? AND a.status='active' AND a.ends_at>strftime('%Y-%m-%dT%H:%M:%fZ','now') AND a.seller_id<>? AND ?>COALESCE((SELECT MAX(b.amount_minor) FROM auction_bids b WHERE b.listing_id=a.listing_id),a.start_price_minor)")
       .bind(bidId, me.id, amountMinor, body.hideName ? 1 : 0, listingId, me.id, amountMinor).run();
     if (Number(result?.meta?.changes || 0) !== 1) {
       const latest = await env.DB.prepare("SELECT status,ends_at FROM auctions WHERE listing_id=?").bind(listingId).first();
       if (!latest || latest.status !== "active" || latest.ends_at <= new Date().toISOString()) return err("O tempo do leilão terminou. Aguarda a escolha do vendedor.", 409, "auction_ended");
-      return err("O lance tem de ser superior ao valor mais alto atual. Atualiza o leilão e tenta novamente.", 409, "bid_not_high_enough");
+      const money = (minor) => { const n = Number(minor || 0) / 100; return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "," + n.toFixed(2).slice(-2) + " " + auction.currency; };
+      const top = await env.DB.prepare("SELECT COALESCE(MAX(amount_minor),?) highest, (SELECT MAX(amount_minor) FROM auction_bids WHERE listing_id=? AND bidder_id=?) mine FROM auction_bids WHERE listing_id=?").bind(auction.start_price_minor, listingId, me.id, listingId).first();
+      if (top?.mine != null && amountMinor <= Number(top.mine)) return err("Já deste um lance de " + money(top.mine) + ". Para licitar outra vez, oferece mais do que o maior lance atual (" + money(top.highest) + ").", 409, "bid_not_high_enough");
+      return err("O teu lance tem de ser superior ao maior lance atual (" + money(top?.highest ?? auction.start_price_minor) + ").", 409, "bid_not_high_enough");
     }
     return out({ ok: true, bidId, amountMinor, createdAt: now }, 201);
   }
