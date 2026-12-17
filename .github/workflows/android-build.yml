@@ -122,6 +122,7 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(ShareReceiverPlugin.class);
                   registerPlugin(AquiPayReviewPlugin.class);
+                  registerPlugin(AquiPayQuickReplyPlugin.class);
                   super.onCreate(savedInstanceState);
                   dispatchSharedIntent(getIntent());
                   dispatchAppLink(getIntent());
@@ -148,6 +149,18 @@ jobs:
                           ((SocialLoginPlugin) handle.getInstance()).handleGoogleLoginIntent(requestCode, data);
                       }
                   }
+              }
+
+              @Override
+              public void onStart() {
+                  super.onStart();
+                  AquiPayAppState.visible = true;
+              }
+
+              @Override
+              public void onStop() {
+                  AquiPayAppState.visible = false;
+                  super.onStop();
               }
 
               @Override
@@ -332,6 +345,310 @@ jobs:
           JAVA
           test -s android/app/src/main/java/com/aquipay/isabstudio/AquiPayReviewPlugin.java
 
+      - name: Install quick-reply notification actions (Android)
+        run: |
+          mkdir -p android/app/src/main/java/com/aquipay/isabstudio
+          cat > android/app/src/main/java/com/aquipay/isabstudio/AquiPayAppState.java <<'JAVA'
+          package com.aquipay.isabstudio;
+
+          final class AquiPayAppState {
+              static volatile boolean visible = false;
+
+              private AquiPayAppState() {}
+          }
+          JAVA
+          test -s android/app/src/main/java/com/aquipay/isabstudio/AquiPayAppState.java
+          cat > android/app/src/main/java/com/aquipay/isabstudio/AquiPayQuickReplyPlugin.java <<'JAVA'
+          package com.aquipay.isabstudio;
+
+          import android.app.NotificationManager;
+          import android.content.Context;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "AquiPayQuickReply")
+          public class AquiPayQuickReplyPlugin extends Plugin {
+              static final String PREFS = "aquipay_quick_reply";
+
+              @PluginMethod
+              public void setSession(PluginCall call) {
+                  String token = call.getString("token");
+                  String apiBase = call.getString("apiBase");
+                  if (token == null || token.isEmpty() || apiBase == null || !apiBase.startsWith("https://")) {
+                      call.reject("invalid_session");
+                      return;
+                  }
+                  getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                      .edit()
+                      .putString("token", token)
+                      .putString("apiBase", apiBase)
+                      .apply();
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void clearSession(PluginCall call) {
+                  Context context = getContext();
+                  context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply();
+                  NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                  if (manager != null) manager.cancelAll();
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void isSupported(PluginCall call) {
+                  JSObject result = new JSObject();
+                  result.put("supported", true);
+                  call.resolve(result);
+              }
+          }
+          JAVA
+          test -s android/app/src/main/java/com/aquipay/isabstudio/AquiPayQuickReplyPlugin.java
+          cat > android/app/src/main/java/com/aquipay/isabstudio/AquiPayMessagingService.java <<'JAVA'
+          package com.aquipay.isabstudio;
+
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import androidx.core.app.NotificationCompat;
+          import androidx.core.app.RemoteInput;
+          import com.capacitorjs.plugins.pushnotifications.MessagingService;
+          import com.google.firebase.messaging.RemoteMessage;
+          import java.util.Map;
+
+          public class AquiPayMessagingService extends MessagingService {
+              static final String CHANNEL_ID = "aquipay_messages";
+              static final String SITE = "https://aquipay.isabstudio.dev";
+
+              @Override
+              public void onMessageReceived(RemoteMessage remoteMessage) {
+                  Map<String, String> data = remoteMessage.getData();
+                  if (data != null && "1".equals(data.get("quick"))) {
+                      // Com a app aberta o Capacitor entrega a mensagem à própria app.
+                      if (AquiPayAppState.visible) {
+                          super.onMessageReceived(remoteMessage);
+                          return;
+                      }
+                      try {
+                          showMessageNotification(getApplicationContext(), data);
+                          return;
+                      } catch (Exception ignored) {
+                          // Se algo falhar, cai no comportamento normal abaixo.
+                      }
+                  }
+                  super.onMessageReceived(remoteMessage);
+              }
+
+              static String notificationTag(String conversationId) {
+                  return "chat-" + conversationId;
+              }
+
+              static int notificationId(String conversationId) {
+                  return 1000 + Math.abs(conversationId.hashCode() % 100000);
+              }
+
+              static void ensureChannel(Context context) {
+                  if (Build.VERSION.SDK_INT < 26) return;
+                  NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                  if (manager == null || manager.getNotificationChannel(CHANNEL_ID) != null) return;
+                  NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Mensagens", NotificationManager.IMPORTANCE_HIGH);
+                  channel.setDescription("Mensagens recebidas no AquiPay");
+                  manager.createNotificationChannel(channel);
+              }
+
+              static int smallIcon(Context context) {
+                  int icon = context.getResources().getIdentifier("ic_stat_notification", "drawable", context.getPackageName());
+                  return icon != 0 ? icon : context.getApplicationInfo().icon;
+              }
+
+              static PendingIntent openConversationIntent(Context context, String conversationId, String url, int requestCode) {
+                  String target = url == null || url.isEmpty() ? "/?conversation=" + Uri.encode(conversationId) : url;
+                  Uri uri = target.startsWith("http") ? Uri.parse(target) : Uri.parse(SITE + target);
+                  Intent open = new Intent(Intent.ACTION_VIEW, uri);
+                  open.setPackage(context.getPackageName());
+                  open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                  return PendingIntent.getActivity(context, requestCode, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              }
+
+              static void showMessageNotification(Context context, Map<String, String> data) {
+                  String conversationId = data.get("conversationId");
+                  if (conversationId == null || conversationId.isEmpty()) throw new IllegalArgumentException("conversationId");
+                  String title = data.get("title");
+                  String body = data.get("body");
+                  if (title == null || title.isEmpty()) title = "Nova mensagem";
+                  if (body == null) body = "";
+                  int badge = 0;
+                  try { badge = Integer.parseInt(data.get("badge")); } catch (Exception ignored) {}
+
+                  ensureChannel(context);
+                  int nid = notificationId(conversationId);
+
+                  RemoteInput remoteInput = new RemoteInput.Builder(AquiPayNotificationReceiver.KEY_REPLY)
+                      .setLabel("Escreve uma resposta…")
+                      .build();
+                  Intent replyIntent = new Intent(context, AquiPayNotificationReceiver.class)
+                      .setAction(AquiPayNotificationReceiver.ACTION_REPLY)
+                      .putExtra("conversationId", conversationId)
+                      .putExtra("title", title)
+                      .putExtra("nid", nid);
+                  int mutable = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
+                  PendingIntent replyPending = PendingIntent.getBroadcast(context, nid * 2 + 1, replyIntent, PendingIntent.FLAG_UPDATE_CURRENT | mutable);
+                  NotificationCompat.Action replyAction = new NotificationCompat.Action.Builder(0, "Responder", replyPending)
+                      .addRemoteInput(remoteInput)
+                      .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY)
+                      .setShowsUserInterface(false)
+                      .setAllowGeneratedReplies(true)
+                      .build();
+
+                  Intent readIntent = new Intent(context, AquiPayNotificationReceiver.class)
+                      .setAction(AquiPayNotificationReceiver.ACTION_READ)
+                      .putExtra("conversationId", conversationId)
+                      .putExtra("nid", nid);
+                  PendingIntent readPending = PendingIntent.getBroadcast(context, nid * 2 + 2, readIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  NotificationCompat.Action readAction = new NotificationCompat.Action.Builder(0, "Marcar como lida", readPending)
+                      .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_MARK_AS_READ)
+                      .setShowsUserInterface(false)
+                      .build();
+
+                  NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
+                      .setSmallIcon(smallIcon(context))
+                      .setContentTitle(title)
+                      .setContentText(body)
+                      .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                      .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                      .setPriority(NotificationCompat.PRIORITY_HIGH)
+                      .setDefaults(NotificationCompat.DEFAULT_ALL)
+                      .setAutoCancel(true)
+                      .setContentIntent(openConversationIntent(context, conversationId, data.get("url"), nid * 2))
+                      .addAction(replyAction)
+                      .addAction(readAction);
+                  if (badge > 0) builder.setNumber(badge);
+
+                  NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                  if (manager == null) throw new IllegalStateException("notification_manager");
+                  Notification notification = builder.build();
+                  manager.notify(notificationTag(conversationId), nid, notification);
+              }
+          }
+          JAVA
+          test -s android/app/src/main/java/com/aquipay/isabstudio/AquiPayMessagingService.java
+          cat > android/app/src/main/java/com/aquipay/isabstudio/AquiPayNotificationReceiver.java <<'JAVA'
+          package com.aquipay.isabstudio;
+
+          import android.app.Notification;
+          import android.app.NotificationManager;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.os.Bundle;
+          import androidx.core.app.NotificationCompat;
+          import androidx.core.app.RemoteInput;
+          import java.io.OutputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.net.URLEncoder;
+          import java.nio.charset.StandardCharsets;
+          import org.json.JSONObject;
+
+          public class AquiPayNotificationReceiver extends BroadcastReceiver {
+              static final String ACTION_REPLY = "com.aquipay.isabstudio.ACTION_QUICK_REPLY";
+              static final String ACTION_READ = "com.aquipay.isabstudio.ACTION_MARK_READ";
+              static final String KEY_REPLY = "aquipay_quick_reply_text";
+
+              @Override
+              public void onReceive(Context context, Intent intent) {
+                  final PendingResult pending = goAsync();
+                  final Context app = context.getApplicationContext();
+                  final String action = intent.getAction();
+                  final String conversationId = intent.getStringExtra("conversationId");
+                  final String title = intent.getStringExtra("title");
+                  final int nid = intent.getIntExtra("nid", 0);
+                  final String replyText = readReplyText(intent);
+                  new Thread(() -> {
+                      try {
+                          if (conversationId == null || conversationId.isEmpty()) return;
+                          if (ACTION_REPLY.equals(action)) handleReply(app, conversationId, title, nid, replyText);
+                          else if (ACTION_READ.equals(action)) handleRead(app, conversationId, nid);
+                      } catch (Exception ignored) {
+                          // Sem ligação ou erro inesperado: a notificação fica como estava.
+                      } finally {
+                          pending.finish();
+                      }
+                  }).start();
+              }
+
+              private static String readReplyText(Intent intent) {
+                  Bundle results = RemoteInput.getResultsFromIntent(intent);
+                  if (results == null) return null;
+                  CharSequence text = results.getCharSequence(KEY_REPLY);
+                  return text == null ? null : text.toString().trim();
+              }
+
+              private static int post(Context context, String path, String json) throws Exception {
+                  SharedPreferences prefs = context.getSharedPreferences(AquiPayQuickReplyPlugin.PREFS, Context.MODE_PRIVATE);
+                  String token = prefs.getString("token", "");
+                  String base = prefs.getString("apiBase", "");
+                  if (token.isEmpty() || base.isEmpty()) return 401;
+                  HttpURLConnection connection = (HttpURLConnection) new URL(base + path).openConnection();
+                  try {
+                      connection.setRequestMethod("POST");
+                      connection.setConnectTimeout(10000);
+                      connection.setReadTimeout(15000);
+                      connection.setDoOutput(true);
+                      connection.setRequestProperty("Authorization", "Bearer " + token);
+                      connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                      byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+                      connection.setFixedLengthStreamingMode(bytes.length);
+                      try (OutputStream output = connection.getOutputStream()) {
+                          output.write(bytes);
+                      }
+                      return connection.getResponseCode();
+                  } finally {
+                      connection.disconnect();
+                  }
+              }
+
+              private static void handleReply(Context context, String conversationId, String title, int nid, String text) throws Exception {
+                  if (text == null || text.isEmpty()) return;
+                  String path = "/api/conversations/" + URLEncoder.encode(conversationId, "UTF-8") + "/messages";
+                  int code = post(context, path, new JSONObject().put("body", text).toString());
+                  boolean sent = code >= 200 && code < 300;
+                  AquiPayMessagingService.ensureChannel(context);
+                  NotificationCompat.Builder builder = new NotificationCompat.Builder(context, AquiPayMessagingService.CHANNEL_ID)
+                      .setSmallIcon(AquiPayMessagingService.smallIcon(context))
+                      .setContentTitle(title == null || title.isEmpty() ? "AquiPay" : title)
+                      .setContentText(sent ? "Tu: " + text : "Não foi possível enviar. Toca para abrir a conversa.")
+                      .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                      .setOnlyAlertOnce(true)
+                      .setAutoCancel(true)
+                      .setContentIntent(AquiPayMessagingService.openConversationIntent(context, conversationId, null, nid * 2));
+                  if (sent) builder.setTimeoutAfter(5000);
+                  NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                  if (manager == null) return;
+                  Notification notification = builder.build();
+                  manager.notify(AquiPayMessagingService.notificationTag(conversationId), nid, notification);
+              }
+
+              private static void handleRead(Context context, String conversationId, int nid) throws Exception {
+                  String path = "/api/conversations/" + URLEncoder.encode(conversationId, "UTF-8") + "/read";
+                  int code = post(context, path, "{}");
+                  if (code < 200 || code >= 300) return;
+                  NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                  if (manager != null) manager.cancel(AquiPayMessagingService.notificationTag(conversationId), nid);
+              }
+          }
+          JAVA
+          test -s android/app/src/main/java/com/aquipay/isabstudio/AquiPayNotificationReceiver.java
+
       - name: Configure Firebase Cloud Messaging
         run: |
           cp google-services.json android/app/google-services.json
@@ -477,6 +794,21 @@ jobs:
               source = source.replace("dependencies {", "dependencies {\n    " + dependency, 1)
               gradle.write_text(source, encoding="utf-8")
           print("Google Play In-App Review 2.0.2 configured.")
+          PY
+
+      - name: Install Firebase Messaging dependency for quick notification actions
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          gradle = Path("android/app/build.gradle")
+          source = gradle.read_text(encoding="utf-8")
+          dependency = "implementation 'com.google.firebase:firebase-messaging:24.1.0'"
+          if dependency not in source:
+              if "dependencies {" not in source:
+                  raise SystemExit("Could not find dependencies block in android/app/build.gradle")
+              source = source.replace("dependencies {", "dependencies {\n    " + dependency, 1)
+              gradle.write_text(source, encoding="utf-8")
+          print("Firebase Messaging dependency configured.")
           PY
 
       - name: Configure Android SDK levels (min 24, target 36)
