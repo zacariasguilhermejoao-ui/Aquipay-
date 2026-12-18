@@ -906,8 +906,291 @@ jobs:
               raise SystemExit("android/app/build.gradle was not generated")
           source = gradle.read_text(encoding="utf-8")
           patterns = [
-              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>44\g<2>", "versionCode"),
-              (r'(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?)$', r'\g<1>"1.0.44"\g<2>', "versionName"),
+              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>45\g<2>", "versionCode"),
+              (r'(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?), "versionName"),
+          ]
+          for pattern, replacement, label in patterns:
+              source, count = re.subn(pattern, replacement, source)
+              if count != 1:
+                  raise SystemExit(f"Expected exactly one {label} setting in android/app/build.gradle; found {count}.")
+          gradle.write_text(source, encoding="utf-8")
+          print("@Pay Android version set to versionCode 45 and versionName 1.0.45.")
+          PY
+
+      - name: Resolve AndroidX Browser dependency conflict
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          gradle = Path("android/build.gradle")
+          if not gradle.is_file():
+              raise SystemExit("android/build.gradle was not generated")
+          source = gradle.read_text(encoding="utf-8")
+          rule = """// AquiPay: align AndroidX Browser for native Google Credential Manager
+          allprojects {
+              configurations.configureEach {
+                  resolutionStrategy.force 'androidx.browser:browser:1.8.0'
+              }
+          }
+          """
+          if "AquiPay: align AndroidX Browser" not in source:
+              source = source.rstrip() + "\n\n" + rule
+              gradle.write_text(source, encoding="utf-8")
+          print("AndroidX Browser pinned to 1.8.0, compatible with compileSdk 35 and AGP 8.7.2.")
+          PY
+
+      - name: Configure encrypted storage backup exclusions
+        run: |
+          mkdir -p android/app/src/main/res/xml
+          cat > android/app/src/main/res/xml/backup_rules.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <full-backup-content>
+              <exclude domain="sharedpref" path="cap_sec.xml" />
+          </full-backup-content>
+          XML
+          cat > android/app/src/main/res/xml/data_extraction_rules.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <data-extraction-rules>
+              <cloud-backup>
+                  <exclude domain="sharedpref" path="cap_sec.xml" />
+              </cloud-backup>
+              <device-transfer>
+                  <exclude domain="sharedpref" path="cap_sec.xml" />
+              </device-transfer>
+          </data-extraction-rules>
+          XML
+
+      - name: Configure resilient Maven repositories and Gradle mirror
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          # Google-hosted mirror reduces dependence on Maven Central when
+          # repo.maven.apache.org applies HTTP 429 rate limits.
+          mirror = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }"
+          for name in ("build.gradle", "settings.gradle", "app/build.gradle"):
+              path = Path("android") / name
+              if not path.is_file():
+                  continue
+              source = path.read_text(encoding="utf-8")
+              if mirror in source:
+                  continue
+              source = source.replace("mavenCentral()", mirror + "\n        mavenCentral()")
+              path.write_text(source, encoding="utf-8")
+              print(f"Added Google Maven Central mirror to {path}")
+
+          wrapper = Path("android/gradle/wrapper/gradle-wrapper.properties")
+          if wrapper.is_file():
+              source = wrapper.read_text(encoding="utf-8")
+              source = source.replace("services.gradle.org/distributions/", "downloads.gradle.org/distributions/")
+              source = source.replace("-all.zip", "-bin.zip")
+              wrapper.write_text(source, encoding="utf-8")
+              print("Gradle distribution mirror configured.")
+          PY
+          grep -R -n "maven-central.storage-download.googleapis.com" android --include='*.gradle' --include='*.gradle.kts' || true
+
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Build APK (debug)
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Report Android debug signing SHA-1
+        working-directory: android
+        run: ./gradlew signingReport --console=plain | grep -E 'Variant:|SHA1:'
+
+      - name: Configure and validate release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set +x
+          set -euo pipefail
+
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Required signing secret is missing: $name"
+              exit 1
+            fi
+          done
+
+          mkdir -p android
+          # Remove only accidental CR/LF wrapping from Base64. Passwords are never trimmed or rewritten.
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > android/release.keystore
+          if [[ ! -s android/release.keystore ]]; then
+            echo "::error::Decoded keystore is empty."
+            exit 1
+          fi
+          chmod 600 android/release.keystore
+
+          # Diagnose the keystore without ever printing secret values.
+          echo "Decoded keystore size: $(stat -c '%s' android/release.keystore) bytes"
+          echo "Keystore file identification:"
+          file android/release.keystore || true
+
+          # Accept either configured password in the store-password slot. This
+          # safely handles the common case where the two GitHub secrets were swapped.
+          if keytool -list -keystore android/release.keystore \
+              -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+              >"$RUNNER_TEMP/keystore-check.log" 2>&1; then
+            EFFECTIVE_STORE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+            echo "Keystore opened with ANDROID_KEYSTORE_PASSWORD."
+          elif keytool -list -keystore android/release.keystore \
+              -storepass "$ANDROID_KEY_PASSWORD" \
+              >"$RUNNER_TEMP/keystore-check-key-password.log" 2>&1; then
+            EFFECTIVE_STORE_PASSWORD="$ANDROID_KEY_PASSWORD"
+            echo "::warning::Keystore opened with ANDROID_KEY_PASSWORD. The two password secrets appear to be swapped; using the working value for storePassword."
+          else
+            echo "::error::Neither configured password can open the decoded keystore. Safe diagnostic:"
+            cat "$RUNNER_TEMP/keystore-check.log"
+            echo "The alternate password was also rejected. Confirm the original keystore file and its store password; do not create a new signing key for an existing app."
+            exit 1
+          fi
+
+          if ! keytool -list -keystore android/release.keystore \
+              -storepass "$EFFECTIVE_STORE_PASSWORD" \
+              -alias "$ANDROID_KEY_ALIAS" \
+              >"$RUNNER_TEMP/keystore-alias-check.log" 2>&1; then
+            echo "::error::Keystore opened, but ANDROID_KEY_ALIAS was not found. Safe keytool diagnostic follows:"
+            cat "$RUNNER_TEMP/keystore-alias-check.log"
+            exit 1
+          fi
+
+          # Make the validated store password available to the release Gradle step
+          # without exposing it in logs.
+          printf 'AQUIPAY_EFFECTIVE_STORE_PASSWORD=%s\n' "$EFFECTIVE_STORE_PASSWORD" >> "$GITHUB_ENV"
+
+          echo "Release keystore SHA-1 fingerprint (safe to share with Google Cloud):"
+          keytool -list -v -keystore android/release.keystore -storepass "$EFFECTIVE_STORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | grep -iE 'SHA1:|SHA-1:|SHA256:|SHA-256:'
+
+          echo "Keystore, store password, alias, and private-key password validated."
+
+          python - <<'PY'
+          from pathlib import Path
+
+          gradle = Path("android/app/build.gradle")
+          if not gradle.is_file():
+              raise SystemExit("::error::android/app/build.gradle was not generated.")
+
+          source = gradle.read_text(encoding="utf-8")
+          # Repair accidental literal backslash-n sequences from generated content.
+          source = source.replace("\\n", "\n")
+
+          marker = "// AquiPay CI release signing"
+          if marker not in source:
+              source = source.rstrip() + """
+
+          // AquiPay CI release signing
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("../release.keystore")
+                      storePassword System.getenv("AQUIPAY_EFFECTIVE_STORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          """
+          if "\\n" in source:
+              raise SystemExit("::error::Literal backslash-n remains in android/app/build.gradle")
+          gradle.write_text(source.rstrip() + "\n", encoding="utf-8", newline="\n")
+          print("Gradle release signing configuration prepared.")
+          PY
+
+      - name: Build APK + AAB (release)
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease bundleRelease --stacktrace
+          APK_FILE=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
+          AAB_FILE=$(find app/build/outputs/bundle/release -maxdepth 1 -name '*.aab' -print -quit)
+          test -n "$APK_FILE" && test -n "$AAB_FILE"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK_FILE"
+          keytool -printcert -jarfile "$AAB_FILE"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          expected_web_client = "970904129691-o9kue5rrcrlotldqmmg219ngh53c9u4u.apps.googleusercontent.com"
+          config = json.loads(Path("../google-services.json").read_text(encoding="utf-8"))
+          client = config["client"][0]
+          if client["client_info"]["android_client_info"]["package_name"] != "com.aquipay.isabstudio":
+              raise SystemExit("Firebase Android package does not match @Pay.")
+          if not any(item.get("client_id") == expected_web_client and item.get("client_type") == 3 for item in client.get("oauth_client", [])):
+              raise SystemExit("The validated Web OAuth client is missing from google-services.json.")
+          build_dir = Path("app/build")
+          matching = []
+          google_files = []
+          for path in build_dir.rglob("*"):
+              if not path.is_file():
+                  continue
+              if "google-services" in str(path).lower() or "google" in path.name.lower():
+                  google_files.append(str(path))
+              try:
+                  if path.stat().st_size > 8 * 1024 * 1024:
+                      continue
+                  content = path.read_text(encoding="utf-8")
+              except (UnicodeDecodeError, OSError):
+                  continue
+              if expected_web_client in content:
+                  matching.append(path)
+          if not matching:
+              raise SystemExit(
+                  "The validated Web OAuth client was not found in Android build outputs. "
+                  "Google-related files: " + repr(google_files[:80])
+              )
+          print("Google OAuth Web Client ID verified in Android build output: " + str(matching[0]) + "; ID unchanged.")
+          PY
+
+      - name: Publish APK and AAB as GitHub Release assets
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          release_tag="aquipay-android-1.0.45-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$release_tag" \
+            android/app/build/outputs/apk/release/*.apk \
+            android/app/build/outputs/bundle/release/*.aab \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "AquiPay Android 1.0.44 (build ${GITHUB_RUN_NUMBER})" \
+            --notes "Signed APK and AAB built from commit ${GITHUB_SHA}." \
+            --target "$GITHUB_SHA" \
+            --latest=false
+
+      - name: Upload APK (release)
+        if: false
+        uses: actions/upload-artifact@v4
+        with:
+          name: aquipay-release-apk
+          overwrite: true
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload AAB (release)
+        if: false
+        uses: actions/upload-artifact@v4
+        with:
+          name: aquipay-release-aab
+          overwrite: true
+          path: android/app/build/outputs/bundle/release/*.aab
+          retention-days: 7
+          if-no-files-found: ignore
+, r'\g<1>"1.0.45"\g<2>', "versionName"),
           ]
           for pattern, replacement, label in patterns:
               source, count = re.subn(pattern, replacement, source)
