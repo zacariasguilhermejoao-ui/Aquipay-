@@ -84,6 +84,7 @@ jobs:
         run: |
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
 
       - name: Add Android platform (if missing)
         run: |
@@ -1085,7 +1086,7 @@ jobs:
           APK_FILE=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
           AAB_FILE=$(find app/build/outputs/bundle/release -maxdepth 1 -name '*.aab' -print -quit)
           test -n "$APK_FILE" && test -n "$AAB_FILE"
-          apksigner verify --verbose "$APK_FILE"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK_FILE"
           keytool -printcert -jarfile "$AAB_FILE"
           python - <<'PY'
           import json
