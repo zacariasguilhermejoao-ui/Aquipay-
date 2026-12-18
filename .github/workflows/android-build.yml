@@ -71,8 +71,8 @@ jobs:
               raise SystemExit("Unexpected Capgo Social Login version; review the Activity-context patch before building.")
 
           source = provider.read_text(encoding="utf-8")
-          old = "credentialManager.getCredentialAsync(\\n            context,\\n            filteredRequest,"
-          new = "credentialManager.getCredentialAsync(\\n            activity,\\n            filteredRequest,"
+          old = "credentialManager.getCredentialAsync(\n            context,\n            filteredRequest,"
+          new = "credentialManager.getCredentialAsync(\n            activity,\n            filteredRequest,"
 
           if source.count(new) == 1:
               print("Google Credential Manager already uses the Activity context.")
@@ -906,8 +906,8 @@ jobs:
               raise SystemExit("android/app/build.gradle was not generated")
           source = gradle.read_text(encoding="utf-8")
           patterns = [
-              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>43\g<2>", "versionCode"),
-              (r'(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?)$', r'\g<1>"1.0.43"\g<2>', "versionName"),
+              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>44\g<2>", "versionCode"),
+              (r'(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?)$', r'\g<1>"1.0.44"\g<2>', "versionName"),
           ]
           for pattern, replacement, label in patterns:
               source, count = re.subn(pattern, replacement, source)
