@@ -1,4 +1,4 @@
-# Build de release 1.0.43 com OAuth Android da Google Play atualizado
+# Build de release 1.0.44 com correção do Google Credential Manager
 name: Build Android APK + AAB
 
 on:
@@ -50,6 +50,38 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      # Backport da correção do Capgo 8.7.13 para manter compatibilidade com Capacitor 7.
+      # A versão 7.20.0 passava o Context da aplicação ao Credential Manager;
+      # a correção oficial usa a Activity Android ativa.
+      - name: Fix Google Credential Manager Activity context (Capgo 7.20.0)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          root = Path("node_modules/@capgo/capacitor-social-login/android/src/main/java/ee/forgr/capacitor/social/login")
+          provider = root / "GoogleProvider.java"
+          plugin = root / "SocialLoginPlugin.java"
+
+          if not provider.is_file() or not plugin.is_file():
+              raise SystemExit("Capgo Social Login Android source files were not found.")
+
+          plugin_source = plugin.read_text(encoding="utf-8")
+          if 'pluginVersion = "7.20.0"' not in plugin_source:
+              raise SystemExit("Unexpected Capgo Social Login version; review the Activity-context patch before building.")
+
+          source = provider.read_text(encoding="utf-8")
+          old = "credentialManager.getCredentialAsync(\\n            context,\\n            filteredRequest,"
+          new = "credentialManager.getCredentialAsync(\\n            activity,\\n            filteredRequest,"
+
+          if source.count(new) == 1:
+              print("Google Credential Manager already uses the Activity context.")
+          elif source.count(old) == 1:
+              provider.write_text(source.replace(old, new, 1), encoding="utf-8")
+              print("Google Credential Manager patched to use the active Android Activity.")
+          else:
+              raise SystemExit("Expected Google Credential Manager call was not found exactly once; refusing an unsafe patch.")
+          PY
 
       - name: Bundle Capacitor native plugins
         run: |
@@ -882,7 +914,7 @@ jobs:
               if count != 1:
                   raise SystemExit(f"Expected exactly one {label} setting in android/app/build.gradle; found {count}.")
           gradle.write_text(source, encoding="utf-8")
-          print("@Pay Android version set to versionCode 43 and versionName 1.0.43.")
+          print("@Pay Android version set to versionCode 44 and versionName 1.0.44.")
           PY
 
       - name: Resolve AndroidX Browser dependency conflict
