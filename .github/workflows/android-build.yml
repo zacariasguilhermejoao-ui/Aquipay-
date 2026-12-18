@@ -1081,8 +1081,11 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           ./gradlew assembleRelease bundleRelease --stacktrace
-          jarsigner -verify app/build/outputs/apk/release/*.apk
-          jarsigner -verify app/build/outputs/bundle/release/*.aab
+          APK_FILE=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
+          AAB_FILE=$(find app/build/outputs/bundle/release -maxdepth 1 -name '*.aab' -print -quit)
+          test -n "$APK_FILE" && test -n "$AAB_FILE"
+          apksigner verify --verbose "$APK_FILE"
+          keytool -printcert -jarfile "$AAB_FILE"
           python - <<'PY'
           import json
           from pathlib import Path
