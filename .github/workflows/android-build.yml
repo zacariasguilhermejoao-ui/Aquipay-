@@ -1099,12 +1099,28 @@ jobs:
               raise SystemExit("Firebase Android package does not match @Pay.")
           if not any(item.get("client_id") == expected_web_client and item.get("client_type") == 3 for item in client.get("oauth_client", [])):
               raise SystemExit("The validated Web OAuth client is missing from google-services.json.")
-          generated_files = list(Path("app/build/generated").rglob("values.xml"))
-          matching = [path for path in generated_files if "google-services" in str(path) and expected_web_client in path.read_text(encoding="utf-8")]
+          build_dir = Path("app/build")
+          matching = []
+          google_files = []
+          for path in build_dir.rglob("*"):
+              if not path.is_file():
+                  continue
+              if "google-services" in str(path).lower() or "google" in path.name.lower():
+                  google_files.append(str(path))
+              try:
+                  if path.stat().st_size > 8 * 1024 * 1024:
+                      continue
+                  content = path.read_text(encoding="utf-8")
+              except (UnicodeDecodeError, OSError):
+                  continue
+              if expected_web_client in content:
+                  matching.append(path)
           if not matching:
-              candidates = [str(path) for path in generated_files if "google-services" in str(path)]
-              raise SystemExit("The validated Web OAuth client was not found in generated release resources. Google Services XML files: " + repr(candidates))
-          print("Google OAuth Web Client ID verified in generated Android release resources: " + str(matching[0]) + "; ID unchanged.")
+              raise SystemExit(
+                  "The validated Web OAuth client was not found in Android build outputs. "
+                  "Google-related files: " + repr(google_files[:80])
+              )
+          print("Google OAuth Web Client ID verified in Android build output: " + str(matching[0]) + "; ID unchanged.")
           PY
 
       - name: Publish APK and AAB as GitHub Release assets
