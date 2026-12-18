@@ -1,6 +1,6 @@
 'use strict';
 // OAuth Google: manter o Client ID Web validado para o fluxo nativo Android e a validação do Worker.
-const APP_VERSION='1.0.40';
+const APP_VERSION='1.0.44';
 const CFG={payUrl:'',vapidKey:'BH-wW8rBNSru4t4iAiHetwaqYhLpaq59JitYbwYEpYzk9bc4W9vy25QxwFCn5bjlQ12PaO15ufvQS7ivcU_4D6g',googleClientId:'970904129691-o9kue5rrcrlotldqmmg219ngh53c9u4u.apps.googleusercontent.com',nativeGoogleClientId:'970904129691-o9kue5rrcrlotldqmmg219ngh53c9u4u.apps.googleusercontent.com',supportEmail:'suporte@isabstudio.dev',apiBase:'https://api.aquipay.isabstudio.dev'};
 const TIPO={biscato:'Serviço pontual',freelancer:'Freelancer',emprego:'Emprego',product:'Produto'};
 const NOTIFICATION_PREF_KEYS={mensagens:1,propostas:1,oportunidades:1,leiloes:1,pagamentos:1,atividade:1,novidades:1};

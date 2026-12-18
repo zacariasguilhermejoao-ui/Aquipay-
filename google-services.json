@@ -12,6 +12,28 @@
           "package_name": "com.aquipay.isabstudio"
         }
       },
+      "oauth_client": [
+        {
+          "client_id": "970904129691-smv74l2mvfo8gk2tkq9o8lh9ksfe03jr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aquipay.isabstudio",
+            "certificate_hash": "1399e827b650760409d1abf432a28f679c0aeb89"
+          }
+        },
+        {
+          "client_id": "970904129691-u07p26ogcvm9bjf7mrccdjefnoajnb4j.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aquipay.isabstudio",
+            "certificate_hash": "121bdb99aa8040e6859d9d2cc48078d4699a0d7c"
+          }
+        },
+        {
+          "client_id": "970904129691-o9kue5rrcrlotldqmmg219ngh53c9u4u.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyB1weHe43VFI3DpI9NROEZC7OzkBJSF0dg"
@@ -19,7 +41,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "970904129691-o9kue5rrcrlotldqmmg219ngh53c9u4u.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

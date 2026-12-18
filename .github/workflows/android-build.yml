@@ -1,3 +1,4 @@
+# Build de release 1.0.44 com correção do Google Credential Manager
 name: Build Android APK + AAB
 
 on:
@@ -50,6 +51,38 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      # Backport da correção do Capgo 8.7.13 para manter compatibilidade com Capacitor 7.
+      # A versão 7.20.0 passava o Context da aplicação ao Credential Manager;
+      # a correção oficial usa a Activity Android ativa.
+      - name: Fix Google Credential Manager Activity context (Capgo 7.20.0)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          root = Path("node_modules/@capgo/capacitor-social-login/android/src/main/java/ee/forgr/capacitor/social/login")
+          provider = root / "GoogleProvider.java"
+          plugin = root / "SocialLoginPlugin.java"
+
+          if not provider.is_file() or not plugin.is_file():
+              raise SystemExit("Capgo Social Login Android source files were not found.")
+
+          plugin_source = plugin.read_text(encoding="utf-8")
+          if 'pluginVersion = "7.20.0"' not in plugin_source:
+              raise SystemExit("Unexpected Capgo Social Login version; review the Activity-context patch before building.")
+
+          source = provider.read_text(encoding="utf-8")
+          old = "credentialManager.getCredentialAsync(\n            context,\n            filteredRequest,"
+          new = "credentialManager.getCredentialAsync(\n            activity,\n            filteredRequest,"
+
+          if source.count(new) == 1:
+              print("Google Credential Manager already uses the Activity context.")
+          elif source.count(old) == 1:
+              provider.write_text(source.replace(old, new, 1), encoding="utf-8")
+              print("Google Credential Manager patched to use the active Android Activity.")
+          else:
+              raise SystemExit("Expected Google Credential Manager call was not found exactly once; refusing an unsafe patch.")
+          PY
+
       - name: Bundle Capacitor native plugins
         run: |
           npx --yes esbuild@0.25.0 site/native-push-entry.js --bundle --platform=browser --format=iife --outfile=site/native-push.bundle.js
@@ -83,6 +116,7 @@ jobs:
         run: |
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
 
       - name: Add Android platform (if missing)
         run: |
@@ -861,7 +895,7 @@ jobs:
           print("Configured minSdkVersion=24, compileSdkVersion=36, targetSdkVersion=36, Android Gradle Plugin 8.9.1 and Gradle 8.11.1.")
           PY
 
-      - name: Set @Pay release version (42 / 1.0.42)
+      - name: Set @Pay release version (44 / 1.0.44)
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -872,15 +906,15 @@ jobs:
               raise SystemExit("android/app/build.gradle was not generated")
           source = gradle.read_text(encoding="utf-8")
           patterns = [
-              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>42\g<2>", "versionCode"),
-              (r'(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?)$', r'\g<1>"1.0.42"\g<2>', "versionName"),
+              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>44\g<2>", "versionCode"),
+              (r'(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?)$', r'\g<1>"1.0.44"\g<2>', "versionName"),
           ]
           for pattern, replacement, label in patterns:
               source, count = re.subn(pattern, replacement, source)
               if count != 1:
                   raise SystemExit(f"Expected exactly one {label} setting in android/app/build.gradle; found {count}.")
           gradle.write_text(source, encoding="utf-8")
-          print("@Pay Android version set to versionCode 42 and versionName 1.0.42.")
+          print("@Pay Android version set to versionCode 44 and versionName 1.0.44.")
           PY
 
       - name: Resolve AndroidX Browser dependency conflict
@@ -1081,27 +1115,64 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           ./gradlew assembleRelease bundleRelease --stacktrace
-          jarsigner -verify app/build/outputs/apk/release/*.apk
-          jarsigner -verify app/build/outputs/bundle/release/*.aab
+          APK_FILE=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
+          AAB_FILE=$(find app/build/outputs/bundle/release -maxdepth 1 -name '*.aab' -print -quit)
+          test -n "$APK_FILE" && test -n "$AAB_FILE"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK_FILE"
+          keytool -printcert -jarfile "$AAB_FILE"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          expected_web_client = "970904129691-o9kue5rrcrlotldqmmg219ngh53c9u4u.apps.googleusercontent.com"
+          config = json.loads(Path("../google-services.json").read_text(encoding="utf-8"))
+          client = config["client"][0]
+          if client["client_info"]["android_client_info"]["package_name"] != "com.aquipay.isabstudio":
+              raise SystemExit("Firebase Android package does not match @Pay.")
+          if not any(item.get("client_id") == expected_web_client and item.get("client_type") == 3 for item in client.get("oauth_client", [])):
+              raise SystemExit("The validated Web OAuth client is missing from google-services.json.")
+          build_dir = Path("app/build")
+          matching = []
+          google_files = []
+          for path in build_dir.rglob("*"):
+              if not path.is_file():
+                  continue
+              if "google-services" in str(path).lower() or "google" in path.name.lower():
+                  google_files.append(str(path))
+              try:
+                  if path.stat().st_size > 8 * 1024 * 1024:
+                      continue
+                  content = path.read_text(encoding="utf-8")
+              except (UnicodeDecodeError, OSError):
+                  continue
+              if expected_web_client in content:
+                  matching.append(path)
+          if not matching:
+              raise SystemExit(
+                  "The validated Web OAuth client was not found in Android build outputs. "
+                  "Google-related files: " + repr(google_files[:80])
+              )
+          print("Google OAuth Web Client ID verified in Android build output: " + str(matching[0]) + "; ID unchanged.")
+          PY
 
       - name: Publish APK and AAB as GitHub Release assets
-        if: github.event_name == 'workflow_dispatch'
+        if: success()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          release_tag="aquipay-android-1.0.42-build-${GITHUB_RUN_NUMBER}"
+          release_tag="aquipay-android-1.0.44-build-${GITHUB_RUN_NUMBER}"
           gh release create "$release_tag" \
             android/app/build/outputs/apk/release/*.apk \
             android/app/build/outputs/bundle/release/*.aab \
             --repo "$GITHUB_REPOSITORY" \
-            --title "AquiPay Android 1.0.42 (build ${GITHUB_RUN_NUMBER})" \
+            --title "AquiPay Android 1.0.44 (build ${GITHUB_RUN_NUMBER})" \
             --notes "Signed APK and AAB built from commit ${GITHUB_SHA}." \
             --target "$GITHUB_SHA" \
             --latest=false
 
       - name: Upload APK (release)
-        if: github.event_name != 'workflow_dispatch'
+        if: false
         uses: actions/upload-artifact@v4
         with:
           name: aquipay-release-apk
@@ -1111,7 +1182,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload AAB (release)
-        if: github.event_name != 'workflow_dispatch'
+        if: false
         uses: actions/upload-artifact@v4
         with:
           name: aquipay-release-aab
