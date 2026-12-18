@@ -1285,3 +1285,11 @@ button,input,textarea,select{font-family:var(--ff)}
 /* Os números das abas estavam cortados: o ícone e o próprio badge herdavam overflow:hidden */
 .main-tabs .tab .main-tab-icon{overflow:visible;max-width:none}
 .main-tabs .tab .notification-badge.badge{overflow:visible;max-width:none;text-overflow:clip}
+
+/* Estrela dourada das classificações */
+.gstar{display:inline-block;width:1rem;height:1rem;object-fit:contain;vertical-align:-.17em;flex:none}
+.gstar.off{filter:grayscale(1);opacity:.3}
+.stars .gstar{width:1.05rem;height:1.05rem;vertical-align:0}
+.pp-meta .stars .gstar{width:.95rem;height:.95rem}
+small .gstar{width:.9rem;height:.9rem}
+
