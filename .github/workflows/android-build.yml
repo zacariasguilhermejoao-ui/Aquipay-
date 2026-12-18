@@ -1124,7 +1124,7 @@ jobs:
           PY
 
       - name: Publish APK and AAB as GitHub Release assets
-        if: github.event_name == 'workflow_dispatch'
+        if: success()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -1140,7 +1140,7 @@ jobs:
             --latest=false
 
       - name: Upload APK (release)
-        if: github.event_name != 'workflow_dispatch'
+        if: false
         uses: actions/upload-artifact@v4
         with:
           name: aquipay-release-apk
@@ -1150,7 +1150,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload AAB (release)
-        if: github.event_name != 'workflow_dispatch'
+        if: false
         uses: actions/upload-artifact@v4
         with:
           name: aquipay-release-aab
