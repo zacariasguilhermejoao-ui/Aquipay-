@@ -768,6 +768,7 @@ jobs:
           find android/app/src/main/res -type f \( -name 'splash.png' -o -name 'splash.xml' \) -delete
           mkdir -p android/app/src/main/res/drawable-xxxhdpi
           cp assets/splash/splash-logo.png android/app/src/main/res/drawable-xxxhdpi/splash.png
+          cp assets/splash/splash-icon-vazio.png android/app/src/main/res/drawable-xxxhdpi/splash_icon.png
           mkdir -p android/app/src/main/res/values android/app/src/main/res/values-v31 android/app/src/main/res/drawable
           # Modo noturno do sistema não pode trazer um fundo preto: remove variantes -night.
           rm -rf android/app/src/main/res/values-night android/app/src/main/res/drawable-night* 2>/dev/null || true
@@ -780,9 +781,6 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
               <item android:drawable="@color/splash_background" />
-              <item>
-                  <bitmap android:src="@drawable/splash" android:gravity="center" />
-              </item>
           </layer-list>
           EOF
           cat > android/app/src/main/res/values/styles.xml <<'EOF'
@@ -804,13 +802,14 @@ jobs:
               <style name="AppTheme.NoActionBarLaunch" parent="@style/AppTheme">
                   <item name="android:windowBackground">@drawable/launch_background</item>
                   <item name="android:windowSplashScreenBackground">@color/splash_background</item>
-                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
                   <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_background</item>
                   <item name="android:windowSplashScreenAnimationDuration">0</item>
               </style>
           </resources>
           EOF
           test -f android/app/src/main/res/drawable-xxxhdpi/splash.png
+          test -f android/app/src/main/res/drawable-xxxhdpi/splash_icon.png
           test -f android/app/src/main/res/mipmap-hdpi/ic_launcher.png
 
       - name: Capacitor sync
