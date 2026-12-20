@@ -767,7 +767,6 @@ jobs:
           # Remove qualquer splash gerado (brancos/pretos, versões noturnas, etc.) e usa só o logótipo @Pay.
           find android/app/src/main/res -type f \( -name 'splash.png' -o -name 'splash.xml' \) -delete
           mkdir -p android/app/src/main/res/drawable-xxxhdpi
-          cp assets/splash/splash-logo.png android/app/src/main/res/drawable-xxxhdpi/splash.png
           cp assets/splash/splash-icon-vazio.png android/app/src/main/res/drawable-xxxhdpi/splash_icon.png
           cp assets/splash/splash-logo-centro.png android/app/src/main/res/drawable-xxxhdpi/splash_logo_centro.png
           cp assets/splash/splash-rodape.png android/app/src/main/res/drawable-xxxhdpi/splash_rodape.png
@@ -779,16 +778,24 @@ jobs:
               <color name="splash_background">#F5F6F7</color>
           </resources>
           EOF
-          cat > android/app/src/main/res/drawable/launch_background.xml <<'EOF'
+          # Um único desenho (em dp) serve de fundo da janela e de splash do Capacitor (androidSplashResourceName 'splash'),
+          # por isso as duas fases são idênticas e o rodapé nunca é cortado pela barra de navegação.
+          cat > android/app/src/main/res/drawable/splash.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
               <item android:drawable="@color/splash_background" />
               <item>
                   <bitmap android:src="@drawable/splash_logo_centro" android:gravity="center" />
               </item>
-              <item android:bottom="38dp">
+              <item android:bottom="44dp">
                   <bitmap android:src="@drawable/splash_rodape" android:gravity="bottom|center_horizontal" />
               </item>
+          </layer-list>
+          EOF
+          cat > android/app/src/main/res/drawable/launch_background.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:drawable="@drawable/splash" />
           </layer-list>
           EOF
           cat > android/app/src/main/res/values/styles.xml <<'EOF'
@@ -816,8 +823,8 @@ jobs:
               </style>
           </resources>
           EOF
-          test -f android/app/src/main/res/drawable-xxxhdpi/splash.png
           test -f android/app/src/main/res/drawable-xxxhdpi/splash_icon.png
+          test -f android/app/src/main/res/drawable/splash.xml
           test -f android/app/src/main/res/drawable-xxxhdpi/splash_logo_centro.png
           test -f android/app/src/main/res/drawable-xxxhdpi/splash_rodape.png
           test -f android/app/src/main/res/mipmap-hdpi/ic_launcher.png
