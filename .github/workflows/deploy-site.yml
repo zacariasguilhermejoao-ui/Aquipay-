@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "web-only/**"
       - "package.json"
       - "ota-control.json"
       - "scripts/build-ota.sh"
@@ -47,6 +48,9 @@ jobs:
       - name: Build app live-update package (OTA)
         continue-on-error: true
         run: bash scripts/build-ota.sh
+
+      - name: Add web-only screens (not part of the app or OTA package)
+        run: cp web-only/entrada.html web-only/entrada.js site/
 
       - name: Deploy static assets
         working-directory: site
