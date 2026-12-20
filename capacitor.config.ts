@@ -15,14 +15,14 @@ const config: CapacitorConfig = {
     CapacitorUpdater: { autoUpdate: true, appReadyTimeout: 20000, updateUrl: 'https://aquipay.isabstudio.dev/ota/update', statsUrl: '' },
     SocialLogin: { providers: { google: true, facebook: false, apple: false, twitter: false } },
     SplashScreen: {
-      // O splash nativo mostra o logótipo @Pay logo ao tocar no ícone e só sai
+      // O splash nativo mostra o logótipo @Pay e "de ISAB Group" logo ao tocar no ícone e só sai
       // quando a página web já desenhou o seu próprio ecrã de carregamento (ver site/boot-guard.js).
       launchShowDuration: 0,
       launchAutoHide: false,
       launchFadeOutDuration: 0,
       backgroundColor: '#F5F6F7',
       showSpinner: false,
-      androidScaleType: 'CENTER',
+      androidScaleType: 'CENTER_CROP',
       androidSplashResourceName: 'splash'
     },
     PushNotifications: {
