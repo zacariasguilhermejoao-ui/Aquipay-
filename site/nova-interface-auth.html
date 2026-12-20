@@ -383,8 +383,9 @@
     .aq-auth-feedback{min-height:0;margin:0;color:var(--aq-danger);font-size:13px;line-height:1.4;text-align:center}
     .aq-auth-feedback:empty{display:none}
     .aq-btn-primary.aq-loading,.aq-btn-google.aq-loading{position:relative;opacity:.82;pointer-events:none}
+    .aq-btn-primary.aq-loading{color:transparent}
     .aq-btn-primary.aq-loading>*,.aq-btn-google.aq-loading>*{visibility:hidden}
-    .aq-btn-primary.aq-loading::after,.aq-btn-google.aq-loading::after{content:"";position:absolute;width:19px;height:19px;border:2.5px solid #fff;border-left-color:transparent;border-radius:50%;animation:aq-auth-spin .72s linear infinite}
+    .aq-btn-primary.aq-loading::after,.aq-btn-google.aq-loading::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;margin:auto;width:19px;height:19px;border:2.5px solid #fff;border-left-color:transparent;border-radius:50%;animation:aq-auth-spin .72s linear infinite}
     .aq-btn-google.aq-loading::after{border-color:var(--aq-primary);border-left-color:transparent}
     @keyframes aq-auth-spin{to{transform:rotate(360deg)}}
     @media(prefers-reduced-motion:reduce){.aq-btn-primary.aq-loading::after,.aq-btn-google.aq-loading::after{animation-duration:1.5s}}
@@ -1048,6 +1049,7 @@
       // Eventos de submissão prontos para o site/app.js
       document.getElementById("formLogin").addEventListener("submit", (e) => {
         e.preventDefault();
+        window.__aqAuthSource = "form";
         window.dispatchEvent(new CustomEvent("aquipay:auth-login", {
           detail: {
             email: document.getElementById("loginEmail").value.trim(),
@@ -1058,6 +1060,7 @@
 
       document.getElementById("formRegister").addEventListener("submit", (e) => {
         e.preventDefault();
+        window.__aqAuthSource = "form";
         const legalError = document.getElementById("regLegalError");
         if (!document.getElementById("regTermsAccepted").checked) {
           if (legalError) legalError.textContent = "Confirma que tens 18 anos ou mais e aceita os documentos para continuar.";
@@ -1098,6 +1101,7 @@
       // O botão oficial GIS é renderizado dentro do iframe para preservar o gesto do utilizador.
       // Assim, o popup de contas abre directamente no toque, sem One Tap nem chamadas duplicadas.
       function sendGoogleCredential(mode, response) {
+        window.__aqAuthSource = "google";
         if (!response?.credential) {
           const feedback = document.getElementById(mode === "register" ? "regLegalError" : "authFeedback");
           if (feedback) feedback.textContent = "A Google não devolveu uma credencial. Tenta novamente.";
@@ -1121,8 +1125,9 @@
       }
       function initGoogleButtons() {
         if (isNativeAppFrame()) {
-          document.getElementById("btnGoogleLogin")?.addEventListener("click", () => window.dispatchEvent(new CustomEvent("aquipay:auth-google", { detail: { mode: "login" } })));
+          document.getElementById("btnGoogleLogin")?.addEventListener("click", () => { window.__aqAuthSource = "google"; window.dispatchEvent(new CustomEvent("aquipay:auth-google", { detail: { mode: "login" } })); });
           document.getElementById("btnGoogleRegister")?.addEventListener("click", () => {
+            window.__aqAuthSource = "google";
             const legalError = document.getElementById("regLegalError");
             if (!document.getElementById("regTermsAccepted").checked) {
               if (legalError) legalError.textContent = "Confirma que tens 18 anos ou mais e aceita os documentos para continuar.";
@@ -1221,14 +1226,24 @@
         if (event.data.type === "auth-state") {
           const loading = event.data.loading === true;
           const active = document.querySelector("#viewRegister:not([hidden])") ? "viewRegister" : "viewLogin";
-          const ids = active === "viewRegister" ? ["formRegister","btnGoogleRegister"] : ["formLogin","btnGoogleLogin"];
-          ids.forEach(id => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            el.classList.toggle("aq-loading", loading);
-            el.disabled = loading;
-            el.setAttribute("aria-busy", loading ? "true" : "false");
-          });
+          // O círculo a girar aparece só no botão que a pessoa tocou (Entrar/Criar conta ou Google).
+          // O outro botão fica apenas bloqueado, sem círculo.
+          const form = document.getElementById(active === "viewRegister" ? "formRegister" : "formLogin");
+          const google = document.getElementById(active === "viewRegister" ? "btnGoogleRegister" : "btnGoogleLogin");
+          const submit = form ? form.querySelector('button[type="submit"]') : null;
+          const fromGoogle = window.__aqAuthSource === "google";
+          if (form) form.setAttribute("aria-busy", loading ? "true" : "false");
+          if (submit) {
+            submit.classList.toggle("aq-loading", loading && !fromGoogle);
+            submit.disabled = loading && !fromGoogle;
+            submit.style.pointerEvents = loading ? "none" : "";
+            submit.setAttribute("aria-busy", loading && !fromGoogle ? "true" : "false");
+          }
+          if (google) {
+            google.classList.toggle("aq-loading", loading && fromGoogle);
+            google.style.pointerEvents = loading ? "none" : "";
+            google.setAttribute("aria-busy", loading && fromGoogle ? "true" : "false");
+          }
           const feedback = document.getElementById(active === "viewRegister" ? "regLegalError" : "authFeedback");
           if (feedback && Object.prototype.hasOwnProperty.call(event.data,"error")) {
             feedback.textContent = String(event.data.error || "");
