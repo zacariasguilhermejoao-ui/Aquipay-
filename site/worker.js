@@ -70,6 +70,17 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/ota/update" && (request.method === "POST" || request.method === "GET")) return otaUpdate(request, env, url);
     if (url.pathname === "/sitemap.xml" && request.method === "GET") return dynamicSitemap(env.ASSETS, request);
+    if (url.pathname === "/" && !url.search && request.method === "GET" && (request.headers.get("accept") || "").includes("text/html")) {
+      // Tela de entrada só para o navegador (a app Android carrega os ficheiros locais e nunca passa por aqui).
+      try {
+        const page = await env.ASSETS.fetch(new Request(url.origin + "/entrada"));
+        if (page.ok) {
+          const headers = new Headers(page.headers);
+          headers.set("cache-control", "no-cache");
+          return new Response(page.body, { status: 200, headers });
+        }
+      } catch (error) { /* segue para a app normal */ }
+    }
     return env.ASSETS.fetch(request);
   }
 };
