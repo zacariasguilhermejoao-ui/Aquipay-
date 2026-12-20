@@ -1050,11 +1050,20 @@
       document.getElementById("formLogin").addEventListener("submit", (e) => {
         e.preventDefault();
         window.__aqAuthSource = "form";
+        const loginEmailEl = document.getElementById("loginEmail");
+        const loginPasswordEl = document.getElementById("loginPassword");
+        const loginFeedback = document.getElementById("authFeedback");
+        const loginEmail = loginEmailEl.value.trim();
+        const loginPassword = loginPasswordEl.value;
+        // Campos vazios: avisa logo aqui, sem pedir nada ao servidor e sem ligar o círculo a girar.
+        if (!loginEmail || !loginPassword) {
+          if (loginFeedback) loginFeedback.textContent = "Preenche todos os campos.";
+          (!loginEmail ? loginEmailEl : loginPasswordEl).focus();
+          return;
+        }
+        if (loginFeedback) loginFeedback.textContent = "";
         window.dispatchEvent(new CustomEvent("aquipay:auth-login", {
-          detail: {
-            email: document.getElementById("loginEmail").value.trim(),
-            password: document.getElementById("loginPassword").value
-          }
+          detail: { email: loginEmail, password: loginPassword }
         }));
       });
 
