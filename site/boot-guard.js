@@ -1,10 +1,10 @@
-/* Tela de abertura: só na app Android. No site (navegador) continua o ecrã de carregamento normal. */
+/* Tela de abertura: só na app Android. No site (navegador) continua o ecrã de carregamento normal.
+   Fica disponível em window.aquipayBoot para o app.js usar sempre que refizer o ecrã de arranque
+   (antes o render() apagava esta abertura e deixava só o círculo a girar). */
 (function(){
   try{
     var C=window.Capacitor;
     if(!C||!((C.isNativePlatform&&C.isNativePlatform())||(C.getPlatform&&C.getPlatform()==='android')))return;
-    var boot=document.querySelector('.boot-screen');
-    if(!boot)return;
     var st=document.createElement('style');
     st.textContent='.boot-screen.abertura-apk{background:#f5f6f7;gap:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);position:relative}'+
       '.abertura-apk .abertura-logo{width:min(34vw,120px);height:auto;max-height:none;display:block}'+
@@ -13,8 +13,12 @@
       '.abertura-apk .abertura-empresa img{width:92px;height:auto;display:block}';
     document.head.appendChild(st);
     document.documentElement.style.background='#f5f6f7';
-    boot.className='boot-screen abertura-apk';
-    boot.innerHTML='<img class="abertura-logo" src="abertura-logo.svg" alt="AquiPay"><div class="abertura-empresa"><span>de</span><img src="abertura-isab.png" alt="ISAB Group"></div>';
+    var html='<img class="abertura-logo" src="abertura-logo.svg" alt="AquiPay"><div class="abertura-empresa"><span>de</span><img src="abertura-isab.png" alt="ISAB Group"></div>';
+    window.aquipayBoot={cls:'boot-screen abertura-apk',html:html};
+    var boot=document.querySelector('.boot-screen');
+    if(!boot)return;
+    boot.className=window.aquipayBoot.cls;
+    boot.innerHTML=html;
   }catch(e){}
 })();
 
