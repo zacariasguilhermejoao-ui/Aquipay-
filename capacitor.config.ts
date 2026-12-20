@@ -9,6 +9,10 @@ const config: CapacitorConfig = {
     androidScheme: 'https'
   },
   plugins: {
+    // Atualizações ao vivo a partir do nosso servidor (Cloudflare), sem serviços de terceiros.
+    // Só a parte web (pasta site/). Se a página nova não arrancar em 20 s,
+    // a app volta sozinha à versão anterior. Compras e planos não são tocados.
+    CapacitorUpdater: { autoUpdate: true, appReadyTimeout: 20000, updateUrl: 'https://aquipay.isabstudio.dev/ota/update', statsUrl: '' },
     SocialLogin: { providers: { google: true, facebook: false, apple: false, twitter: false } },
     SplashScreen: {
       // O splash nativo mostra o logótipo @Pay logo ao tocar no ícone e só sai

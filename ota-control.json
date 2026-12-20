@@ -1,0 +1,5 @@
+{
+  "enabled": true,
+  "rollout": 10,
+  "minNativeVersionCode": 46
+}
