@@ -695,7 +695,7 @@
 
         <div class="aq-field-wrap" style="display:flex;align-items:flex-start;gap:10px;padding:8px 2px">
           <input type="checkbox" id="regTermsAccepted" style="width:18px;height:18px;flex:0 0 18px;margin-top:2px" />
-          <label for="regTermsAccepted" style="font-size:13px;line-height:1.5;color:var(--aq-text-secondary)">Confirmo que tenho 18 anos ou mais e aceito os <a href="/termos.html" target="_blank" rel="noopener">Termos de Uso</a>, a <a href="/politica-conteudo.html" target="_blank" rel="noopener">Política de Conteúdo</a> e a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</label>
+          <label for="regTermsAccepted" style="font-size:13px;line-height:1.5;color:var(--aq-text-secondary)">Confirmo que tenho 18 anos ou mais e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de Uso</a>, a <a href="/politica-conteudo" target="_blank" rel="noopener">Política de Conteúdo</a> e a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</label>
         </div>
         <div class="aq-field-wrap">
           <div id="regTurnstile" aria-label="Verificação de segurança"></div>
@@ -1184,7 +1184,7 @@
       document.addEventListener("click", (event) => {
         const link = event.target.closest("[data-legal]");
         if (!link) return;
-        const url = link.dataset.legal === "terms" ? "/termos.html" : link.dataset.legal === "privacy" ? "/privacidade.html" : "";
+        const url = link.dataset.legal === "terms" ? "/termos" : link.dataset.legal === "privacy" ? "/privacidade" : "";
         if (!url) return;
         event.preventDefault();
         event.stopPropagation();

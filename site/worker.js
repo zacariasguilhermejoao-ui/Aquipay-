@@ -1,6 +1,6 @@
 const ORIGIN = "https://aquipay.isabstudio.dev";
 const API_SITEMAP = "https://api.aquipay.isabstudio.dev/api/public/sitemap";
-const STATIC_PATHS = ["/", "/termos", "/privacidade", "/reembolso", "/cookies", "/conduta", "/seguranca", "/ajuda", "/sobre", "/termos.html", "/politica-conteudo.html", "/privacidade.html", "/eliminacao-conta.html", "/denuncias-moderacao.html", "/pagamentos-fora-plataforma.html", "/seguranca-infantil.html", "/delete-account.html"];
+const STATIC_PATHS = ["/", "/termos", "/privacidade", "/reembolso", "/cookies", "/conduta", "/seguranca", "/ajuda", "/sobre", "/politica-conteudo", "/eliminacao-conta", "/denuncias-moderacao", "/pagamentos-fora-plataforma", "/seguranca-infantil", "/delete-account"];
 function xmlEscape(value) {
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
@@ -68,6 +68,11 @@ async function otaUpdate(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/index.html") {
+      // Endereço limpo: /index.html passa sempre a / (mantém os parâmetros, ex.: ?post=).
+      url.pathname = "/";
+      return Response.redirect(url.toString(), 301);
+    }
     if (url.pathname === "/ota/update" && (request.method === "POST" || request.method === "GET")) return otaUpdate(request, env, url);
     if (url.pathname === "/sitemap.xml" && request.method === "GET") return dynamicSitemap(env.ASSETS, request);
     if (url.pathname === "/" && !url.search && request.method === "GET" && (request.headers.get("accept") || "").includes("text/html")) {
