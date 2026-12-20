@@ -621,6 +621,7 @@
 
       <section class="form-card" id="jobDetailsCard" hidden aria-labelledby="secDetalhesVaga">
         <div class="card-header"><h2 class="card-title" id="secDetalhesVaga">Detalhes da vaga</h2></div>
+        <div class="field-group"><label class="field-label" for="jobIntent">O que pretendes?</label><select class="native-select" id="jobIntent"><option value="">Escolhe uma opção</option><option value="offering">Estou a contratar (publicar uma vaga)</option><option value="seeking">Procuro emprego</option></select></div>
         <div class="field-group"><label class="field-label" for="jobSkills">Competências necessárias</label><textarea class="native-textarea" id="jobSkills" placeholder="Ex.: comunicação, Excel, carta de condução. Separa por vírgulas." style="min-height:82px"></textarea></div>
         <div class="field-group"><label class="field-label" for="jobRequirements">Requisitos</label><textarea class="native-textarea" id="jobRequirements" placeholder="Experiência, formação, documentos ou outros requisitos." style="min-height:82px"></textarea></div>
         <div class="field-group"><label class="field-label" for="jobResponsibilities">Responsabilidades</label><textarea class="native-textarea" id="jobResponsibilities" placeholder="Descreve as tarefas e responsabilidades do cargo." style="min-height:82px"></textarea></div>
@@ -781,7 +782,7 @@
 
       const inputTitulo = document.getElementById("inputTituloAnuncio");
       const jobCard=document.getElementById("jobDetailsCard"),typeSelect=document.getElementById("selectTipoAnuncio"),salaryType=document.getElementById("jobSalaryType");
-      function updateJobFields(){const isJob=typeSelect?.value==="job";if(jobCard)jobCard.hidden=!isJob;const mode=salaryType?.value||"undisclosed";const amount=document.getElementById("jobSalaryAmountField"),max=document.getElementById("jobSalaryMaxField");if(amount)amount.hidden=!(isJob&&["fixed","range"].includes(mode));if(max)max.hidden=!(isJob&&mode==="range");}
+      function updateJobFields(){const isJob=typeSelect?.value==="job";if(jobCard)jobCard.hidden=!isJob;const intentField=document.getElementById("jobIntent");if(intentField)intentField.required=isJob;const mode=salaryType?.value||"undisclosed";const amount=document.getElementById("jobSalaryAmountField"),max=document.getElementById("jobSalaryMaxField");if(amount)amount.hidden=!(isJob&&["fixed","range"].includes(mode));if(max)max.hidden=!(isJob&&mode==="range");}
       typeSelect?.addEventListener("change",updateJobFields);salaryType?.addEventListener("change",updateJobFields);updateJobFields();
       const contadorTitulo = document.getElementById("contadorTitulo");
       const segmentBtns = document.querySelectorAll(".segment-btn");
@@ -933,7 +934,7 @@
           province: selectProvincia.value,
           city: document.getElementById("inputCidadeAnuncio").value.trim(),
           description: document.getElementById("textareaDescricaoAnuncio").value.trim(),
-          jobDetails: document.getElementById("selectTipoAnuncio").value==="job" ? { skills:document.getElementById("jobSkills").value.trim(), requirements:document.getElementById("jobRequirements").value.trim(), responsibilities:document.getElementById("jobResponsibilities").value.trim(), salaryType:document.getElementById("jobSalaryType").value, salaryMin:document.getElementById("jobSalaryMin").value||null, salaryMax:document.getElementById("jobSalaryMax").value||null, salaryPeriod:document.getElementById("jobSalaryPeriod").value, contractType:document.getElementById("jobContract").value, schedule:document.getElementById("jobSchedule").value.trim(), applicationDeadline:document.getElementById("jobDeadline").value||null } : null,
+          jobDetails: document.getElementById("selectTipoAnuncio").value==="job" ? { intent:document.getElementById("jobIntent").value||null, skills:document.getElementById("jobSkills").value.trim(), requirements:document.getElementById("jobRequirements").value.trim(), responsibilities:document.getElementById("jobResponsibilities").value.trim(), salaryType:document.getElementById("jobSalaryType").value, salaryMin:document.getElementById("jobSalaryMin").value||null, salaryMax:document.getElementById("jobSalaryMax").value||null, salaryPeriod:document.getElementById("jobSalaryPeriod").value, contractType:document.getElementById("jobContract").value, schedule:document.getElementById("jobSchedule").value.trim(), applicationDeadline:document.getElementById("jobDeadline").value||null } : null,
           photos: [...selectedFiles],
           turnstileToken
         };
