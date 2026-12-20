@@ -1,5 +1,8 @@
 /sw.js
   Cache-Control: no-cache
+/ota/*
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
 /manifest.json
   Cache-Control: no-cache
 /*

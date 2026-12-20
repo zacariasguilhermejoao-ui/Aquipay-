@@ -38,9 +38,37 @@ async function dynamicSitemap(assets, request) {
     return xmlResponse("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">" + fallbackEntries.join("") + "</urlset>");
   }
 }
+const OTA_APP_ID = "com.aquipay.isabstudio";
+const otaJson = (body) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" } });
+const otaNoUpdate = (why) => otaJson({ message: "No new version available: " + why, error: "no_new_version_available" });
+function otaBucket(deviceId) {
+  // Número fixo entre 0 e 99 para cada telemóvel (mesmo telemóvel, mesmo resultado).
+  let h = 2166136261;
+  const text = String(deviceId || "");
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h % 100;
+}
+async function otaUpdate(request, env, url) {
+  let manifest = null;
+  try {
+    const res = await env.ASSETS.fetch(new Request(url.origin + "/ota/manifest.json"));
+    if (res.ok) manifest = await res.json();
+  } catch (error) { manifest = null; }
+  if (request.method === "GET") return otaJson(manifest ? { version: manifest.version, enabled: manifest.enabled, rollout: manifest.rollout } : { version: null });
+  if (!manifest || manifest.enabled === false || !manifest.file || !manifest.checksum) return otaNoUpdate("paused");
+  let body = {};
+  try { body = await request.json(); } catch (error) { body = {}; }
+  if (body.app_id && body.app_id !== OTA_APP_ID) return otaNoUpdate("other app");
+  // Só envia a atualização a quem já tem a versão da Play compatível.
+  if (!(Number(body.version_code) >= Number(manifest.minNativeVersionCode || 0))) return otaNoUpdate("native version too old");
+  if (body.version_name && body.version_name === manifest.version) return otaNoUpdate("already up to date");
+  if (!(otaBucket(body.device_id) < Number(manifest.rollout))) return otaNoUpdate("not in rollout yet");
+  return otaJson({ version: manifest.version, url: url.origin + "/ota/" + manifest.file, checksum: manifest.checksum });
+}
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/ota/update" && (request.method === "POST" || request.method === "GET")) return otaUpdate(request, env, url);
     if (url.pathname === "/sitemap.xml" && request.method === "GET") return dynamicSitemap(env.ASSETS, request);
     return env.ASSETS.fetch(request);
   }

@@ -614,6 +614,19 @@
       background-color: var(--aq-border-strong);
       cursor: not-allowed;
     }
+
+    /* Esqueleto de carregamento das conversas */
+    .aq-empty-state[hidden], .aq-sk-list[hidden] { display: none; }
+    .aq-sk-list { background: var(--aq-surface); border: 1px solid var(--aq-border); border-radius: 16px; overflow: hidden; }
+    .aq-sk-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--aq-border); }
+    .aq-sk-row:last-child { border-bottom: 0; }
+    .aq-sk-col { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .aq-sk { display: block; background: linear-gradient(90deg, #EDF0F3 25%, #F7F8FA 50%, #EDF0F3 75%); background-size: 200% 100%; animation: aq-sk-shimmer 1.25s ease-in-out infinite; border-radius: 99px; }
+    .aq-sk-av { width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0; }
+    .aq-sk-l1 { height: 12px; width: 45%; }
+    .aq-sk-l2 { height: 10px; width: 75%; }
+    @keyframes aq-sk-shimmer { to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .aq-sk { animation: none; } }
   </style>
 <style id="aq-no-select">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none}</style>
 </head>
@@ -658,7 +671,15 @@
     <main class="aq-inbox-body">
       <div id="aqThreadListCard" class="aq-thread-card" hidden></div>
 
-      <div id="aqInboxEmptyState" class="aq-empty-state">
+      <div id="aqInboxSkeleton" class="aq-sk-list" role="status" aria-label="A carregar conversas">
+        <div class="aq-sk-row"><span class="aq-sk aq-sk-av"></span><span class="aq-sk-col"><span class="aq-sk aq-sk-l1"></span><span class="aq-sk aq-sk-l2"></span></span></div>
+        <div class="aq-sk-row"><span class="aq-sk aq-sk-av"></span><span class="aq-sk-col"><span class="aq-sk aq-sk-l1"></span><span class="aq-sk aq-sk-l2"></span></span></div>
+        <div class="aq-sk-row"><span class="aq-sk aq-sk-av"></span><span class="aq-sk-col"><span class="aq-sk aq-sk-l1"></span><span class="aq-sk aq-sk-l2"></span></span></div>
+        <div class="aq-sk-row"><span class="aq-sk aq-sk-av"></span><span class="aq-sk-col"><span class="aq-sk aq-sk-l1"></span><span class="aq-sk aq-sk-l2"></span></span></div>
+        <div class="aq-sk-row"><span class="aq-sk aq-sk-av"></span><span class="aq-sk-col"><span class="aq-sk aq-sk-l1"></span><span class="aq-sk aq-sk-l2"></span></span></div>
+      </div>
+
+      <div id="aqInboxEmptyState" class="aq-empty-state" hidden>
         <div class="aq-empty-icon" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
@@ -840,6 +861,8 @@
 
       /* API Pública: Preenche a lista real de conversas vindas do backend */
       window.renderMensagensInbox = function (threads) {
+        var skeleton = document.getElementById('aqInboxSkeleton');
+        if (skeleton) skeleton.hidden = true;
         state.threads = Array.isArray(threads) ? threads : [];
         inboxView.hidden = false;
         chatView.hidden = true;
