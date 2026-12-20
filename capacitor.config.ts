@@ -22,7 +22,7 @@ const config: CapacitorConfig = {
       launchFadeOutDuration: 0,
       backgroundColor: '#F5F6F7',
       showSpinner: false,
-      androidScaleType: 'CENTER_CROP',
+      androidScaleType: 'FIT_XY',
       androidSplashResourceName: 'splash'
     },
     PushNotifications: {
