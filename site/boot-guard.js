@@ -1,3 +1,23 @@
+/* Tela de abertura: só na app Android. No site (navegador) continua o ecrã de carregamento normal. */
+(function(){
+  try{
+    var C=window.Capacitor;
+    if(!C||!((C.isNativePlatform&&C.isNativePlatform())||(C.getPlatform&&C.getPlatform()==='android')))return;
+    var boot=document.querySelector('.boot-screen');
+    if(!boot)return;
+    var st=document.createElement('style');
+    st.textContent='.boot-screen.abertura-apk{background:#f5f6f7;gap:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);position:relative}'+
+      '.abertura-apk .abertura-logo{width:min(34vw,120px);height:auto;max-height:none;display:block}'+
+      '.abertura-apk .abertura-empresa{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px}'+
+      '.abertura-apk .abertura-empresa span{font-size:17px;color:#8a8d91;letter-spacing:.02em}'+
+      '.abertura-apk .abertura-empresa img{width:92px;height:auto;display:block}';
+    document.head.appendChild(st);
+    document.documentElement.style.background='#f5f6f7';
+    boot.className='boot-screen abertura-apk';
+    boot.innerHTML='<img class="abertura-logo" src="abertura-logo.svg" alt="AquiPay"><div class="abertura-empresa"><span>de</span><img src="abertura-isab.png" alt="ISAB Group"></div>';
+  }catch(e){}
+})();
+
 /* Rede de segurança do arranque: se o app não sair do ecrã de carregamento, mostra o erro e um botão para tentar de novo. */
 (function(){
   var lastError='';
