@@ -1,24 +1,17 @@
-/* Tela de abertura: só na app Android. No site (navegador) continua o ecrã de carregamento normal.
-   Fica disponível em window.aquipayBoot para o app.js usar sempre que refizer o ecrã de arranque
-   (antes o render() apagava esta abertura e deixava só o círculo a girar). */
+/* Arranque na app Android: o único splash é o nativo (logo AquiPay + ISAB Group), que fica visível
+   até a app estar pronta. A página web não desenha uma segunda abertura: mantém só o fundo cinza,
+   igual ao do splash, para nunca aparecer branco nem repetir a tela. */
 (function(){
   try{
     var C=window.Capacitor;
     if(!C||!((C.isNativePlatform&&C.isNativePlatform())||(C.getPlatform&&C.getPlatform()==='android')))return;
-    var st=document.createElement('style');
-    st.textContent='.boot-screen.abertura-apk{background:#f5f6f7;gap:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);position:relative}'+
-      '.abertura-apk .abertura-logo{width:min(34vw,120px);height:auto;max-height:none;display:block}'+
-      '.abertura-apk .abertura-empresa{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px}'+
-      '.abertura-apk .abertura-empresa span{font-size:17px;color:#8a8d91;letter-spacing:.02em}'+
-      '.abertura-apk .abertura-empresa img{width:92px;height:auto;display:block}';
-    document.head.appendChild(st);
     document.documentElement.style.background='#f5f6f7';
-    var html='<img class="abertura-logo" src="abertura-logo.svg" alt="AquiPay"><div class="abertura-empresa"><span>de</span><img src="abertura-isab.png" alt="ISAB Group"></div>';
-    window.aquipayBoot={cls:'boot-screen abertura-apk',html:html};
+    window.aquipayBoot={cls:'boot-screen abertura-apk',html:''};
+    var st=document.createElement('style');
+    st.textContent='.boot-screen.abertura-apk{background:#f5f6f7;padding:0}';
+    document.head.appendChild(st);
     var boot=document.querySelector('.boot-screen');
-    if(!boot)return;
-    boot.className=window.aquipayBoot.cls;
-    boot.innerHTML=html;
+    if(boot){boot.className=window.aquipayBoot.cls;boot.innerHTML='';}
   }catch(e){}
 })();
 
@@ -43,11 +36,13 @@
   },15000);
 })();
 
-/* Fecha o splash nativo (logótipo) só depois de o ecrã de carregamento web estar pintado, para não haver ecrãs vazios pelo meio. */
+/* Fecha o splash nativo só quando a app já está pronta e desenhada, isto é, quando o ecrã de arranque
+   (.boot-screen) desaparece do #app. Rede de segurança: se isso nunca acontecer, fecha ao fim de 11 s. */
 (function(){
-  var done=false;
+  var done=false,obs=null;
   function hide(){
     if(done)return;done=true;
+    try{if(obs)obs.disconnect()}catch(e){}
     try{
       var C=window.Capacitor;if(!C)return;
       var P=C.Plugins&&C.Plugins.SplashScreen;
@@ -56,6 +51,10 @@
     }catch(e){}
   }
   function afterPaint(){requestAnimationFrame(function(){requestAnimationFrame(hide)})}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',afterPaint);else afterPaint();
-  setTimeout(hide,4000);
+  function check(){if(!done&&!document.querySelector('.boot-screen'))afterPaint()}
+  try{
+    var app=document.getElementById('app');
+    if(app&&window.MutationObserver){obs=new MutationObserver(check);obs.observe(app,{childList:true,subtree:true})}
+  }catch(e){}
+  setTimeout(hide,11000);
 })();
