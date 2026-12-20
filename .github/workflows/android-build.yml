@@ -89,6 +89,7 @@ jobs:
           npx --yes esbuild@0.25.0 site/native-contacts-entry.js --bundle --platform=browser --format=iife --outfile=site/native-contacts.bundle.js
           npx --yes esbuild@0.25.0 site/native-google-entry.js --bundle --platform=browser --format=iife --outfile=site/native-google.bundle.js
           npx --yes esbuild@0.25.0 site/native-review-entry.js --bundle --platform=browser --format=iife --outfile=site/native-review.bundle.js
+          npx --yes esbuild@0.25.0 site/native-updater-entry.js --bundle --platform=browser --format=iife --outfile=site/native-updater.bundle.js
           npx --yes esbuild@0.25.0 node_modules/pdfjs-dist/legacy/build/pdf.mjs --bundle --format=esm --target=es2020 --outfile=site/pdf.bundle.js
           npx --yes esbuild@0.25.0 node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs --bundle --format=esm --target=es2020 --outfile=site/pdf.worker.bundle.js
           npx --yes esbuild@0.25.0 site/js/purchases.js --bundle --platform=browser --format=esm --target=es2020 --outfile=site/js/purchases.bundle.js
@@ -895,7 +896,7 @@ jobs:
           print("Configured minSdkVersion=24, compileSdkVersion=36, targetSdkVersion=36, Android Gradle Plugin 8.9.1 and Gradle 8.11.1.")
           PY
 
-      - name: Set @Pay release version (45 / 1.0.45)
+      - name: Set @Pay release version (46 / 1.0.46)
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -906,15 +907,15 @@ jobs:
               raise SystemExit("android/app/build.gradle was not generated")
           source = gradle.read_text(encoding="utf-8")
           patterns = [
-              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>45\g<2>", "versionCode"),
-              (r'(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?)$', r'\g<1>"1.0.45"\g<2>', "versionName"),
+              (r"(?m)^(\s*versionCode\s*=?\s*)\d+(\s*(?://.*)?)$", r"\g<1>46\g<2>", "versionCode"),
+              (r'(?m)^(\s*versionName\s*=?\s*).+?(\s*(?://.*)?)$', r'\g<1>"1.0.46"\g<2>', "versionName"),
           ]
           for pattern, replacement, label in patterns:
               source, count = re.subn(pattern, replacement, source)
               if count != 1:
                   raise SystemExit(f"Expected exactly one {label} setting in android/app/build.gradle; found {count}.")
           gradle.write_text(source, encoding="utf-8")
-          print("@Pay Android version set to versionCode 45 and versionName 1.0.45.")
+          print("@Pay Android version set to versionCode 46 and versionName 1.0.46.")
           PY
 
       - name: Resolve AndroidX Browser dependency conflict
