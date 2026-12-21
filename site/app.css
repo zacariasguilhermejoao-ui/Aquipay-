@@ -1404,3 +1404,6 @@ input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus,
 .jobs-publish{width:100%}
 .jobs-actions{display:flex;gap:.6rem}.jobs-actions .btn{flex:1 1 0;width:auto;min-width:0}.jobs-mine .jobs-count{display:inline-flex;align-items:center;justify-content:center;min-width:1.25rem;height:1.25rem;padding:0 .35rem;margin-left:.4rem;border-radius:999px;background:var(--badge-bg);color:var(--badge-fg);font-size:.7rem;font-weight:800}.jobs-mine.on{box-shadow:inset 0 0 0 2px var(--p)}
 .jmine-n{margin-left:.35rem;opacity:.7;font-size:.78rem}.jmine-seg{margin-bottom:.8rem}
+
+/* Feed: os posts ficam separados só por uma linha cinza fina (sem cartões com borda nem cantos redondos) */
+#feed .post-card{width:auto;background:var(--card);border:0;border-radius:0;box-shadow:none;margin:0;padding:1.1rem 1rem 1.15rem;border-bottom:1px solid #e2e5e9;animation:none}
