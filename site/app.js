@@ -425,11 +425,11 @@ async function handleLimitError(e,kind,retry){if(e?.code==='auction_daily_limit'
 async function handleLimitChoice(d){const choice=String(d.choice||''),state=limitState;if(choice==='coins'){const retry=state?.retry;closeLimitScreen();if(retry)await retry();return}if(choice==='buy-coins'||choice==='all-plans'){closeLimitScreen();go('coins');return}if(choice==='terms'){closeLimitScreen();A.openDoc({dataset:{id:'termos'}});return}if(choice==='start'||choice==='plus'){if(!isNativeApp()){novaFramePost('novaLimitFrame','notice',{code:'android-only'});return}closeLimitScreen();if(choice==='start')await A.checkoutStart({dataset:{id:'start-monthly'},disabled:false});else await A.checkout({dataset:{id:'plus'},disabled:false})}}
 
 /* ——— Modal semanal «1.º mês grátis do Plus» (com Start e 5 moedas) ———
-   Regras: sessão iniciada, sem plano ativo, menos moedas do que custa 1 proposta, só à segunda e à sexta
+   Regras: sessão iniciada, sem plano ativo, menos moedas do que custa 1 proposta, só à terça, à quinta e ao domingo
    (dia do telemóvel), no máximo 1 vez por dia, nunca no 1.º dia da conta, só em ecrã inicial sem outros avisos
    abertos, e só se a Google Play devolver a oferta gratuita do Plus para esta conta. O Start só aparece se a
    Google Play devolver também a oferta dele. Nenhum ID de produto é usado aqui: tudo vem de PLAY_PRODUCTS. */
-const TRIAL_PROMO={days:[1,5]};
+const TRIAL_PROMO={days:[2,4,0]};
 const localDayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function closeTrialPromo(){$('novaTrialFrame')?.remove()}
 const trialPromoBlocked=()=>document.hidden||S.v!=='home'||$('ov')?.classList.contains('on')||!!$('novaLimitFrame')||!!$('novaTrialFrame')||(typeof activeCall!=='undefined'&&!!activeCall);
