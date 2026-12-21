@@ -1,4 +1,4 @@
-# Build de release 1.0.45 com correção do Google Credential Manager
+# Build de release 1.0.46 com correção do Google Credential Manager
 name: Build Android APK + AAB
 
 on:
@@ -1178,12 +1178,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          release_tag="aquipay-android-1.0.45-build-${GITHUB_RUN_NUMBER}"
+          release_tag="aquipay-android-1.0.46-build-${GITHUB_RUN_NUMBER}"
           gh release create "$release_tag" \
             android/app/build/outputs/apk/release/*.apk \
             android/app/build/outputs/bundle/release/*.aab \
             --repo "$GITHUB_REPOSITORY" \
-            --title "AquiPay Android 1.0.45 (build ${GITHUB_RUN_NUMBER})" \
+            --title "AquiPay Android 1.0.46 (build ${GITHUB_RUN_NUMBER})" \
             --notes "Signed APK and AAB built from commit ${GITHUB_SHA}." \
             --target "$GITHUB_SHA" \
             --latest=false
