@@ -207,14 +207,15 @@
     /* Lista de conversas */
     .aq-inbox-body {
       flex: 1;
-      padding: 12px 16px calc(24px + var(--aq-safe-bottom));
+      padding: 4px 0 calc(24px + var(--aq-safe-bottom));
+      background-color: var(--aq-surface);
     }
 
     .aq-thread-card {
-      background-color: var(--aq-surface);
-      border: 1px solid var(--aq-border);
-      border-radius: var(--aq-radius-lg);
-      overflow: hidden;
+      background-color: transparent;
+      border: 0;
+      border-radius: 0;
+      overflow: visible;
     }
 
     .aq-thread-card[hidden] {
@@ -225,11 +226,11 @@
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 14px 16px;
+      gap: 14px;
+      padding: 10px 16px;
       background: transparent;
       border: none;
-      border-bottom: 1px solid var(--aq-border);
+      border-bottom: 0;
       text-align: left;
       cursor: pointer;
       font-family: var(--aq-font-system);
@@ -264,6 +265,43 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    .aq-avatar-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+    }
+
+    .aq-avatar-wrap .aq-avatar {
+      width: 56px;
+      height: 56px;
+    }
+
+    .aq-avatar-wrap .aq-online-dot {
+      right: 0;
+      bottom: 0;
+      width: 15px;
+      height: 15px;
+      border: 2.5px solid var(--aq-surface);
+    }
+
+    .aq-presence-pill {
+      position: absolute;
+      left: 50%;
+      bottom: -4px;
+      transform: translateX(-50%);
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 9px;
+      background-color: var(--aq-surface);
+      box-shadow: 0 0 0 2px var(--aq-surface);
+      color: #15803D;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 18px;
+      white-space: nowrap;
     }
 
     .aq-online-dot {
@@ -833,7 +871,9 @@
             const avatarInner = t.peerAvatarUrl
               ? `<img src="${escapeHtml(t.peerAvatarUrl)}" alt="" />`
               : `<img src="avatar-padrao.svg" alt="Avatar padrão" />`;
-            const onlineDot = t.online ? `<span class="aq-online-dot"></span>` : '';
+            const pres = aqPresence(t.lastActiveAt);
+            const onlineDot = pres.online ? `<span class="aq-online-dot"></span>` : '';
+            const presencePill = pres.label ? `<span class="aq-presence-pill">${escapeHtml(pres.label)}</span>` : '';
             const contextHtml = t.listingTitle
               ? `<div class="aq-thread-context">${escapeHtml(t.listingTitle)}</div>`
               : '';
@@ -841,7 +881,7 @@
 
             return `
               <button type="button" class="aq-thread-item ${unread > 0 ? 'is-unread' : ''}" data-thread-id="${escapeHtml(t.id)}">
-                <div class="aq-avatar">${avatarInner}${onlineDot}</div>
+                <div class="aq-avatar-wrap"><div class="aq-avatar">${avatarInner}</div>${onlineDot}${presencePill}</div>
                 <div class="aq-thread-main">
                   <div class="aq-thread-top">
                     <span class="aq-thread-name">${escapeHtml(t.peerName)}</span>
@@ -857,6 +897,18 @@
             `;
           })
           .join('');
+      }
+
+      /* Presença: online agora, minutos ou horas desde a última atividade */
+      function aqPresence(iso) {
+        const t = Date.parse(iso || '');
+        if (!t) return { online: false, label: '', status: '' };
+        const min = Math.max(0, Math.floor((Date.now() - t) / 60000));
+        if (min <= 6) return { online: true, label: '', status: 'Online' };
+        if (min < 60) return { online: false, label: min + 'min', status: 'Ativo há ' + min + ' min' };
+        const h = Math.floor(min / 60);
+        if (h < 24) return { online: false, label: h + 'h', status: 'Ativo há ' + h + ' h' };
+        return { online: false, label: '', status: '' };
       }
 
       /* API Pública: Preenche a lista real de conversas vindas do backend */
@@ -887,8 +939,11 @@
         document.getElementById('aqChatListingTitle').textContent = listingTitle;
         listingContext.hidden = !listingTitle;
         const statusEl = document.getElementById('aqChatPeerStatus');
-        statusEl.textContent = conversation.statusText || '';
-        statusEl.classList.toggle('is-online', Boolean(conversation.online));
+        const chatPres = aqPresence(conversation.lastActiveAt);
+        statusEl.textContent = chatPres.status || conversation.statusText || '';
+        statusEl.classList.toggle('is-online', chatPres.online || Boolean(conversation.online));
+        const chatDot = document.getElementById('aqChatPeerOnlineDot');
+        if (chatDot) chatDot.hidden = !(chatPres.online || conversation.online);
 
         const items = Array.isArray(conversation.messages) ? conversation.messages : [];
         chatMessagesContainer.innerHTML = items

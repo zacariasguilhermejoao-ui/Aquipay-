@@ -231,6 +231,7 @@
        4. ÁREA DE CONTEÚDO, BUSCA E FILTROS
        ========================================================================== */
     .app-content {
+      background-color: var(--bg-surface);
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
@@ -408,19 +409,20 @@
     .pro-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 0;
     }
 
+    /* Lista em linha: sem cartão, só uma linha cinza fina entre profissionais */
     .pro-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 15px;
-      box-shadow: var(--shadow-card);
+      background-color: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 0;
+      padding: 14px 0 15px;
+      box-shadow: none;
       display: flex;
       flex-direction: column;
       gap: 11px;
-      transition: border-color 0.15s ease;
     }
 
     /* Linha Superior: Avatar + Identidade + Especialidade Principal */
@@ -432,14 +434,31 @@
 
     .pro-avatar-wrap {
       position: relative;
-      width: 48px;
-      height: 48px;
+      width: 56px;
+      height: 56px;
       flex-shrink: 0;
     }
 
+    .pro-presence-pill {
+      position: absolute;
+      left: 50%;
+      bottom: -4px;
+      transform: translateX(-50%);
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 9px;
+      background-color: var(--bg-surface);
+      box-shadow: 0 0 0 2px var(--bg-surface);
+      color: #15803D;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 18px;
+      white-space: nowrap;
+    }
+
     .pro-avatar {
-      width: 48px;
-      height: 48px;
+      width: 56px;
+      height: 56px;
       border-radius: var(--radius-pill);
       background: linear-gradient(135deg, #E8F0FE 0%, #D2E3FC 100%);
       color: var(--color-primary);
@@ -465,13 +484,13 @@
 
     .pro-status-dot {
       position: absolute;
-      bottom: 1px;
-      right: 1px;
-      width: 11px;
-      height: 11px;
+      bottom: 0;
+      right: 0;
+      width: 15px;
+      height: 15px;
       border-radius: var(--radius-pill);
       background-color: var(--color-online);
-      border: 2px solid var(--bg-surface);
+      border: 2.5px solid var(--bg-surface);
     }
 
     .pro-identity {
@@ -736,11 +755,12 @@
  let users=[],tab='discover',category='Todos',query='';
  const emit=(name,detail={})=>parent.postMessage({source:'atpay-network-ui',name,detail},location.origin);
  const setTab=t=>{tab=t;document.querySelectorAll('.segment-btn').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on))});document.getElementById('sectionTitle').textContent=t==='discover'?'Profissionais recomendados':'Profissionais que acompanhas';};
+ function presence(iso){const t=Date.parse(iso||'');if(!t)return{online:false,label:''};const min=Math.max(0,Math.floor((Date.now()-t)/60000));if(min<=6)return{online:true,label:''};if(min<60)return{online:false,label:min+'min'};const h=Math.floor(min/60);if(h<24)return{online:false,label:h+'h'};return{online:false,label:''}}
  function render(){
   const filtered=users.filter(u=>{const prof=Array.isArray(u.professions)?u.professions:[];const skills=Array.isArray(u.skills)?u.skills:[];const text=[u.name,u.city,u.bio,...prof,...skills].join(' ').toLowerCase();return (!query||text.includes(query.toLowerCase()))&&(category==='Todos'||prof.some(x=>x.toLowerCase()===category.toLowerCase())||skills.some(x=>x.toLowerCase().includes(category.toLowerCase())))});
   document.getElementById('sectionCount').textContent=filtered.length+' '+(filtered.length===1?'profissional':'profissionais');
   if(!filtered.length){root.innerHTML='<div class="empty-state">'+(tab==='following'?'Ainda não acompanhas profissionais.':'Não encontrámos profissionais com estes filtros.')+'</div>';return;}
-  root.innerHTML=filtered.map(u=>{const name=escHtml(u.name||'Profissional'),prof=Array.isArray(u.professions)?u.professions:[],skills=Array.isArray(u.skills)?u.skills:[],headline=escHtml(prof.slice(0,3).join(' · ')||u.city||'Profissional no @Pay'),avatar='<img src="'+escHtml(u.avatarUrl||'avatar-padrao.svg')+'" alt="'+(u.avatarUrl?'':'Avatar padrão')+'" loading="lazy">',verified=u.verified===true?'<span class="verified-badge" title="Conta verificada">✓</span>':'',followers=Number(u.followers_count||u.followersCount||0),bio=u.bio?'<p class="pro-bio">'+escHtml(u.bio)+'</p>':'',tags=[...prof,...skills].slice(0,6).map(s=>'<span class="skill-tag">'+escHtml(s)+'</span>').join('');return '<article class="pro-card"><div class="pro-top"><div class="pro-avatar-wrap"><div class="pro-avatar">'+avatar+'</div></div><div class="pro-identity"><div class="pro-name-row"><h4 class="pro-name">'+name+'</h4>'+verified+'</div><p class="pro-headline">'+headline+'</p><div class="pro-metrics"><span class="metric-item"><span class="metric-strong">'+followers+'</span> '+(followers===1?'seguidor':'seguidores')+'</span></div></div></div>'+bio+(tags?'<div class="pro-skills">'+tags+'</div>':'')+'<div class="pro-actions"><button type="button" class="btn-action btn-secondary" data-open="'+escHtml(u.id)+'">Ver perfil</button><button type="button" class="btn-action btn-primary '+(u.is_following?'following':'')+'" data-follow="'+escHtml(u.id)+'" data-following="'+(u.is_following?'1':'0')+'">'+(u.is_following?'A seguir ✓':'Seguir')+'</button></div></article>'}).join('');
+  root.innerHTML=filtered.map(u=>{const name=escHtml(u.name||'Profissional'),prof=Array.isArray(u.professions)?u.professions:[],skills=Array.isArray(u.skills)?u.skills:[],headline=escHtml(prof.slice(0,3).join(' · ')||u.city||'Profissional no @Pay'),avatar='<img src="'+escHtml(u.avatarUrl||'avatar-padrao.svg')+'" alt="'+(u.avatarUrl?'':'Avatar padrão')+'" loading="lazy">',verified=u.verified===true?'<span class="verified-badge" title="Conta verificada">✓</span>':'',followers=Number(u.followers_count||u.followersCount||0),bio=u.bio?'<p class="pro-bio">'+escHtml(u.bio)+'</p>':'',tags=[...prof,...skills].slice(0,6).map(s=>'<span class="skill-tag">'+escHtml(s)+'</span>').join('');const pres=presence(u.last_active_at),presDot=pres.online?'<span class="pro-status-dot" title="Online"></span>':'',presPill=pres.label?'<span class="pro-presence-pill">'+pres.label+'</span>':'';return '<article class="pro-card"><div class="pro-top"><div class="pro-avatar-wrap"><div class="pro-avatar">'+avatar+'</div>'+presDot+presPill+'</div><div class="pro-identity"><div class="pro-name-row"><h4 class="pro-name">'+name+'</h4>'+verified+'</div><p class="pro-headline">'+headline+'</p><div class="pro-metrics"><span class="metric-item"><span class="metric-strong">'+followers+'</span> '+(followers===1?'seguidor':'seguidores')+'</span></div></div></div>'+bio+(tags?'<div class="pro-skills">'+tags+'</div>':'')+'<div class="pro-actions"><button type="button" class="btn-action btn-secondary" data-open="'+escHtml(u.id)+'">Ver perfil</button><button type="button" class="btn-action btn-primary '+(u.is_following?'following':'')+'" data-follow="'+escHtml(u.id)+'" data-following="'+(u.is_following?'1':'0')+'">'+(u.is_following?'A seguir ✓':'Seguir')+'</button></div></article>'}).join('');
  }
  document.querySelector('.icon-btn')?.addEventListener('click',()=>emit('close'));
  document.querySelector('.lang-select')?.addEventListener('change',e=>emit('language-change',{lang:e.target.value}));

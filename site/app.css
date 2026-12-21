@@ -1407,3 +1407,8 @@ input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus,
 
 /* Feed: os posts ficam separados só por uma linha cinza fina (sem cartões com borda nem cantos redondos) */
 #feed .post-card{width:auto;background:var(--card);border:0;border-radius:0;box-shadow:none;margin:0;padding:1.1rem 1rem 1.15rem;border-bottom:1px solid #e2e5e9;animation:none}
+
+/* Listas em linha: anúncios, propostas, contratos e candidatos (sem cartão, só uma linha cinza fina) */
+#feed .wk{background:var(--card);border:0;border-radius:0;margin:0;padding:1.05rem 1rem 1.1rem;border-bottom:1px solid #e2e5e9}
+.jobs-list{gap:0;padding:0 0 1.6rem;background:var(--card)}
+.jobs-list .job-card{border:0;border-radius:0;border-bottom:1px solid #e2e5e9;padding:1rem}
