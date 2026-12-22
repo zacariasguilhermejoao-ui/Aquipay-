@@ -7,6 +7,9 @@
       "namespace": "android_app",
       "package_name": "com.aquipay.isabstudio",
       "sha256_cert_fingerprints": [
+        "19:41:36:D3:AF:56:40:04:C4:B2:0F:4B:A7:1A:2A:31:DA:66:56:94:49:71:6B:90:DA:C4:F7:7E:29:D7:5F:3E",
+        "E6:F3:F9:62:67:E5:E1:F4:91:C0:78:66:BD:90:71:8F:36:88:A4:9E:4A:FE:16:2C:1D:84:0E:0A:C6:BD:97:90",
+        "A7:77:BA:65:3C:FC:49:6E:2C:78:6B:7E:0B:C3:88:F4:AA:D9:B5:3F:FB:FA:99:D3:11:33:F6:03:6D:B9:31:FD",
         "1E:28:46:C0:CE:FC:9A:1C:75:94:3F:A3:15:56:F8:B8:7F:C2:DC:E5:1F:6F:84:A7:96:16:94:70:DC:D3:31:B6"
       ]
     }
