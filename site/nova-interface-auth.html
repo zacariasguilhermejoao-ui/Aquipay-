@@ -487,6 +487,7 @@
       color: var(--aq-text-secondary);
     }
       .aq-btn-facebook{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:0;cursor:pointer}
+    .aq-btn-google.aq-gis{background:transparent;height:40px;display:flex;justify-content:center}
     .aq-btn-facebook.aq-web{height:40px;border:1px solid #dadce0;border-radius:999px;font-size:14px}
   </style>
 <style id="aq-no-select">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none}</style>
@@ -1159,9 +1160,10 @@
           if (!window.google?.accounts?.id) return;
           const clientId = "970904129691-o9kue5rrcrlotldqmmg219ngh53c9u4u.apps.googleusercontent.com";
           google.accounts.id.initialize({ client_id: clientId, auto_select: false, callback: response => sendGoogleCredential(document.getElementById("viewRegister").hidden ? "login" : "register", response) });
-          const options = { type: "standard", theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: Math.min(login.clientWidth || 320, 400) };
+          const options = { type: "standard", theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "center", locale: (document.documentElement.lang === "pt" ? "pt-PT" : document.documentElement.lang), width: Math.min(login.clientWidth || 320, 400) };
           login.replaceChildren();
           register.replaceChildren();
+          login.classList.add("aq-gis"); register.classList.add("aq-gis");
           google.accounts.id.renderButton(login, options);
           login.dataset.gisReady = "1";
           const registerOptions = { ...options, width: Math.min(register.clientWidth || 320, 400) };
@@ -1172,7 +1174,7 @@
         let script = document.querySelector('script[data-atpay-gis]');
         if (!script) {
           script = document.createElement("script");
-          script.src = "https://accounts.google.com/gsi/client";
+          script.src = "https://accounts.google.com/gsi/client?hl=" + (document.documentElement.lang || "pt-PT");
           script.async = true; script.defer = true; script.dataset.atpayGis = "1";
           script.onload = render;
           script.onerror = () => {
@@ -1288,5 +1290,19 @@
     })();
   </script>
 <script>(function(){function ping(){parent.postMessage({source:'atpay-frame',type:'rendered'},location.origin)}addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.source==='atpay-app')requestAnimationFrame(function(){requestAnimationFrame(ping)})})})();</script>
+<script src="i18n.js"></script>
+<script>
+  // Idioma do ecrã de entrada: o mesmo da app.
+  i18nApply(document.body);
+  document.querySelectorAll(".aq-lang-select").forEach((sel) => {
+    sel.value = LANG;
+    sel.addEventListener("change", () => {
+      setLang(sel.value);
+      try { sessionStorage.setItem("aq_view", document.querySelector("#viewRegister:not([hidden])") ? "viewRegister" : "viewLogin"); } catch {}
+      setTimeout(() => location.reload(), 60);
+    });
+  });
+  try { const view = sessionStorage.getItem("aq_view"); if (view) { sessionStorage.removeItem("aq_view"); window.AquipayAuthUI.showView(view); } } catch {}
+</script>
 </body>
 </html>
