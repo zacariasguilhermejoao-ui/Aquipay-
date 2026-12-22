@@ -10,6 +10,8 @@ const GOOGLE_LOCALES = { pt: 'pt-PT', en: 'en', fr: 'fr', zh: 'zh-CN' };
 let LANG = 'pt';
 
 const DICT = [
+  ['Continuar com o Facebook', 'Continue with Facebook', 'Continuer avec Facebook', '使用 Facebook 继续'],
+  ['Cancelaste a entrada com o Facebook.', 'You cancelled Facebook sign-in.', 'Connexion Facebook annulée.', '你已取消 Facebook 登录。'],
   ['Top da semana', 'Top of the week', 'Top de la semaine', '本周榜单'],
   ['Abrir o Top da semana', 'Open top of the week', 'Ouvrir le top de la semaine', '打开本周榜单'],
   ['Propostas', 'Proposals', 'Propositions', '报价'],
