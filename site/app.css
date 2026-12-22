@@ -1430,3 +1430,7 @@ input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus,
 .pp-fact.pp-rate{background:transparent;box-shadow:none}
 .pp-fact.pp-rate small{color:#6b7280}
 .pp-fact.pp-rate b{color:#0160FC}
+
+/* Notificação de mensagem: foto de quem escreveu em vez do ícone */
+.ntf-ic.ntf-av{width:2.9rem;height:2.9rem;overflow:hidden;background:#e4e6eb}
+.ntf-av img{display:block;width:100%;height:100%;object-fit:cover}

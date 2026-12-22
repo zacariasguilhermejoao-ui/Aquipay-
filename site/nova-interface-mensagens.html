@@ -743,7 +743,6 @@
 
         <div class="aq-chat-peer" id="aqChatPeerHeader" role="button" tabindex="0">
           <div class="aq-avatar aq-avatar-sm" id="aqChatPeerAvatar">
-            <span id="aqChatPeerInitials"></span>
             <span class="aq-online-dot" id="aqChatPeerOnlineDot" hidden></span>
           </div>
           <div class="aq-chat-peer-info">
@@ -821,12 +820,6 @@
         }, ms));
       });
       const sendBtn = document.getElementById('btnSendMessage');
-
-      function getInitials(name) {
-        if (!name) return '?';
-        const parts = String(name).trim().split(/\s+/);
-        return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
-      }
 
       function escapeHtml(str) {
         return String(str || '')
