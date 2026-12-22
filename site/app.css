@@ -1434,3 +1434,12 @@ input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus,
 /* Notificação de mensagem: foto de quem escreveu em vez do ícone */
 .ntf-ic.ntf-av{width:2.9rem;height:2.9rem;overflow:hidden;background:#e4e6eb}
 .ntf-av img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* Várias fotos: grelha como no Facebook (2 lado a lado, 3 com uma grande, 4 em quadrado, +N quando há mais) */
+.post-gallery.pg-grid .ph{display:grid!important;gap:2px!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important;overflow:hidden!important;border-radius:0!important;scroll-snap-type:none!important;justify-content:stretch!important;align-items:stretch!important}
+.post-gallery.pg-2 .ph{grid-template-columns:1fr 1fr!important;grid-template-rows:none!important;aspect-ratio:4/3!important}
+.post-gallery.pg-3 .ph,.post-gallery.pg-4 .ph{grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important;aspect-ratio:1/1!important}
+.post-gallery.pg-grid .post-photo{position:relative;display:block!important;flex:none!important;width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;background:#e9ebee!important;border-radius:0!important;overflow:hidden!important}
+.post-gallery.pg-3 .post-photo:first-child{grid-row:1/3!important}
+.post-gallery.pg-grid .post-photo img{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;object-fit:cover!important;border-radius:0!important;margin:0!important}
+.post-gallery.pg-grid .pg-more{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-size:2rem;font-weight:600}
