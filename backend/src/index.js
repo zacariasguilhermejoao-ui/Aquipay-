@@ -1,3 +1,4 @@
+import { topSemana } from './top-semana.js';
 import { handleOAuthRequest } from "./oauth.js";
 import { handleAquiPayMcp } from "./mcp.js";
 import { handleGooglePlayBilling } from "./google-play-billing.js";
@@ -520,6 +521,7 @@ const avatarPublic=p.match(/^\/api\/avatars\/([\w-]+)$/);if(avatarPublic&&m==='G
   return room.fetch(new Request(target,req));
  }
  const me=await current(req,env);if(!me)return err('Sessão inválida ou expirada.',401);
+if(p==='/api/top-semana'&&m==='GET')return out(await topSemana(env,me.id));
 const auctionResponse=await handleAuctionRequest(req,env,me);if(auctionResponse)return auctionResponse;
 if(p==='/api/terms/status'&&m==='GET'){
  const row=await env.DB.prepare("SELECT 1 accepted FROM terms_acceptances WHERE user_id=? AND document_key='terms' AND document_version=? LIMIT 1").bind(me.id,TERMS_VERSION).first();
