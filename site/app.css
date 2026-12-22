@@ -1443,3 +1443,17 @@ input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus,
 .post-gallery.pg-3 .post-photo:first-child{grid-row:1/3!important}
 .post-gallery.pg-grid .post-photo img{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;object-fit:cover!important;border-radius:0!important;margin:0!important}
 .post-gallery.pg-grid .pg-more{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-size:2rem;font-weight:600}
+
+/* Top da semana: lista sem cartões */
+.home-offer-row{gap:6px}.home-offer-row .offer-fab{padding-inline:2px!important;gap:5px!important;min-width:0}.home-offer-row .offer-txt{font-size:13px!important;white-space:nowrap}
+.main.top-page{background:#fff;padding-inline:0!important}
+.top-page>.top{padding-inline:1rem}
+.top-page .seg{margin-inline:1rem}
+.top-row{display:flex;align-items:center;gap:.75rem;width:100%;padding:.85rem 1rem;border:0;border-bottom:1px solid #e2e5e9;background:transparent;color:var(--tx);font-family:var(--ff);text-align:left;cursor:pointer}
+.top-pos{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;font:700 .85rem var(--ff);background:#eef1f5;color:#5b6470}
+.top-pos.p1{background:#f2b705;color:#fff}.top-pos.p2{background:#9aa4b2;color:#fff}.top-pos.p3{background:#c57a3c;color:#fff}
+.top-face{flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover}
+.top-who{flex:1;min-width:0}.top-who b,.top-count b{display:block}.top-who small,.top-count small{color:#6b7280}
+.top-count{text-align:right}.top-count b{color:#0160fc;font-size:1.15rem}
+.top-note{text-align:center;color:#6b7280;font-size:.88rem;margin:.8rem 1rem}
+.top-prev{font-size:.95rem;margin:1.4rem 1rem .3rem}

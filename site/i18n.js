@@ -10,6 +10,15 @@ const GOOGLE_LOCALES = { pt: 'pt-PT', en: 'en', fr: 'fr', zh: 'zh-CN' };
 let LANG = 'pt';
 
 const DICT = [
+  ['Top da semana', 'Top of the week', 'Top de la semaine', '本周榜单'],
+  ['Abrir o Top da semana', 'Open top of the week', 'Ouvrir le top de la semaine', '打开本周榜单'],
+  ['Propostas', 'Proposals', 'Propositions', '报价'],
+  ['propostas', 'proposals', 'propositions', '个报价'],
+  ['Negócios', 'Deals', 'Affaires', '交易'],
+  ['negócios', 'deals', 'affaires', '笔交易'],
+  ['Volume', 'Volume', 'Volume', '交易额'],
+  ['Vencedor da semana passada', 'Last week’s winner', 'Gagnant de la semaine dernière', '上周冠军'],
+  ['Ainda não há ninguém neste top esta semana.', 'No one is on this list yet this week.', 'Personne dans ce classement cette semaine.', '本周榜单暂无人员。'],
   ['Abrir conversa', 'Open chat', 'Ouvrir la discussion', '打开对话'],
   ['Em negociação', 'In negotiation', 'En négociation', '洽谈中'],
   ['Cliente', 'Client', 'Client', '客户'],
