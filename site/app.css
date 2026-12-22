@@ -1412,3 +1412,21 @@ input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus,
 #feed .wk{background:var(--card);border:0;border-radius:0;margin:0;padding:1.05rem 1rem 1.1rem;border-bottom:1px solid #e2e5e9}
 .jobs-list{gap:0;padding:0 0 1.6rem;background:var(--card)}
 .jobs-list .job-card{border:0;border-radius:0;border-bottom:1px solid #e2e5e9;padding:1rem}
+
+/* Notificações, perfil e menus em linha: sem cartões, só linhas cinza finas sobre fundo branco */
+.ntf-list{margin:0 -1rem;max-width:none;background:var(--card);border:0;border-radius:0}
+.ntf:first-child{border-top:0}
+.pf-page{padding-bottom:1.6rem;gap:0;background:var(--card)}
+.pf-hero,.pf-stats,.pf-verify,.pf-sec,.pp-hero{background:transparent;border:0;border-radius:0;box-shadow:none;border-bottom:1px solid #e6e9ed}
+.pf-hero{padding:1rem 0 1.1rem}
+.pf-stats{padding:1rem 0}
+.pf-verify{padding:1rem 0}
+.pf-sec{padding:1.1rem 0 1.15rem}
+.pp-page{background:var(--card)}
+.pp-body{gap:0}
+.pp-hero{padding:1.3rem 0 1.2rem}
+.pp-facts{gap:0 1.2rem}
+.pp-fact{padding:.85rem 0;background:transparent;border:0;border-radius:0;border-bottom:1px solid #e6e9ed}
+.pp-fact.pp-rate{background:transparent;box-shadow:none}
+.pp-fact.pp-rate small{color:#6b7280}
+.pp-fact.pp-rate b{color:#0160FC}

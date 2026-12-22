@@ -21,7 +21,7 @@
        ========================================================================== */
 
     :root {
-      --bg-app: #F5F7FA;
+      --bg-app: #FFFFFF;
       --bg-surface: #FFFFFF;
       --bg-subtle: #EEF2F6;
       --bg-accent-soft: #EBF2FF;
@@ -128,10 +128,10 @@
        ========================================================================== */
     .screen-body {
       flex: 1;
-      padding: 16px 16px calc(env(safe-area-inset-bottom, 16px) + 28px);
+      padding: 0 0 calc(env(safe-area-inset-bottom, 16px) + 28px);
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 0;
     }
 
     /* ==========================================================================
@@ -139,13 +139,14 @@
        ========================================================================== */
     .profile-hero-card {
       background-color: var(--bg-surface);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      padding: 14px 16px;
+      border: 0;
+      border-bottom: 1px solid var(--border-light);
+      border-radius: 0;
+      padding: 16px;
       display: flex;
       align-items: center;
       gap: 14px;
-      box-shadow: var(--shadow-card);
+      box-shadow: none;
       cursor: pointer;
       text-align: left;
       width: 100%;
@@ -227,7 +228,7 @@
     .menu-section {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 0;
     }
 
     .section-label {
@@ -236,15 +237,15 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
-      padding: 0 4px;
+      padding: 20px 16px 8px;
     }
 
     .menu-group {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg);
+      background-color: transparent;
+      border: 0;
+      border-radius: 0;
       overflow: hidden;
-      box-shadow: var(--shadow-card);
+      box-shadow: none;
     }
 
     .menu-item {
@@ -252,10 +253,10 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 13px 14px;
+      padding: 13px 16px;
       background-color: var(--bg-surface);
       border: none;
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid #EDF0F4;
       color: var(--text-primary);
       font-family: inherit;
       font-size: 15px;
