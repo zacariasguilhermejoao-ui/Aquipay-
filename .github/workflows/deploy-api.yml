@@ -31,6 +31,7 @@ jobs:
           node --input-type=module --check < backend/src/index.js
           node --input-type=module --check < backend/src/auctions.js
           node --input-type=module --check < backend/src/top-semana.js
+          node --input-type=module --check < backend/src/facebook.js
           node --input-type=module --check < backend/src/mcp.js
           node --input-type=module --check < backend/src/oauth.js
           node --check site/app.js
