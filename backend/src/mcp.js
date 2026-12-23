@@ -275,7 +275,7 @@ async function callTool(name,args,env,user) {
     const id=crypto.randomUUID();
     let inserted;
     if(plus) inserted=await env.DB.prepare("INSERT INTO listings(id,owner_id,kind,title,description,price_minor,currency,city,country) VALUES(?,?,?,?,?,?,?,?,?) RETURNING id").bind(id,user.id,kind,title,description,price,currency,city,country).first();
-    else inserted=await env.DB.prepare("INSERT INTO listings(id,owner_id,kind,title,description,price_minor,currency,city,country) SELECT ?,?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM listings WHERE owner_id=? AND created_at>=?)<"+FREE_LIMITS.listingsPerMonth+" RETURNING id").bind(id,user.id,kind,title,description,price,currency,city,country,user.id,monthStart).first();
+    else inserted=await env.DB.prepare("INSERT INTO listings(id,owner_id,kind,title,description,price_minor,currency,city,country) SELECT ?,?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM monthly_posts WHERE owner_id=? AND created_at>=?)<"+FREE_LIMITS.listingsPerMonth+" RETURNING id").bind(id,user.id,kind,title,description,price,currency,city,country,user.id,monthStart).first();
     if(!inserted)throw new Error(`Atingiste os ${FREE_LIMITS.listingsPerMonth} anúncios gratuitos deste mês. Ativa o Plus para publicar sem limite.`);
     return {ok:true,listingId:id,status:"active",plusActive:!!plus,message:"Anúncio publicado com sucesso."};
   }
