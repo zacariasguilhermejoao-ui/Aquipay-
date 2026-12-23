@@ -10,6 +10,19 @@ const GOOGLE_LOCALES = { pt: 'pt-PT', en: 'en', fr: 'fr', zh: 'zh-CN' };
 let LANG = 'pt';
 
 const DICT = [
+  ['Anúncio', 'Listing', 'Annonce', '信息'],
+  ['Detalhes', 'Details', 'Détails', '详情'],
+  ['Sobre quem publicou', 'About the poster', 'À propos de l’auteur', '发布者信息'],
+  ['Ver perfil ›', 'View profile ›', 'Voir le profil ›', '查看主页 ›'],
+  ['Enviar proposta', 'Send proposal', 'Envoyer une proposition', '发送报价'],
+  ['Orçamento', 'Budget', 'Budget', '预算'],
+  ['Modalidade', 'Work mode', 'Mode', '工作方式'],
+  ['Negócios concluídos', 'Completed deals', 'Affaires conclues', '已完成交易'],
+  ['Membro desde', 'Member since', 'Membre depuis', '注册时间'],
+  ['Identidade', 'Identity', 'Identité', '身份'],
+  ['Verificada', 'Verified', 'Vérifiée', '已认证'],
+  ['Requisitos (opcional)', 'Requirements (optional)', 'Exigences (facultatif)', '要求（选填）'],
+  ['Competências (opcional)', 'Skills (optional)', 'Compétences (facultatif)', '技能（选填）'],
   ['O meu QR', 'My QR', 'Mon QR', '我的二维码'],
   ['Aponta a câmara para ver o meu perfil', 'Point your camera to see my profile', 'Vise avec la caméra pour voir mon profil', '用相机扫描即可查看我的主页'],
   ['Guardar imagem', 'Save image', 'Enregistrer l’image', '保存图片'],

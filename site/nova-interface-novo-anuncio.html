@@ -659,6 +659,14 @@
           ></textarea>
         </div>
 
+        <div class="field-group pd-extra">
+          <label class="field-label" for="extraRequirements">Requisitos (opcional)</label>
+          <textarea id="extraRequirements" class="native-textarea" placeholder="Um por linha" maxlength="2000"></textarea>
+        </div>
+<div class="field-group pd-extra">
+          <label class="field-label" for="extraSkills">Competências (opcional)</label>
+          <textarea id="extraSkills" class="native-textarea" placeholder="Separadas por vírgulas" maxlength="2000"></textarea>
+        </div>
         <div class="field-group">
           <span class="field-label">Fotos (opcional)</span>
           <input
@@ -941,7 +949,7 @@
           province: selectProvincia.value,
           city: document.getElementById("inputCidadeAnuncio").value.trim(),
           description: document.getElementById("textareaDescricaoAnuncio").value.trim(),
-          jobDetails: document.getElementById("selectTipoAnuncio").value==="job" ? { intent:document.getElementById("jobIntent").value||null, skills:document.getElementById("jobSkills").value.trim(), requirements:document.getElementById("jobRequirements").value.trim(), responsibilities:document.getElementById("jobResponsibilities").value.trim(), salaryType:document.getElementById("jobSalaryType").value, salaryMin:document.getElementById("jobSalaryMin").value||null, salaryMax:document.getElementById("jobSalaryMax").value||null, salaryPeriod:document.getElementById("jobSalaryPeriod").value, contractType:document.getElementById("jobContract").value, schedule:document.getElementById("jobSchedule").value.trim(), applicationDeadline:document.getElementById("jobDeadline").value||null } : null,
+          jobDetails: document.getElementById("selectTipoAnuncio").value!=="job" ? { requirements:document.getElementById("extraRequirements").value.trim(), skills:document.getElementById("extraSkills").value.trim() } : document.getElementById("selectTipoAnuncio").value==="job" ? { intent:document.getElementById("jobIntent").value||null, skills:document.getElementById("jobSkills").value.trim(), requirements:document.getElementById("jobRequirements").value.trim(), responsibilities:document.getElementById("jobResponsibilities").value.trim(), salaryType:document.getElementById("jobSalaryType").value, salaryMin:document.getElementById("jobSalaryMin").value||null, salaryMax:document.getElementById("jobSalaryMax").value||null, salaryPeriod:document.getElementById("jobSalaryPeriod").value, contractType:document.getElementById("jobContract").value, schedule:document.getElementById("jobSchedule").value.trim(), applicationDeadline:document.getElementById("jobDeadline").value||null } : null,
           photos: [...selectedFiles],
           turnstileToken
         };
@@ -1027,6 +1035,7 @@
   window.addEventListener("message",function(e){if(e.origin!==location.origin||!e.data||e.data.source!=="atpay-app"||e.data.type!=="render-data")return;var n=e.data.data&&e.data.data.profileSkillsCount;if(typeof n==="number"){window.__skillsCount=n;check()}});
   window.addEventListener("submit",function(e){if(box.hidden||ack)return;e.preventDefault();e.stopImmediatePropagation();ack=true;if(pub)pub.textContent="Publicar mesmo assim";box.classList.remove("pulse");void box.offsetWidth;box.classList.add("pulse");box.scrollIntoView({behavior:"smooth",block:"center"})},true);
 })();</script>
+<script>(function(){const t=document.getElementById("selectTipoAnuncio"),f=()=>document.querySelectorAll(".pd-extra").forEach(e=>e.hidden=t.value==="job");t.addEventListener("change",f);f();setInterval(f,800)})();</script>
 <script>(function(){const events=["aquipay:listing-country-change","aquipay:listing-create-close","aquipay:open-plans","aquipay:listing-submit","aquipay:open-profile-skills","aquipay:add-profile-skills"];events.forEach(name=>window.addEventListener(name,e=>parent.postMessage({source:'atpay-model',event:name,detail:e.detail||{}},location.origin)));window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.source!=='atpay-app')return;const d=e.data;if(d.type==='render-data'&&typeof window.renderNovoAnuncio==='function')window.renderNovoAnuncio(d.data);})})();</script>
 <script>(function(){function ping(){parent.postMessage({source:'atpay-frame',type:'rendered'},location.origin)}addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.source==='atpay-app')requestAnimationFrame(function(){requestAnimationFrame(ping)})})})();</script>
 </body>
