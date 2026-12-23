@@ -10,6 +10,10 @@ const GOOGLE_LOCALES = { pt: 'pt-PT', en: 'en', fr: 'fr', zh: 'zh-CN' };
 let LANG = 'pt';
 
 const DICT = [
+  ['O meu QR', 'My QR', 'Mon QR', '我的二维码'],
+  ['Aponta a câmara para ver o meu perfil', 'Point your camera to see my profile', 'Vise avec la caméra pour voir mon profil', '用相机扫描即可查看我的主页'],
+  ['Guardar imagem', 'Save image', 'Enregistrer l’image', '保存图片'],
+  ['Para guardar a imagem, tira uma captura de ecrã.', 'To save the image, take a screenshot.', 'Pour enregistrer l’image, fais une capture d’écran.', '如需保存图片，请截屏。'],
   ['Política de Conteúdo', 'Content Policy', 'Politique de contenu', '内容政策'],
   [', a', ', the', ', la', '、'],
   ['Ao continuar, aceitas os', 'By continuing, you accept the', 'En continuant, tu acceptes les', '继续即表示你接受'],

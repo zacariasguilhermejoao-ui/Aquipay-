@@ -1457,3 +1457,11 @@ input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus,
 .top-count{text-align:right}.top-count b{color:#0160fc;font-size:1.15rem}
 .top-note{text-align:center;color:#6b7280;font-size:.88rem;margin:.8rem 1rem}
 .top-prev{font-size:.95rem;margin:1.4rem 1rem .3rem}
+
+/* O meu QR */
+.pf-actions{display:flex;gap:4px;justify-self:end}
+.main.qr-page{background:#fff;padding-inline:0!important}.qr-page>.top{padding-inline:1rem}
+.qr-body{text-align:center;padding:1rem 1.5rem}.qr-body h3{margin:.6rem 0 .1rem}.qr-body p{margin:.4rem 0;color:#6b7280;font-size:.92rem}
+.qr-body>.av{margin-inline:auto}.qr-code{max-width:310px;margin:.6rem auto}
+.qr-body .btn.qr-main,.qr-body .btn.qr-alt{width:100%;margin-top:.7rem;box-shadow:none}
+.qr-body .btn.qr-main{background:#0160fc;border-color:#0160fc;color:#fff}.qr-body .btn.qr-alt{background:#eef1f5;border-color:#eef1f5;color:#0f172a}
