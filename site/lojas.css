@@ -1,0 +1,17 @@
+#lojas{position:fixed;inset:0;z-index:60;overflow-y:auto;background:var(--card);color:var(--tx);font-family:var(--ff);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#lojas button,#lojas input,#lojas select,#lojas textarea{font:inherit;color:inherit}
+#lojas button{background:none;border:0;cursor:pointer}
+.lj-h{display:flex;gap:12px;align-items:center;padding:14px 16px;font-weight:700}.lj-h span{flex:1}.lj-x{font-size:26px}
+#lojas .lj-link{color:#0160FC;font-weight:600}
+.lj-in{display:block;width:100%;box-sizing:border-box;padding:12px;border:.5px solid var(--hair-line);border-radius:10px;background:var(--card)}
+.lj-pad{padding:0 16px 12px}.lj-pad label{display:block;margin-top:12px;font-size:.85rem;color:var(--mu)}
+.lj-tabs{display:flex;border-bottom:1px solid var(--in);margin-bottom:12px}#lojas .lj-tabs button{flex:1;padding:10px;color:var(--mu)}#lojas .lj-tabs .on{color:#0160FC;border-bottom:2px solid #0160FC}
+.lj-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;padding:0 16px 24px}.lj-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+#lojas .lj-grid button{text-align:left;padding:0}.lj-grid b,.lj-grid small{display:block}
+#lojas small{color:var(--mu)}
+#lojas .lj-row{display:flex;gap:12px;align-items:center;width:100%;padding:12px 16px;text-align:left;border-bottom:1px solid var(--in)}.lj-row img,.lj-av{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.lj-cover{height:120px;background:var(--in);object-fit:cover;width:100%;display:block}
+.lj-btns{display:flex;gap:8px;padding:12px 16px}#lojas .lj-btn{flex:1;width:100%;padding:12px;border-radius:10px;background:#0160FC;color:#fff;font-weight:600}
+.lj-empty{text-align:center;color:var(--mu);padding:40px 16px}.lj-big{width:100%;max-height:60vh;object-fit:contain}
+[data-lojas]{position:relative}
+#lojas .lj-flag{color:#c62828;font-size:.85rem;font-weight:600}
