@@ -32,6 +32,9 @@ jobs:
           node --input-type=module --check < backend/src/auctions.js
           node --input-type=module --check < backend/src/top-semana.js
           node --input-type=module --check < backend/src/facebook.js
+          node --input-type=module --check < backend/src/stores.js
+          node --input-type=module --check < backend/src/mcp.js
+          node --check backend/scripts/0029-stores.mjs
           node --input-type=module --check < backend/src/mcp.js
           node --input-type=module --check < backend/src/oauth.js
           node --check site/app.js
@@ -51,6 +54,12 @@ jobs:
           else
             node backend/scripts/0028-accounts-jobs.mjs production
           fi
+
+      - name: Create store tables in production
+        if: github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_D1_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_API_TOKEN }}
+        run: node backend/scripts/0029-stores.mjs
 
       - name: Deploy AquiPay API Worker
         if: github.event_name != 'pull_request'
