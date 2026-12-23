@@ -1,4 +1,4 @@
-# Production deployment requested 2026-12-10; auction regression checks run before production deployment.
+# Production deployment requested 2026-12-23; publish Facebook sign-in and weekly top.
 name: Deploy AquiPay API to Cloudflare
 
 on:
