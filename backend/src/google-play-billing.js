@@ -16,7 +16,7 @@ async function accessToken(env){
  const d=await r.json().catch(()=>({}));if(!r.ok||!d.access_token)return null;
  cachedAccessToken=d.access_token;cachedUntil=Date.now()+Number(d.expires_in||3600)*1000;return cachedAccessToken;
 }
-async function googleRequest(env,path,method="GET",body){
+export async function googleRequest(env,path,method="GET",body){
  const token=await accessToken(env);if(!token)throw new Error("google_play_not_configured");
  const r=await fetch("https://androidpublisher.googleapis.com/androidpublisher/v3/applications/"+encodeURIComponent(env.GOOGLE_PLAY_PACKAGE_NAME||"com.aquipay.isabstudio")+path,{method,headers:{authorization:"Bearer "+token,"content-type":"application/json"},...(body===undefined?{}:{body:JSON.stringify(body)})});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error("google_play_api_"+r.status);return d;
@@ -35,7 +35,7 @@ function coinCatalog(env){
   return configured&&typeof configured==="object"?{...defaults,...configured}:defaults;
  }catch{return defaults}
 }
-export async function handleGooglePlayBilling(req,env,me){
+export async function handleGooglePlayBilling(req,env,me,onValid){
  if(req.method!=="POST")return response({error:"Método não permitido."},405);
  if(!env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON)return response({error:"Validação Google Play ainda não configurada no servidor."},503);
  let b;try{b=await req.json()}catch{return response({error:"Pedido inválido."},400)}
@@ -67,6 +67,7 @@ export async function handleGooglePlayBilling(req,env,me){
    }
   }
   try{await googleRequest(env,"/purchases/products/"+encodeURIComponent(productId)+"/tokens/"+encodeURIComponent(purchaseToken)+":consume","POST");await env.DB.prepare("UPDATE google_play_purchases SET acknowledged=1,updated_at=? WHERE purchase_token_hash=?").bind(now,tokenHash).run()}catch(e){console.error("Google Play consume pending",e.message)}
+  await onValid?.({kind:'coins',productId,purchase});
   const wallet=await env.DB.prepare("SELECT available_coins FROM wallets WHERE user_id=?").bind(me.id).first();
   return response({ok:true,credited,coins:Number(wallet?.available_coins||0),message:credited?"Moedas creditadas.":"Esta compra já tinha sido processada."});
  }
@@ -94,5 +95,6 @@ export async function handleGooglePlayBilling(req,env,me){
  if(sub.acknowledgementState!=="ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED"){
   try{await googleRequest(env,"/purchases/subscriptions/"+encodeURIComponent(productId)+"/tokens/"+encodeURIComponent(purchaseToken)+":acknowledge","POST",{});await env.DB.prepare("UPDATE google_play_purchases SET acknowledged=1,updated_at=? WHERE purchase_token_hash=?").bind(now,tokenHash).run()}catch(e){console.error("Google Play subscription acknowledge pending",e.message)}
  }
+ await onValid?.({kind:'subs',productId,token:purchaseToken,sub,line});
  return response({ok:true,plusActive:true,expiresAt});
 }
