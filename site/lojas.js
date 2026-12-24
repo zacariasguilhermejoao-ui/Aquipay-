@@ -1,5 +1,5 @@
 (()=>{
-const ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#9aa1a9" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 9l2-5h14l2 5a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0zM10 20v-5h4v5"/></svg>';
+const ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="#5f6673" aria-hidden="true"><path d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></svg>';
 let count=0,tab='products',mine=null,last=0,box=null,current=null;
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const src=(t,id)=>CFG.apiBase+'/api/store-media/'+t+'/'+id;
