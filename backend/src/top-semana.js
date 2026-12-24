@@ -8,8 +8,9 @@ export function weekStart(now=Date.now()){
 }
 
 // Quem vende ou trabalha: no emprego é quem se candidatou; em produto/serviço é o dono do anúncio.
-const PROVIDER="CASE WHEN l.kind='job' THEN p.sender_id ELSE p.receiver_id END";
-const CLIENT="CASE WHEN l.kind='job' THEN p.receiver_id ELSE p.sender_id END";
+const HIRE="(l.kind='job' OR json_extract(l.job_details_json,'$.intent')='offering')";
+const PROVIDER="CASE WHEN "+HIRE+" THEN p.sender_id ELSE p.receiver_id END";
+const CLIENT="CASE WHEN "+HIRE+" THEN p.receiver_id ELSE p.sender_id END";
 const ELIGIBLE="u.status='active' AND u.deletion_requested_at IS NULL AND pr.public_profile=1 AND pr.avatar_key IS NOT NULL";
 
 function ranked(env,inner,from,to,extra=''){

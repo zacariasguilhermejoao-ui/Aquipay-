@@ -8,6 +8,7 @@ const out=(x,s=200)=>Response.json(x,{status:s}),err=(m,s=400)=>out({error:m},s)
 const db=(env,sql,...v)=>env.DB.prepare(sql).bind(...v),all=async q=>(await q.all()).results||[];
 const addMonths=(d,n)=>{const x=new Date(d);x.setUTCMonth(x.getUTCMonth()+n);return x.toISOString()};
 let ready=false;
+export async function ensureReferrals(env){return ensure(env)}
 async function ensure(env){
   if(ready)return;
   for(const sql of [
@@ -115,7 +116,7 @@ export async function handleReferrals(req,env,me){
   if(p==='/api/convites'&&m==='GET'){
     const code=await codeFor(env,me.id);
     const sums=await db(env,`SELECT ${BALANCE} balance,COALESCE((SELECT SUM(amount) FROM referral_commissions WHERE referrer_id=?1 AND status='pending'),0) pending`,me.id).first();
-    const friends=await all(db(env,"SELECT u.name,l.first_paid_at,COALESCE(SUM(CASE WHEN c.status!='reversed' THEN c.amount END),0) earned FROM referral_links l JOIN users u ON u.id=l.invitee_id LEFT JOIN referral_commissions c ON c.invitee_id=l.invitee_id WHERE l.referrer_id=? GROUP BY l.invitee_id ORDER BY l.created_at DESC LIMIT 100",me.id));
+    const friends=await all(db(env,"SELECT u.name,l.first_paid_at,COALESCE(SUM(CASE WHEN c.status!='reversed' THEN c.amount END),0) earned FROM referral_links l JOIN users u ON u.id=l.invitee_id LEFT JOIN referral_commissions c ON c.invitee_id=l.invitee_id AND c.referrer_id=l.referrer_id AND c.product_id!='hire' WHERE l.referrer_id=? GROUP BY l.invitee_id ORDER BY l.created_at DESC LIMIT 100",me.id));
     const list=await all(db(env,'SELECT * FROM referral_withdrawals WHERE user_id=? ORDER BY created_at DESC LIMIT 20',me.id));
     const invited=await db(env,'SELECT 1 x FROM referral_links WHERE invitee_id=?',me.id).first();
     return out({code,balance:sums.balance,pending:sums.pending,min:MIN,taxBps:TAX_BPS,fx:await fx(env),invited:!!invited,
@@ -166,7 +167,7 @@ export async function referralAdmin(req,env,notify){
   await ensure(env);
   const u=new URL(req.url),p=u.pathname,m=req.method;
   if(p==='/api/admin/convites'&&m==='GET'){
-    const rows=await all(env.DB.prepare("SELECT w.*,u.name,u.email,u.identity_verified_at,(SELECT COUNT(DISTINCT invitee_id) FROM referral_commissions c WHERE c.referrer_id=w.user_id) payers,(SELECT COUNT(*) FROM referral_commissions c WHERE c.referrer_id=w.user_id AND c.status='reversed') refunds FROM referral_withdrawals w JOIN users u ON u.id=w.user_id ORDER BY (w.status='review') DESC,w.created_at DESC LIMIT 100"));
+    const rows=await all(env.DB.prepare("SELECT w.*,u.name,u.email,u.identity_verified_at,(SELECT COUNT(DISTINCT invitee_id) FROM referral_commissions c WHERE c.referrer_id=w.user_id AND c.product_id!='hire') payers,(SELECT COUNT(*) FROM referral_commissions c WHERE c.referrer_id=w.user_id AND c.status='reversed') refunds FROM referral_withdrawals w JOIN users u ON u.id=w.user_id ORDER BY (w.status='review') DESC,w.created_at DESC LIMIT 100"));
     const pending=await env.DB.prepare("SELECT COUNT(*) n,COALESCE(SUM(amount),0) total FROM referral_commissions WHERE status='pending'").first();
     return out({pending,items:await Promise.all(rows.map(async w=>({...await view(env,w,true),name:w.name,email:w.email,verified:!!w.identity_verified_at,payers:w.payers,refunds:w.refunds})))});
   }
