@@ -34,6 +34,7 @@ jobs:
           node --input-type=module --check < backend/src/facebook.js
           node --input-type=module --check < backend/src/stores.js
           node --input-type=module --check < backend/src/referrals.js
+          node --input-type=module --check < backend/src/hires.js
           node --input-type=module --check < backend/src/google-play-billing.js
           node --input-type=module --check < backend/src/mcp.js
           node --check backend/scripts/0029-stores.mjs
