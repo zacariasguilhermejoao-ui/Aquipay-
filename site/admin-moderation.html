@@ -221,4 +221,5 @@ $('loginBtn').addEventListener('click',login);$('verifyBtn').addEventListener('c
 ['email','password'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')login()}));$('code').addEventListener('keydown',e=>{if(e.key==='Enter')verify()});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-action]');if(t)act(t.dataset.id,t.dataset.action);const post=e.target.closest('[data-post-remove]');if(post)removePost(post.dataset.postRemove);const a=e.target.closest('[data-appeal]');if(a)resolve(a.dataset.id,a.dataset.appeal);const r=e.target.closest('[data-report]');if(r)reportUpdate(r.dataset.id,r.dataset.report);const media=e.target.closest('[data-media-action]');if(media)decideMedia(media.dataset.id,media.dataset.mediaAction);const rule=e.target.closest('[data-rule-active]');if(rule)toggleRule(rule.dataset.id,rule.dataset.ruleActive==='1');if(e.target.closest('[data-rule-add]'))addRule();const tab=e.target.closest('[data-tab]');if(tab)selectTab(tab.dataset.tab)});
 if(token)showPanel();
-</script></body></html>
+</script><script src="convites-admin.js"></script>
+</body></html>
