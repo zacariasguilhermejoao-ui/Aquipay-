@@ -25,7 +25,7 @@ function hasWebpSignature(bytes){const b=new Uint8Array(bytes);return b.length>=
 const out=(data,status=200,extra={})=>new Response(JSON.stringify(data),{status,headers:{...H,...extra}});
 const err=(message,status=400)=>out({error:message},status);
 const COIN_COST={proposal:5,listing:10};
-const TERMS_VERSION='1.0-2026-12-10';
+const TERMS_VERSION='1.1-2026-12-24';
 async function walletBalance(env,userId){const r=await env.DB.prepare('SELECT available_coins n FROM wallets WHERE user_id=?').bind(userId).first();return Number(r?.n||0)}
 async function limitHit(env,userId,kind,status=429){const cost=COIN_COST[kind],balance=await walletBalance(env,userId),insufficient=status===402,label=kind==='proposal'?'candidaturas gratuitas de hoje':'anúncios gratuitos deste mês',free=kind==='proposal'?FREE_LIMITS.proposalsPerDay:FREE_LIMITS.listingsPerMonth;return out({error:insufficient?`Não tens moedas suficientes. Esta ação custa ${cost} moedas.`:`Atingiste as ${free} ${label}. Volta mais tarde, usa ${cost} moedas ou ativa um plano.`,code:insufficient?'insufficient_coins':'limit_reached',kind,costCoins:cost,balance},status)}
 const uid=()=>crypto.randomUUID();
@@ -541,8 +541,10 @@ if(!u.public_profile)return out({memberSince:u.created_at});
 const r=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM profile_ratings WHERE target_user_id=?1) n,(SELECT ROUND(AVG(stars),1) FROM profile_ratings WHERE target_user_id=?1) a,(SELECT COUNT(*) FROM proposals WHERE status='completed' AND (sender_id=?1 OR receiver_id=?1)) c").bind(rm[1]).first();
 let job='';try{const x=JSON.parse(u.professions_json||'[]')[0];job=typeof x==='string'?x:x?.name||''}catch{}
 return out({memberSince:u.created_at,city:u.city||'',profession:job,verified:!!u.identity_verified_at,ratingCount:r.n,ratingAvg:r.a||0,completed:r.c});}}
+if(p==='/api/convites'||p.startsWith('/api/convites/')){if(m==='POST'&&!await env.DB.prepare("SELECT 1 x FROM terms_acceptances WHERE user_id=? AND document_key='terms' AND document_version=? LIMIT 1").bind(me.id,TERMS_VERSION).first())return err('Aceita os Termos atualizados para continuar.',403);}
 if(p==='/api/convites'||p.startsWith('/api/convites/'))return handleReferrals(req,env,me);
 if(p==='/api/admin/convites'||p.startsWith('/api/admin/convites/')){if(!isAdmin)return err('Acesso reservado à administração.',403);return referralAdmin(req,env,async(userId,title,text)=>{try{await env.DB.prepare('INSERT INTO notifications(id,user_id,kind,title,body,data_json,created_at) VALUES(?,?,?,?,?,?,?)').bind(uid(),userId,'referral',title,text,'{}',new Date().toISOString()).run()}catch(e){console.error('referral notify',e.message)}})}
+if(p==='/api/contratacoes'||p.startsWith('/api/contratacoes/')){if(m==='POST'&&!await env.DB.prepare("SELECT 1 x FROM terms_acceptances WHERE user_id=? AND document_key='terms' AND document_version=? LIMIT 1").bind(me.id,TERMS_VERSION).first())return err('Aceita os Termos atualizados para continuar.',403);}
 if(p==='/api/contratacoes'||p.startsWith('/api/contratacoes/'))return handleHires(req,env,me,async(userId,title,text)=>{try{await env.DB.prepare('INSERT INTO notifications(id,user_id,kind,title,body,data_json,created_at) VALUES(?,?,?,?,?,?,?)').bind(uid(),userId,'hire',title,text,'{}',new Date().toISOString()).run();await pushTo(env,userId,'hire',title,text)}catch(e){console.error('hire notify',e.message)}});
 if(p==='/api/admin/premios/fundo'&&m==='POST'){if(!isAdmin)return err('Acesso reservado à administração.',403);return setFund(req,env)}
 if(p==='/api/top-semana'&&m==='GET')return out(await topSemana(env,me.id));
