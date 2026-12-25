@@ -1493,3 +1493,5 @@ input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus,
 .main-tabs .tab .notification-badge.badge{min-width:1.05rem;height:1.05rem;padding:0 .25rem}
 .main-tabs .tab{padding-inline:0!important;gap:.2rem!important}
 .main-tabs{padding-inline:.6rem!important;gap:.15rem!important}
+
+.cv-link-btn{border:0;background:none;padding:.2rem 0 .6rem;color:#0160FC;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}

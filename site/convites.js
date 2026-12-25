@@ -43,11 +43,23 @@ ${sec('Estado',`<ol class="cv-steps">${step('Pedido enviado',date(w.createdAt,1)
 ${sec('Detalhes',kv('Referência',w.reference)+kv('Método',w.method==='mcx'?'Multicaixa Express':'IBAN')+kv('Destino',w.destination)+kv('Titular',esc(w.holder))+kv('Câmbio','1 US$ = '+w.fx.toLocaleString('pt-PT',{maximumFractionDigits:2})+' Kz')+kv('Retenção',(w.taxBps/100).toLocaleString('pt-PT')+'%')+kv('A receber',kzs(w.kz)))}
 <div class="cv-sec">${w.status==='paid'?`<button class="btn cv-main" data-cv="proof">Ver comprovativo</button><button class="btn cv-alt" data-cv="receipt">Partilhar comprovativo</button>`:''}${w.status==='review'?'<button class="btn cv-alt" data-cv="cancel">Cancelar pedido</button>':''}<button class="btn cv-alt" data-cv="help">Preciso de ajuda</button></div>`);
 }
-views.convites=home;views.levantar=form;views.levantamento=detail;
-const mine=()=>['convites','levantar','levantamento'].includes(S.v);
+const dl=d=>`<button class="cv-link-btn" data-cv="download" data-id="${d}">Baixar comprovativo</button>`;
+let more=true;
+function wallet(){
+  if(!data)return page('Carteira',error?'<div class="cv-sec"><button class="btn" data-cv="reload">Tentar novamente</button></div>':'<p class="cv-sec" role="status">A carregar</p>');
+  const open=data.withdrawals.find(w=>w.status==='review');
+  const line=(a,b,c,d='')=>`<div class="cv-kv"><span><b>${a}</b><small>${b}</small>${d}</span><b>${c}</b></div>`;
+  return page('Carteira',`<section class="cv-sec cv-big"><small>Disponível para levantar</small><strong>${usd(data.balance)}</strong><b>${local(data.balance)}</b><small>Pendente: ${usd(data.pending)} · mínimo US$ 5</small>
+<button class="btn cv-main" data-cv="${open?'see':'new'}" data-id="${open?.id||''}" ${!open&&data.balance<data.min?'disabled':''}>${open?'Ver pedido em análise':'Pedir levantamento'}</button></section>
+${sec('Levantamentos',(data.withdrawals.map(w=>`<div class="cv-item"><button class="cv-kv cv-row" data-cv="see" data-id="${w.id}"><span><b>${kzs(w.kz)}</b><small>${date(w.createdAt)}</small></span><b>${STATUS[w.status]} ›</b></button>${w.status==='paid'&&w.hasProof?dl(w.id):''}</div>`).join('')||'<small>Ainda não fizeste nenhum levantamento.</small>')+(more&&data.withdrawals.length>=20?'<button class="btn cv-alt" data-cv="older">Ver mais antigos</button>':''))}
+${sec('Recompensas',(data.rewards||[]).map(r=>line(r.hire?'Prémio de contratação':'Recompensa de convite',date(r.createdAt)+' · '+(r.status==='pending'?'pendente':'disponível'),'+ '+usd(r.amount))).join('')||'<small>Ainda não tens recompensas.</small>')}`);
+}
+views.carteira=wallet;views.convites=home;views.levantar=form;views.levantamento=detail;
+const mine=()=>['carteira','convites','levantar','levantamento'].includes(S.v);
 const show=()=>{if(mine()){render();summary()}};
 async function load(){error='';try{data=await api('/api/convites');if((S.me.currency||'AOA')!=='AOA'&&!rates)rates=(await api('/api/fx')).rates}catch(e){error=e.message}show()}
 async function see(id){one=null;error='';go('levantamento');try{one=await api('/api/convites/levantamento/'+id)}catch(e){error=e.message}show()}
+A.openWallet=()=>{data=null;more=true;error='';go('carteira');load()};
 A.openConvites=()=>{data=null;error='';go('convites');load()};
 
 addEventListener('input',e=>{if(e.target.id==='cvAmount')summary()});
@@ -60,6 +72,8 @@ addEventListener('click',async e=>{
     if(act==='new'){go('levantar');return summary()}
     if(act==='method'){const keep=[val('cvAmount'),val('cvHolder')];method=b.dataset.id;render();document.getElementById('cvAmount').value=keep[0];document.getElementById('cvHolder').value=keep[1];return summary()}
     if(act==='see')return see(b.dataset.id);
+    if(act==='download'){b.disabled=true;const r=await api(`/api/convites/levantamento/${b.dataset.id}/ligacao`,{method:'POST'});location.href=r.url+'&baixar=1';b.disabled=false;return}
+    if(act==='older'){b.disabled=true;const r=await api('/api/convites/historico?antes='+encodeURIComponent(data.withdrawals.at(-1).createdAt));data.withdrawals.push(...r.withdrawals);more=r.withdrawals.length>=20;return show()}
     if(act==='copy'){await navigator.clipboard.writeText(link());return toast('Link copiado')}
     if(act==='share'){if(navigator.share)return navigator.share({title:'AquiPay',url:link()}).catch(()=>{});await navigator.clipboard.writeText(link());return toast('Link copiado')}
     if(act==='help')return toast('Fala connosco pelo Suporte e indica a referência '+one.reference);
