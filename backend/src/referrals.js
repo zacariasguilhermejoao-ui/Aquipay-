@@ -95,7 +95,7 @@ async function codeFor(env,userId){
 }
 const mask=(method,d)=>method==='mcx'?d.slice(0,3)+' ••• '+d.slice(-3):d.slice(0,4)+' •••• '+d.slice(-4);
 const view=async(env,w,full)=>{const d=await unseal(env,w.destination_enc);return {id:w.id,reference:w.reference,amount:w.amount,fx:w.fx,taxBps:w.tax_bps,kz:w.kz,method:w.method,destination:full?d:mask(w.method,d),holder:w.holder,status:w.status,createdAt:w.created_at,paidAt:w.paid_at,reason:w.reason,transferRef:w.transfer_ref,hasProof:!!w.proof_key}};
-async function proofResponse(env,w){const o=w.proof_key&&await env.MEDIA.get(w.proof_key);if(!o)return err('Comprovativo não disponível.',404);return new Response(o.body,{headers:{'content-type':w.proof_type,'content-disposition':'inline','cache-control':'private, no-store','x-content-type-options':'nosniff'}})}
+async function proofResponse(env,w,download){const o=w.proof_key&&await env.MEDIA.get(w.proof_key);if(!o)return err('Comprovativo não disponível.',404);return new Response(o.body,{headers:{'content-type':w.proof_type,'content-disposition':download?'attachment; filename="comprovativo-'+w.reference+'.'+String(w.proof_type).split('/')[1]+'"':'inline','cache-control':'private, no-store','x-content-type-options':'nosniff'}})}
 const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 // Ligações temporárias (10 min) para abrir no browser, sem sessão.
@@ -104,7 +104,7 @@ export async function referralPublic(req,env){
   const u=new URL(req.url),token=u.searchParams.get('t')||'';
   const w=token.length>30&&await db(env,'SELECT * FROM referral_withdrawals WHERE share_token=? AND share_until>?',token,iso()).first();
   if(!w)return err('A ligação expirou. Volta ao AquiPay e tenta outra vez.',404);
-  if(u.searchParams.get('tipo')!=='aquipay')return proofResponse(env,w);
+  if(u.searchParams.get('tipo')!=='aquipay')return proofResponse(env,w,u.searchParams.get('baixar')==='1');
   const v=await view(env,w,false);
   const row=(k,x)=>`<tr><td>${k}</td><th>${h(x)}</th></tr>`;
   return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comprovativo ${h(v.reference)}</title><style>body{font-family:system-ui,sans-serif;max-width:420px;margin:auto;padding:28px;text-align:center}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:9px 0;border-bottom:1px solid #eef1f5}td{color:#6b7280}th{text-align:right}h1{font-size:2.2rem;margin:.6rem 0}</style><h2 style="color:#0160fc">AquiPay</h2><p>Comprovativo de pagamento</p><h1>${v.kz.toLocaleString('pt-PT')} Kz</h1><p style="color:#15803d"><b>✓ Pago</b></p><table>${row('Para',v.holder)}${row('Método',v.method==='mcx'?'Multicaixa Express':'IBAN')}${row('Destino',v.destination)}${row('Data',new Date(v.paidAt).toLocaleString('pt-PT',{timeZone:'Africa/Luanda'}))}${row('Referência',v.reference)}</table>`,{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'",'cache-control':'private, no-store'}});
@@ -119,9 +119,15 @@ export async function handleReferrals(req,env,me){
     const friends=await all(db(env,"SELECT u.name,l.first_paid_at,COALESCE(SUM(CASE WHEN c.status!='reversed' THEN c.amount END),0) earned FROM referral_links l JOIN users u ON u.id=l.invitee_id LEFT JOIN referral_commissions c ON c.invitee_id=l.invitee_id AND c.referrer_id=l.referrer_id AND c.product_id!='hire' WHERE l.referrer_id=? GROUP BY l.invitee_id ORDER BY l.created_at DESC LIMIT 100",me.id));
     const list=await all(db(env,'SELECT * FROM referral_withdrawals WHERE user_id=? ORDER BY created_at DESC LIMIT 20',me.id));
     const invited=await db(env,'SELECT 1 x FROM referral_links WHERE invitee_id=?',me.id).first();
-    return out({code,balance:sums.balance,pending:sums.pending,min:MIN,taxBps:TAX_BPS,fx:await fx(env),invited:!!invited,
+    const rewards=await all(db(env,"SELECT product_id,amount,status,created_at FROM referral_commissions WHERE referrer_id=? AND status!='reversed' ORDER BY created_at DESC LIMIT 20",me.id));
+    return out({rewards:rewards.map(r=>({hire:r.product_id==='hire',amount:r.amount,status:r.status,createdAt:r.created_at})),code,balance:sums.balance,pending:sums.pending,min:MIN,taxBps:TAX_BPS,fx:await fx(env),invited:!!invited,
       friends:friends.map(f=>{const [a,...r]=String(f.name||'').trim().split(/\s+/);return {name:a+(r.length?' '+r.at(-1)[0]+'.':''),until:f.first_paid_at?addMonths(f.first_paid_at,3):null,earned:f.earned}}),
       withdrawals:await Promise.all(list.map(w=>view(env,w,false)))});
+  }
+  if(p==='/api/convites/historico'&&m==='GET'){
+    const before=u.searchParams.get('antes')||iso();
+    const rows=await all(db(env,'SELECT * FROM referral_withdrawals WHERE user_id=? AND created_at<? ORDER BY created_at DESC LIMIT 20',me.id,before));
+    return out({withdrawals:await Promise.all(rows.map(w=>view(env,w,false)))});
   }
   if(p==='/api/convites/aplicar'&&m==='POST'){
     const code=String((await body()).code||'').trim().toUpperCase();
