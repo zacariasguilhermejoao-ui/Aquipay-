@@ -13,7 +13,7 @@ function state(i){
 function view(){
   let body;
   if(!data)body=`<p class="cv-sec">${error?esc(error):'A carregar'}</p>`;
-  else body=`<section class="cv-sec"><p>Só contam vagas de emprego e trabalhos rápidos de quem está a contratar. Quem publicou ganha depois de os dois confirmarem.</p><small>Prémios este mês: ${data.month} de ${data.max}</small>${data.verified?'':'<small>Verifica a tua identidade no perfil para o prémio contar.</small>'}</section>`+
+  else body=`<section class="cv-sec"><p>Contrataste através do AquiPay? Confirma a contratação para receber o prémio. Aplica-se a vagas de emprego e trabalhos rápidos, após confirmação de ambas as partes.</p><small>Prémios este mês: ${data.month} de ${data.max}</small>${data.verified?'':'<small>Verifica a tua identidade no perfil para o prémio contar.</small>'}</section>`+
     (data.items.map(i=>{const done=i.owner?i.ownerAt:i.workerAt;return `<section class="cv-sec"><h3>${esc(i.title)}</h3><p>${esc(i.name)} · ${i.owner?'contratado por ti':'contratou-te'}</p><small>${!i.owner&&i.reward?(i.reward==='cancelled'?'Cancelada':'Contratação confirmada'):state(i)}</small>${i.reward?'':`${done?'':`<button class="btn cv-main" data-hr="confirmar" data-id="${i.id}">${i.owner?'Confirmo que contratei':'Confirmo que fui contratado'}</button>`}<button class="btn cv-alt" data-hr="cancelar" data-id="${i.id}">Afinal não aconteceu</button>`}</section>`}).join('')||'<p class="cv-sec">Ainda não tens contratações para confirmar.</p>')+
     '<div class="cv-sec"><button class="btn cv-alt" data-hr="saldo">Ver saldo e levantar</button></div>';
   return `<main class="main cv-page">${bar('Contratações')}${body}</main>`;

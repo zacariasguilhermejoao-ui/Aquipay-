@@ -6,7 +6,7 @@ const LEGAL_UPDATED = '10 de dezembro de 2026';
 const DOCS = {
   termos: {
     icon: 'scroll', title: 'Termos de Uso',
-    intro: 'Estes termos regulam o uso do AquiPay, uma plataforma digital pertencente e operada pela ISAB GROUP. Ao criar uma conta ou usar a aplicação, aceitas estas condições.',
+    intro: 'Estes termos regulam o uso do AquiPay, uma plataforma digital pertencente e operada pela ISAB GROUP. Ao criar uma conta ou usar a aplicação, aceitas estas condições. A ISAB GROUP, que opera o AquiPay, é explorada por ZACARIAS GUILHERME - COMÉRCIO E PRESTAÇÃO DE SERVIÇOS (SU), LDA, matrícula n.º 59226-26/261217, NIF 5003968626, com sede em Luanda, Município de Viana, bairro Luanda Sul, Alimenta Angola, rua da Nice, casa s/n.º, praça do Botomoenho, prédio Império.',
     sections: [
       ['1. O que é o AquiPay', ['O AquiPay é uma plataforma digital pertencente à ISAB GROUP, empresa responsável pela sua gestão e operação. A plataforma aproxima quem oferece trabalhos, serviços e empregos de quem procura oportunidades. O AquiPay não é empregador, agência de recrutamento nem parte nos acordos feitos entre utilizadores.']],
       ['2. Conta e elegibilidade', [['Tens de ter pelo menos 18 anos para criar uma conta.', 'As informações que forneces devem ser verdadeiras e atualizadas.', 'És responsável pela segurança da tua palavra-passe e por tudo o que acontece na tua conta.', 'Cada pessoa pode ter uma única conta.']]],
@@ -26,7 +26,7 @@ const DOCS = {
 
   privacidade: {
     icon: 'lock', title: 'Política de Privacidade',
-    intro: 'Esta política explica que dados recolhemos, para que os usamos e que direitos tens. A ISAB GROUP, responsável pela operação do AquiPay, trata os dados pessoais de acordo com a legislação aplicável em Angola, incluindo a Lei n.º 22/11, de 17 de junho, da Proteção de Dados Pessoais.',
+    intro: 'Esta política explica que dados recolhemos, para que os usamos e que direitos tens. A ISAB GROUP, responsável pela operação do AquiPay, trata os dados pessoais de acordo com a legislação aplicável em Angola, incluindo a Lei n.º 22/11, de 17 de junho, da Proteção de Dados Pessoais. A ISAB GROUP, que opera o AquiPay, é explorada por ZACARIAS GUILHERME - COMÉRCIO E PRESTAÇÃO DE SERVIÇOS (SU), LDA, matrícula n.º 59226-26/261217, NIF 5003968626, com sede em Luanda, Município de Viana, bairro Luanda Sul, Alimenta Angola, rua da Nice, casa s/n.º, praça do Botomoenho, prédio Império.',
     sections: [
       ['1. Dados que recolhemos', [['Conta: nome, e-mail e palavra-passe (guardada de forma cifrada). Se entrares com Google, recebemos o teu nome e e-mail da tua conta Google.', 'Perfil: cidade, telefone, biografia, profissões, competências, experiência, formação e portefólio, conforme preencheres.', 'Documentos e fotografias que enviares, como CV, certificados e imagens dos anúncios.', 'Atividade: anúncios, candidaturas, classificações e confirmações de pagamento.', 'Dados técnicos básicos necessários ao funcionamento e à segurança do serviço, incluindo sinais técnicos usados na verificação anti-bot Turnstile.', 'Registos de denúncias, decisões de moderação, medidas de segurança e recursos, quando existam.']]],
       ['2. Para que usamos os dados', [['Criar e gerir a tua conta e o teu perfil.', 'Mostrar anúncios e perfis a quem os procura.', 'Calcular o histórico de pagamentos e as classificações de cada perfil.', 'Enviar avisos sobre candidaturas, pagamentos e segurança da conta.', 'Prevenir fraude e abusos, e cumprir obrigações legais.']]],

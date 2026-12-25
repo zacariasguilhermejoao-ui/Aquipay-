@@ -1104,7 +1104,7 @@
             accountType: document.querySelector('input[name="accountType"]:checked')?.value || "personal",
             ageConfirmed: true,
             termsAccepted: true,
-            termsVersion: "1.0-2026-12-10",
+            termsVersion: "1.1-2026-12-24",
             turnstileToken
           }
         }));
@@ -1135,7 +1135,7 @@
             if (legalError) legalError.textContent = "Conclui a verificação de segurança antes de criar a conta.";
             return;
           }
-          detail = { ...detail, accountType: document.querySelector('input[name="accountType"]:checked')?.value || "personal", ageConfirmed: true, termsAccepted: true, termsVersion: "1.0-2026-12-10", turnstileToken };
+          detail = { ...detail, accountType: document.querySelector('input[name="accountType"]:checked')?.value || "personal", ageConfirmed: true, termsAccepted: true, termsVersion: "1.1-2026-12-24", turnstileToken };
         }
         window.dispatchEvent(new CustomEvent("aquipay:auth-google-credential", { detail }));
       }
@@ -1149,7 +1149,7 @@
               if (legalError) legalError.textContent = "Confirma que tens 18 anos ou mais e aceita os documentos para continuar.";
               return;
             }
-            window.dispatchEvent(new CustomEvent("aquipay:auth-google", { detail: { mode: "register", ageConfirmed: true, termsAccepted: true, termsVersion: "1.0-2026-12-10", turnstileToken: "" } }));
+            window.dispatchEvent(new CustomEvent("aquipay:auth-google", { detail: { mode: "register", ageConfirmed: true, termsAccepted: true, termsVersion: "1.1-2026-12-24", turnstileToken: "" } }));
           });
           return;
         }
@@ -1242,7 +1242,7 @@
             const legalError = document.getElementById("regLegalError");
             if (!document.getElementById("regTermsAccepted").checked) { legalError.textContent = "Confirma que tens 18 anos ou mais e aceita os documentos para continuar."; return; }
             if (!isNativeAppFrame() && !registrationTurnstileToken) { legalError.textContent = "Conclui a verificação de segurança."; return; }
-            Object.assign(detail, { ageConfirmed: true, termsAccepted: true, termsVersion: "1.0-2026-12-10", turnstileToken: registrationTurnstileToken });
+            Object.assign(detail, { ageConfirmed: true, termsAccepted: true, termsVersion: "1.1-2026-12-24", turnstileToken: registrationTurnstileToken });
           }
           window.__aqAuthSource = "facebook";
           window.parent.postMessage({ source: "atpay-auth-ui", name: "aquipay:auth-facebook", detail }, window.location.origin);
