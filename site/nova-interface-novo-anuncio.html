@@ -954,7 +954,7 @@
           city: document.getElementById("inputCidadeAnuncio").value.trim(),
           description: document.getElementById("textareaDescricaoAnuncio").value.trim(),
           jobDetails: document.getElementById("selectTipoAnuncio").value!=="job" ? { intent:document.getElementById("selectTipoAnuncio").value==="service"?document.getElementById("extraHiring").value:"", requirements:document.getElementById("extraRequirements").value.trim(), skills:document.getElementById("extraSkills").value.trim() } : document.getElementById("selectTipoAnuncio").value==="job" ? { intent:document.getElementById("jobIntent").value||null, skills:document.getElementById("jobSkills").value.trim(), requirements:document.getElementById("jobRequirements").value.trim(), responsibilities:document.getElementById("jobResponsibilities").value.trim(), salaryType:document.getElementById("jobSalaryType").value, salaryMin:document.getElementById("jobSalaryMin").value||null, salaryMax:document.getElementById("jobSalaryMax").value||null, salaryPeriod:document.getElementById("jobSalaryPeriod").value, contractType:document.getElementById("jobContract").value, schedule:document.getElementById("jobSchedule").value.trim(), applicationDeadline:document.getElementById("jobDeadline").value||null } : null,
-          photos: [...selectedFiles],
+          photos: document.getElementById("selectTipoAnuncio").value === "product" ? [...selectedFiles] : [],
           turnstileToken
         };
 
@@ -1042,5 +1042,52 @@
 <script>(function(){const t=document.getElementById("selectTipoAnuncio"),f=()=>{document.querySelectorAll(".pd-extra").forEach(e=>e.hidden=t.value==="job");document.getElementById("extraHiringGroup").hidden=t.value!=="service"};t.addEventListener("change",f);f();setInterval(f,800)})();</script>
 <script>(function(){const events=["aquipay:listing-country-change","aquipay:listing-create-close","aquipay:open-plans","aquipay:listing-submit","aquipay:open-profile-skills","aquipay:add-profile-skills"];events.forEach(name=>window.addEventListener(name,e=>parent.postMessage({source:'atpay-model',event:name,detail:e.detail||{}},location.origin)));window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.source!=='atpay-app')return;const d=e.data;if(d.type==='render-data'&&typeof window.renderNovoAnuncio==='function')window.renderNovoAnuncio(d.data);})})();</script>
 <script>(function(){function ping(){parent.postMessage({source:'atpay-frame',type:'rendered'},location.origin)}addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.source==='atpay-app')requestAnimationFrame(function(){requestAnimationFrame(ping)})})})();</script>
+
+<style id="aq-form-v2">
+.screen-body{background:#fff;gap:0}.app-screen,html,body{background:#fff}
+.form-card{border:0;border-bottom:1px solid #E2E8F0;border-radius:0;box-shadow:none;padding:16px 0}
+.quota-banner{background:none;border:0;border-bottom:1px solid #E2E8F0;border-radius:0;padding:10px 0;color:#64748B;font-size:12px;align-items:center;justify-content:space-between}
+.quota-banner>svg{display:none}.quota-banner-content{display:flex;justify-content:space-between;gap:10px}.quota-banner-link{margin:0;font-size:12px;white-space:nowrap}
+.aq-tabs{display:flex;border-bottom:1px solid #E2E8F0}.aq-tabs button{flex:1;border:0;border-bottom:3px solid transparent;background:none;padding:11px;font:inherit;font-weight:700;color:#64748B}.aq-tabs button.on{color:#0160FC;border-bottom-color:#0160FC}.vaga-mode .aq-tabs{display:none}
+#auctionEnabled{appearance:none;-webkit-appearance:none;width:46px!important;height:26px!important;border-radius:13px;background:#CBD5E1;position:relative;cursor:pointer;order:2;flex:none}
+#auctionEnabled::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+#auctionEnabled:checked{background:#0160FC}#auctionEnabled:checked::after{left:23px}
+.aq-off{display:none!important}
+</style>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), type=$("selectTipoAnuncio"), mode=$("inputModoTrabalho"), reach=$("selectAlcanceAnuncio"), auction=$("auctionEnabled"), price=$("inputPrecoAnuncio");
+  const off=(el,v)=>el&&el.classList.toggle("aq-off",v);
+  const tabs=document.createElement("div"); tabs.className="aq-tabs";
+  tabs.innerHTML='<button type="button" data-k="product">Venda</button><button type="button" data-k="service">Trabalho</button>';
+  $("formNovoAnuncio").prepend(tabs);
+  tabs.addEventListener("click",e=>{const k=e.target.dataset.k;if(!k)return;if((k==="product")===(type.value==="product"))return;type.value=k;type.dispatchEvent(new Event("change",{bubbles:true}));sync();});
+  let savedReach=null;
+  function sync(){
+    const sale=type.value==="product";
+    if(sale&&mode.value!=="onsite")document.querySelector('[data-work-mode="onsite"]').click();
+    const remote=!sale&&mode.value==="remote";
+    off(mode.closest(".field-group"),sale); $("secTrabalhoLocal").textContent=sale?"Localização":"Trabalho e localização";
+    $("btnConhecerPlusAnuncio").textContent="Ver Plus";
+    [...tabs.children].forEach(b=>b.classList.toggle("on",(b.dataset.k==="product")===sale));
+    [...type.options].forEach(o=>{o.hidden=o.disabled=!sale&&o.value==="product";});
+    off(type.closest(".field-group"),sale);
+    off($("auctionCard"),!sale);
+    off($("gradeFotosAnuncio").closest(".field-group"),!sale);
+    off($("contadorFotos"),!sale);
+    $("secDescricaoFotos").textContent=sale?"Descrição e fotos":"Descrição";
+    off(price.closest(".field-group"),sale&&auction.checked);
+    if(sale&&auction.checked)price.value="";
+    const label=document.querySelector('label[for="inputPrecoAnuncio"]'); if(label)label.textContent=sale?"Preço (moeda do país do anúncio)":"Orçamento (moeda do país do anúncio)";
+    if(remote&&savedReach===null){savedReach=reach.value;reach.value="global";reach.dispatchEvent(new Event("change",{bubbles:true}));}
+    else if(!remote&&savedReach!==null){reach.value=savedReach;savedReach=null;reach.dispatchEvent(new Event("change",{bubbles:true}));}
+    off(reach.closest(".field-group"),remote); off($("grupoProvinciaAnuncio"),remote); off($("grupoCidadeAnuncio"),remote);
+  }
+  [type,auction].forEach(el=>el.addEventListener("change",sync));
+  document.querySelectorAll("[data-work-mode]").forEach(b=>b.addEventListener("click",()=>setTimeout(sync)));
+  const render=window.renderNovoAnuncio; window.renderNovoAnuncio=function(d){render(d);sync();};
+  sync();
+})();
+</script>
 </body>
 </html>
