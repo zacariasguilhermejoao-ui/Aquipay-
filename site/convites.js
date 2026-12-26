@@ -13,7 +13,7 @@ const page=(title,body)=>`<main class="main cv-page">${bar(title)}${error?`<p cl
 const link=()=>SHARE_ORIGIN+'/?convite='+data.code;
 
 function home(){
-  if(!data)return page('Convida e ganha',error?'<div class="cv-sec"><button class="btn" data-cv="reload">Tentar novamente</button></div>':'<p class="cv-sec" role="status">A carregar</p>');
+  if(!data)return page('Convida e ganha',error?'<div class="cv-sec"><button class="btn" data-cv="reload">Tentar novamente</button></div>':'<div class="sk-in" role="status" aria-label="A carregar">'+frameSkeleton('moedas')+'</div>');
   const open=data.withdrawals.find(w=>w.status==='review');
   return page('Convida e ganha',`<section class="cv-sec cv-big"><small>Saldo disponível</small><strong>${usd(data.balance)}</strong><b>${local(data.balance)}</b><small>Pendente: ${usd(data.pending)} ${local(data.pending)}</small>
 <button class="btn cv-main" data-cv="${open?'see':'new'}" data-id="${open?.id||''}" ${!open&&data.balance<data.min?'disabled':''}>${open?'Ver pedido em análise':'Pedir levantamento'}</button><small>Mínimo US$ 5 · IBAN ou Multicaixa Express</small></section>
@@ -35,7 +35,7 @@ function summary(){
   box.innerHTML=kv('Valor',usd(c))+kv('Câmbio de hoje','1 US$ = '+data.fx.toLocaleString('pt-PT',{maximumFractionDigits:2})+' Kz')+kv('Valor convertido',kzs(gross))+kv('Retenção de imposto '+(data.taxBps/100).toLocaleString('pt-PT')+'%','− '+kzs(tax))+kv('Recebes',kzs(gross-tax));
 }
 function detail(){
-  const w=one;if(!w)return page('Transacção','<p class="cv-sec">A carregar</p>');
+  const w=one;if(!w)return page('Transacção','<div class="sk-in" role="status" aria-label="A carregar">'+frameSkeleton('enviar-proposta')+'</div>');
   const step=(t,d,on)=>`<li class="${on?'on':''}"><b>${t}</b><small>${d}</small></li>`;
   const end=w.status==='rejected'?step('Recusado',esc(w.reason||''),1):w.status==='cancelled'?step('Cancelado','O valor voltou ao teu saldo',1):step('Pago',w.paidAt?date(w.paidAt,1):'A aguardar',w.status==='paid');
   return page('Transacção',`<section class="cv-sec cv-big"><small>Levantamento</small><strong>${kzs(w.kz)}</strong><b>${usd(w.amount)}</b></section>
@@ -46,7 +46,7 @@ ${sec('Detalhes',kv('Referência',w.reference)+kv('Método',w.method==='mcx'?'Mu
 const dl=d=>`<button class="cv-link-btn" data-cv="download" data-id="${d}">Baixar comprovativo</button>`;
 let more=true;
 function wallet(){
-  if(!data)return page('Carteira',error?'<div class="cv-sec"><button class="btn" data-cv="reload">Tentar novamente</button></div>':'<p class="cv-sec" role="status">A carregar</p>');
+  if(!data)return page('Carteira',error?'<div class="cv-sec"><button class="btn" data-cv="reload">Tentar novamente</button></div>':'<div class="sk-in" role="status" aria-label="A carregar">'+frameSkeleton('moedas')+'</div>');
   const open=data.withdrawals.find(w=>w.status==='review');
   const line=(a,b,c,d='')=>`<div class="cv-kv"><span><b>${a}</b><small>${b}</small>${d}</span><b>${c}</b></div>`;
   return page('Carteira',`<section class="cv-sec cv-big"><small>Disponível para levantar</small><strong>${usd(data.balance)}</strong><b>${local(data.balance)}</b><small>Pendente: ${usd(data.pending)} · mínimo US$ 5</small>

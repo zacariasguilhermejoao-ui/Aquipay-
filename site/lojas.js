@@ -44,7 +44,7 @@ function form(isProduct){
 }
 async function shrink(file){const img=await createImageBitmap(file),k=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.82))}
 const close=()=>{box?.remove();box=null;current=null};
-function open(){if(box)return;box=document.createElement('div');box.id='lojas';box.innerHTML=head('Lojas')+'<p class="lj-empty">A carregar…</p>';document.body.append(box);tab='products';count=0;paint();api('/api/stores/seen',{method:'POST'}).catch(()=>{});show(home)}
+function open(){if(box)return;box=document.createElement('div');box.id='lojas';box.innerHTML=head('Lojas')+'<div class="sk-in" role="status" aria-label="A carregar">'+frameSkeleton('rede')+'</div>';document.body.append(box);tab='products';count=0;paint();api('/api/stores/seen',{method:'POST'}).catch(()=>{});show(home)}
 document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-lojas]'))return open();
  const b=ev.target.closest('#lojas [data-l]');if(!b)return;const {l,id}=b.dataset;
