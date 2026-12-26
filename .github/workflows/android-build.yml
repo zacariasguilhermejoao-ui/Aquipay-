@@ -918,7 +918,7 @@ jobs:
           print("Configured minSdkVersion=24, compileSdkVersion=36, targetSdkVersion=36, Android Gradle Plugin 8.9.1 and Gradle 8.11.1.")
           PY
 
-      - name: Set @Pay release version (46 / 1.0.47)
+      - name: Set @Pay release version (47 / 1.0.47)
         run: |
           python - <<'PY'
           from pathlib import Path
