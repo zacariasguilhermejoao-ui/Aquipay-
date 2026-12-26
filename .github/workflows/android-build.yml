@@ -735,15 +735,15 @@ jobs:
           icon.save(out / "icon-only.png")
           icon.save(out / "icon-foreground.png")
 
-          Image.new("RGBA", (1024, 1024), (0, 0, 0, 255)).save(out / "icon-background.png")
+          Image.new("RGBA", (1024, 1024), (255, 255, 255, 255)).save(out / "icon-background.png")
 
           PY
-          npx --yes @capacitor/assets generate --android --assetPath assets/android-generated --iconBackgroundColor '#000000'
+          npx --yes @capacitor/assets generate --android --assetPath assets/android-generated --iconBackgroundColor '#FFFFFF'
 
       - name: Generate square legacy launcher icons
         run: |
           python - <<'PY'
-          from PIL import Image
+          from PIL import Image, ImageDraw
           from pathlib import Path
 
           source = Image.open("assets/icon/aquipay-icon.png").convert("RGBA")
@@ -760,6 +760,12 @@ jobs:
               target.mkdir(parents=True, exist_ok=True)
               icon = source.resize((size, size), Image.Resampling.LANCZOS)
               icon.save(target / "ic_launcher_legacy.png")
+              # Cantos arredondados no ícone usado por telemóveis sem ícone adaptável.
+              mask = Image.new("L", (size * 4, size * 4), 0)
+              ImageDraw.Draw(mask).rounded_rectangle([0, 0, size * 4 - 1, size * 4 - 1], radius=size * 4 // 6, fill=255)
+              rounded = icon.copy()
+              rounded.putalpha(mask.resize((size, size), Image.Resampling.LANCZOS))
+              rounded.save(target / "ic_launcher.png")
           PY
 
       - name: Configure Android launch themes
