@@ -67,6 +67,22 @@ export async function closeExpiredAuctions(env) {
 }
 
 export async function handleAuctionRequest(req, env, me) {
+  if (new URL(req.url).pathname === '/api/my-hidden' && me) {
+    const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS user_hidden (user_id TEXT NOT NULL, item_key TEXT NOT NULL, state TEXT NOT NULL, PRIMARY KEY (user_id, item_key))').run();
+    if (req.method === 'GET') return json({ items: (await env.DB.prepare('SELECT item_key,state FROM user_hidden WHERE user_id=?').bind(me.id).all()).results || [] });
+    if (req.method === 'POST') {
+      const b = await req.json().catch(() => ({})), key = String(b.key || ''), state = String(b.state || '');
+      if (!/^[cl]:[\w-]{1,80}$/.test(key) || !['', 'archived', 'deleted'].includes(state)) return json({ error: 'Pedido inválido.' }, 400);
+      if (state) await env.DB.prepare('INSERT INTO user_hidden (user_id,item_key,state) VALUES (?,?,?) ON CONFLICT(user_id,item_key) DO UPDATE SET state=excluded.state').bind(me.id, key, state).run();
+      else await env.DB.prepare('DELETE FROM user_hidden WHERE user_id=? AND item_key=?').bind(me.id, key).run();
+      return json({ ok: true });
+    }
+  }
+  if (req.method === 'GET' && new URL(req.url).pathname === '/api/my-bids' && me) {
+    const r = await env.DB.prepare('SELECT l.id listing_id,l.title,a.status,a.ends_at,a.selected_bid_id,b.id bid_id,b.amount_minor,b.currency,b.created_at,(SELECT MAX(x.amount_minor) FROM auction_bids x WHERE x.listing_id=a.listing_id) highest FROM auction_bids b JOIN auctions a ON a.listing_id=b.listing_id JOIN listings l ON l.id=a.listing_id WHERE b.bidder_id=? AND b.amount_minor=(SELECT MAX(y.amount_minor) FROM auction_bids y WHERE y.listing_id=b.listing_id AND y.bidder_id=b.bidder_id) ORDER BY b.created_at DESC LIMIT 50').bind(me.id).all();
+    return new Response(JSON.stringify({ bids: r.results || [] }), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
+  }
   const url = new URL(req.url), path = url.pathname, method = req.method;
   const match = path.match(/^\/api\/auctions\/([\w-]+)(?:\/(bids|choose))?$/);
   if (!match) return null;
