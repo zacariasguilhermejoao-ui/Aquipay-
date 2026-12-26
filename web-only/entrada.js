@@ -1,4 +1,3 @@
-(function(){try{if(localStorage.getItem("aquipay.web.entrou")==="1"){location.replace("/entrar");}}catch(e){}})();
 (function(){
 var T={
 pt:{titulo:"Compre, venda, contrate e trabalhe em minutos",sub:"Descarregue a nossa app",play:"Disponível no",web:"Continue na web"},
@@ -15,7 +14,4 @@ function aplicar(c){
 }
 aplicar(l);
 
-var KEY="aquipay.web.entrou";
-var b=document.getElementById("continuar-web");
-if(b)b.addEventListener("click",function(){try{localStorage.setItem(KEY,"1");}catch(e){}});
 })();
