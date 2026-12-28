@@ -27,7 +27,7 @@ test('Google Play product, base-plan and offer identifiers remain aligned', () =
 
 test('Start purchase entry points pass the canonical Google Play base-plan ID', () => {
   assert.match(app, /if\(p\.includes\('start'\)\)A\.checkoutStart\(\{dataset:\{id:'start-monthly'\}/);
-  assert.match(app, /\{id:'start-monthly',action:'checkoutStart',name:'@Pay Start'/);
+  assert.match(app, /\{id:'start-monthly',action:'checkoutStart',name:'AquiPay Start'/);
   assert.doesNotMatch(app, /checkoutStart\(\{dataset:\{id:'start_monthly'/);
 });
 
