@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>AquiPay (@Pay) — Modelo Oficial: Autenticação e Exploração Pública</title>
+  <title>AquiPay — Modelo Oficial: Autenticação e Exploração Pública</title>
   <style>
     /* ==========================================================================
-       AQUIPAY (@PAY) — MODELO OFICIAL DE UI (AUTENTICAÇÃO & EXPLORAÇÃO PÚBLICA)
+       AQUIPAY — MODELO OFICIAL DE UI (AUTENTICAÇÃO & EXPLORAÇÃO PÚBLICA)
        Regras de Design System para replicação pelo ChatGPT no repositório:
        1. Fonte 100% nativa de cada sistema (system-ui, -apple-system, Roboto).
        2. Campos de escrita com fundo branco puro (#FFFFFF), SEM bordas externas,
@@ -489,7 +489,22 @@
       .aq-btn-facebook{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:0;cursor:pointer}
     .aq-btn-google.aq-gis{background:transparent;height:40px;display:flex;justify-content:center}
     .aq-btn-facebook.aq-web{height:40px;border:1px solid #dadce0;border-radius:999px;font-size:14px}
-  </style>
+  
+    .aq-type{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#E9EEF5}
+    .aq-type label{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:9px;font-size:15px;font-weight:600;color:var(--aq-text-secondary);cursor:pointer}
+    .aq-type input{position:absolute;opacity:0;pointer-events:none}
+    .aq-type svg{width:18px;height:18px}
+    .aq-type label:has(input:checked){background:var(--aq-surface);color:var(--aq-primary);box-shadow:0 1px 3px rgba(15,23,42,.14)}
+    .aq-type label:has(input:focus-visible){outline:2px solid var(--aq-primary)}
+    .aq-type-hint{display:none;margin:-4px 2px 2px;font-size:13px;text-align:center;color:var(--aq-text-secondary)}
+    .aq-type:has(input[value="personal"]:checked)~.aq-type-hint[data-for="personal"],
+    .aq-type:has(input[value="business"]:checked)~.aq-type-hint[data-for="business"]{display:block}
+    .aq-phone{display:flex;gap:8px;width:100%}
+    .aq-phone .aq-input{flex:1;min-width:0}
+    .aq-cc{position:relative;flex:none;min-width:96px;height:50px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--aq-radius);background:var(--aq-surface);font-size:15px;white-space:nowrap}
+    .aq-cc::after{content:"";width:6px;height:6px;border:solid var(--aq-text-muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+    .aq-cc select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px}
+</style>
 <style id="aq-no-select">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none}</style>
 </head>
 <body>
@@ -508,7 +523,7 @@
       </header>
 
       <div class="aq-brand-header">
-        <img class="aq-brand-logo" src="brand-mark.svg" alt="@Pay" onerror="this.style.display='none'" />
+        <img class="aq-brand-logo" src="brand-mark.svg" alt="AquiPay" onerror="this.style.display='none'" />
       </div>
 
       <form class="aq-form-stack" id="formLogin" novalidate>
@@ -581,9 +596,9 @@
     </section>
 
     <!-- ======================================================================
-         ECRÃ 2: CRIAR CONTA (JUNTA-TE AO @PAY)
+         ECRÃ 2: CRIAR CONTA (JUNTA-TE AO AQUIPAY)
          ====================================================================== -->
-    <section class="aq-view" id="viewRegister" aria-label="Junta-te ao @Pay" hidden>
+    <section class="aq-view" id="viewRegister" aria-label="Junta-te ao AquiPay" hidden>
       <header class="aq-topbar">
         <select class="aq-lang-select" id="langSelectRegister" aria-label="Idioma">
           <option value="pt">PT</option>
@@ -594,16 +609,19 @@
       </header>
 
       <div class="aq-brand-header">
-        <img class="aq-brand-logo" src="brand-mark.svg" alt="@Pay" onerror="this.style.display='none'" />
-        <h1 class="aq-screen-title">Junta-te ao @Pay</h1>
+        <img class="aq-brand-logo" src="brand-mark.svg" alt="AquiPay" onerror="this.style.display='none'" />
+        <h1 class="aq-screen-title">Junta-te ao AquiPay</h1>
       </div>
 
       <form class="aq-form-stack" id="formRegister" novalidate>
-        <div class="aq-field-wrap" style="padding:12px;border:1px solid var(--aq-border,#e2e8f0);border-radius:14px;background:#fff">
-          <span style="display:block;font-weight:700;font-size:14px;margin-bottom:9px;color:var(--aq-text-primary)">Tipo de conta</span>
-          <label style="display:flex;align-items:flex-start;gap:9px;padding:8px 0;font-size:14px"><input type="radio" name="accountType" value="personal" checked style="margin-top:3px"> <span><strong>Conta pessoal</strong><small style="display:block;color:var(--aq-text-secondary)">Para pessoas, profissionais e trabalhadores.</small></span></label>
-          <label style="display:flex;align-items:flex-start;gap:9px;padding:8px 0;font-size:14px"><input type="radio" name="accountType" value="business" style="margin-top:3px"> <span><strong>Conta empresarial</strong><small style="display:block;color:var(--aq-text-secondary)">Para empresas e organizações.</small></span></label>
+        <div class="aq-type" role="radiogroup" aria-label="Tipo de conta">
+          <label><input type="radio" name="accountType" value="personal" checked>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Pessoal</span></label>
+          <label><input type="radio" name="accountType" value="business">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Empresa</span></label>
         </div>
+        <p class="aq-type-hint" data-for="personal">Para pessoas, profissionais e trabalhadores.</p>
+        <p class="aq-type-hint" data-for="business">Para empresas e organizações.</p>
         <div class="aq-field-wrap">
           <input
             type="text"
@@ -626,6 +644,11 @@
             autocomplete="email"
             required
           />
+        </div>
+        <div class="aq-phone">
+          <label class="aq-cc"><span id="regDialShow">+244</span>
+            <select id="regCountry" aria-label="País"></select></label>
+          <input type="tel" id="regPhone" class="aq-input" placeholder="Telefone (opcional)" autocomplete="tel-national" inputmode="tel" maxlength="20">
         </div>
 
         <div class="aq-field-wrap">
@@ -768,7 +791,7 @@
       <div class="aq-explore-empty" id="exploreEmptyState">
         <p>Pesquisa profissionais sem precisares de iniciar sessão.</p>
         <div>
-          <button type="button" class="aq-link" data-nav-view="viewLogin">Entrar no @Pay</button>
+          <button type="button" class="aq-link" data-nav-view="viewLogin">Entrar no AquiPay</button>
         </div>
       </div>
     </section>
@@ -1096,6 +1119,7 @@
           detail: {
             name: document.getElementById("regName").value.trim(),
             email: document.getElementById("regEmail").value.trim(),
+            phone: window.aqPhone(),
             password: document.getElementById("regPassword").value,
             professions: professionsController.getItems(),
             skills: skillsController.getItems(),
@@ -1290,6 +1314,29 @@
     })();
   </script>
 <script>(function(){function ping(){parent.postMessage({source:'atpay-frame',type:'rendered'},location.origin)}addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.source==='atpay-app')requestAnimationFrame(function(){requestAnimationFrame(ping)})})})();</script>
+<script>
+(function(){
+  var D="AF93 AL355 DZ213 AD376 AO244 AG1268 AR54 AM374 AU61 AT43 AZ994 BS1242 BH973 BD880 BB1246 BY375 BE32 BZ501 BJ229 BT975 BO591 BA387 BW267 BR55 BN673 BG359 BF226 BI257 CV238 KH855 CM237 CA1 CF236 TD235 CL56 CN86 CO57 KM269 CG242 CD243 CR506 CI225 HR385 CU53 CY357 CZ420 DK45 DJ253 DM1767 DO1809 EC593 EG20 SV503 GQ240 ER291 EE372 SZ268 ET251 FJ679 FI358 FR33 GA241 GM220 GE995 DE49 GH233 GR30 GD1473 GT502 GN224 GW245 GY592 HT509 HN504 HK852 HU36 IS354 IN91 ID62 IR98 IQ964 IE353 IL972 IT39 JM1876 JP81 JO962 KZ7 KE254 KI686 KW965 KG996 LA856 LV371 LB961 LS266 LR231 LY218 LI423 LT370 LU352 MO853 MG261 MW265 MY60 MV960 ML223 MT356 MH692 MR222 MU230 MX52 FM691 MD373 MC377 MN976 ME382 MA212 MZ258 MM95 NA264 NR674 NP977 NL31 NZ64 NI505 NE227 NG234 KP850 MK389 NO47 OM968 PK92 PW680 PS970 PA507 PG675 PY595 PE51 PH63 PL48 PT351 PR1787 QA974 RO40 RU7 RW250 KN1869 LC1758 VC1784 WS685 SM378 ST239 SA966 SN221 RS381 SC248 SL232 SG65 SK421 SI386 SB677 SO252 ZA27 KR82 SS211 ES34 LK94 SD249 SR597 SE46 CH41 SY963 TW886 TJ992 TZ255 TH66 TL670 TG228 TO676 TT1868 TN216 TR90 TM993 TV688 UG256 UA380 AE971 GB44 US1 UY598 UZ998 VU678 VE58 VN84 YE967 ZM260 ZW263".split(" ");
+  var sel=document.getElementById("regCountry"),show=document.getElementById("regDialShow"),phone=document.getElementById("regPhone"),touched=false,dial={};
+  function flag(c){return String.fromCodePoint(127397+c.charCodeAt(0),127397+c.charCodeAt(1))}
+  var names;try{names=new Intl.DisplayNames([localStorage.getItem("aquipay.lang")||navigator.language||"pt"],{type:"region"})}catch(e){}
+  D.map(function(x){var c=x.slice(0,2);dial[c]=x.slice(2);return{c:c,n:(names&&names.of(c))||c}})
+   .sort(function(a,b){return a.n.localeCompare(b.n)})
+   .forEach(function(o){sel.add(new Option(flag(o.c)+" "+o.n+" (+"+dial[o.c]+")",o.c))});
+  function set(c){if(!dial[c])return false;sel.value=c;show.textContent=flag(c)+" +"+dial[c];return true}
+  var region=(String(navigator.language||"").split("-")[1]||"").toUpperCase();
+  set(region)||set("AO");
+  sel.addEventListener("change",function(){touched=true;set(sel.value)});
+  // O país vem da ligação à internet; se a pessoa já escolheu, não se mexe.
+  fetch("https://api.aquipay.isabstudio.dev/api/geo").then(function(r){return r.json()}).then(function(d){if(!touched&&d&&d.country)set(d.country)}).catch(function(){});
+  window.aqPhone=function(){
+    var v=phone.value.trim();if(!v)return"";
+    if(v.charAt(0)==="+")return"+"+v.replace(/\D/g,"");
+    var n=v.replace(/\D/g,"");if(sel.value!=="IT")n=n.replace(/^0+/,"");
+    return"+"+dial[sel.value]+n;
+  };
+})();
+</script>
 <script src="i18n.js"></script>
 <script>
   // Idioma do ecrã de entrada: o mesmo da app.

@@ -6,12 +6,12 @@
   <title>AquiPay — Modelo UI: Caixa de Presentes</title>
   <style>
     /* ==========================================================================
-       AQUIPAY (@PAY) — DESIGN SYSTEM OFICIAL (PADRÃO PRODUÇÃO / CAPACITOR)
+       AQUIPAY — DESIGN SYSTEM OFICIAL (PADRÃO PRODUÇÃO / CAPACITOR)
        ========================================================================== */
     :root {
       --font-native: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-      /* Paleta Oficial @Pay */
+      /* Paleta Oficial AquiPay */
       --bg-app: #F5F7FA;
       --bg-surface: #FFFFFF;
       --bg-subtle: #EEF2F6;
@@ -368,7 +368,7 @@
     }
 
     /* ==========================================================================
-       BOTÕES PADRÃO OFICIAL @PAY
+       BOTÕES PADRÃO OFICIAL AQUIPAY
        ========================================================================== */
     .btn-primary {
       width: 100%;
@@ -406,7 +406,7 @@
     }
 
     /* ==========================================================================
-       SUBSCRIÇÕES (@PAY START & @PAY PLUS)
+       SUBSCRIÇÕES (AQUIPAY START & AQUIPAY PLUS)
        ========================================================================== */
     .plans-stack {
       display: flex;
@@ -612,7 +612,7 @@
         </div>
         <div>
           <div class="gift-hero-eyebrow">Ofertas e vantagens</div>
-          <h2 class="gift-hero-title">Ofertas @Pay</h2>
+          <h2 class="gift-hero-title">Ofertas AquiPay</h2>
           <p class="gift-hero-desc">Pacotes, campanhas e benefícios disponíveis.</p>
         </div>
       </div>
@@ -721,7 +721,7 @@
           <article class="plan-card" id="cardPlanStart">
             <div class="plan-card-header">
               <div>
-                <div class="plan-name">@Pay Start</div>
+                <div class="plan-name">AquiPay Start</div>
                 <div class="plan-price-line" id="planStartPrice">US$ 2 no primeiro mês</div>
                 <div class="plan-desc" id="planStartPromoText">Primeiro mês: US$ 2 · depois: US$ 8/mês</div>
               </div>
@@ -733,7 +733,7 @@
           <article class="plan-card is-plus" id="cardPlanPlus">
             <div class="plan-card-header">
               <div>
-                <div class="plan-name">@Pay Plus</div>
+                <div class="plan-name">AquiPay Plus</div>
                 <div class="plan-price-line" id="planPlusPrice">US$ 20/mês</div>
                 <div class="plan-desc">Plano mensal existente com candidaturas e anúncios ilimitados.</div>
               </div>
@@ -767,7 +767,7 @@
 
         <div class="toggle-row">
           <div>
-            <div class="toggle-row-label">@Pay Start</div>
+            <div class="toggle-row-label">AquiPay Start</div>
             <div class="toggle-row-sub" id="adminStartVisibilityLabel">Visível na aplicação</div>
           </div>
           <input type="checkbox" id="adminStartVisibleCheckbox" checked style="width:20px; height:20px; accent-color: var(--brand-primary);" />
@@ -823,8 +823,8 @@
             <option value="coins_110">110 moedas (+10 bónus)</option>
             <option value="coins_240">240 moedas (+40 bónus)</option>
             <option value="coins_650">650 moedas (+150 bónus)</option>
-            <option value="plan_start">@Pay Start</option>
-            <option value="plan_plus">@Pay Plus</option>
+            <option value="plan_start">AquiPay Start</option>
+            <option value="plan_plus">AquiPay Plus</option>
           </select>
         </div>
 
@@ -931,7 +931,7 @@
           });
         }
 
-        // Visibilidade e textos do @Pay Start
+        // Visibilidade e textos do AquiPay Start
         if (typeof data.startPlanVisible === "boolean") {
           document.getElementById("cardPlanStart").hidden = !data.startPlanVisible;
           document.getElementById("adminStartVisibleCheckbox").checked = data.startPlanVisible;

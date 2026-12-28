@@ -1,4 +1,4 @@
-/* @Pay · Modal único: arrastar para baixo para fechar (alça no topo) */
+/* AquiPay · Modal único: arrastar para baixo para fechar (alça no topo) */
 (function () {
   "use strict";
   var GRIP = ".sheet-grip,.sk-grip,.aq-sheet-handle-wrap";

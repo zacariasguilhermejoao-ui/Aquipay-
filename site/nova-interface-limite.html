@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>@Pay — Limite atingido</title>
+  <title>AquiPay — Limite atingido</title>
   <style>
     /* ==========================================================================
-       @PAY — ECRÃ DE LIMITE ATINGIDO (candidaturas por dia / anúncios por mês)
+       AQUIPAY — ECRÃ DE LIMITE ATINGIDO (candidaturas por dia / anúncios por mês)
        Baseado em aquipay-ui-modelo-limite-diario.html, sem alterar o desenho.
        REGRAS:
        1. TIPOGRAFIA: exclusivamente a fonte nativa de cada dispositivo/SO.
@@ -355,7 +355,7 @@
       color: var(--text-muted);
     }
   
-    /* Modal único @Pay */
+    /* Modal único AquiPay */
     .overlay{align-items:flex-end;padding:0;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
     .modal-card{max-width:480px;max-height:90dvh;border-radius:24px 24px 0 0;padding:0 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(15,23,42,.18);animation:skSlideUp .3s cubic-bezier(.32,.72,0,1)}
     @keyframes skSlideUp{from{transform:translateY(100%)}to{transform:none}}
@@ -432,9 +432,9 @@
       var TEXTS = {
         pt: {
           close: "Fechar",
-          titleProposal: "Continue a negociar com o @Pay",
-          titleListing: "Continue a anunciar com o @Pay",
-          titleAuction: "Continua a criar leilões com o @Pay",
+          titleProposal: "Continue a negociar com o AquiPay",
+          titleListing: "Continue a anunciar com o AquiPay",
+          titleAuction: "Continua a criar leilões com o AquiPay",
           subAuction: "Já criaste o teu produto em leilão de hoje (1 de 1). Podes criar outro amanhã ou ativar o plano Start ou Plus para criar leilões sem este limite diário.",
           subDay: "Atingiste o teu limite gratuito de hoje ({used} de {max} candidaturas). As tuas ações gratuitas voltam às <strong>{when}</strong>, ou continua agora sem interrupções.",
           subMonth: "Atingiste o teu limite gratuito deste mês ({used} de {max} anúncios). As tuas ações gratuitas voltam a <strong>{when}</strong>, ou continua agora sem interrupções.",
@@ -467,13 +467,13 @@
           notNow: "Agora não",
           disclaimer: "Preços em dólares (US$). O valor em moeda local é aproximado, e a Google Play cobra no preço da tua loja.",
           rateAt: "Taxa de câmbio de {date}.",
-          androidOnly: "As subscrições só estão disponíveis na app @Pay instalada pela Google Play."
+          androidOnly: "As subscrições só estão disponíveis na app AquiPay instalada pela Google Play."
         },
         en: {
           close: "Close",
-          titleProposal: "Keep negotiating with @Pay",
-          titleListing: "Keep advertising with @Pay",
-          titleAuction: "Keep creating auctions with @Pay",
+          titleProposal: "Keep negotiating with AquiPay",
+          titleListing: "Keep advertising with AquiPay",
+          titleAuction: "Keep creating auctions with AquiPay",
           subAuction: "You have already created your one free auction for today. You can create another tomorrow or upgrade to Start or Plus for auctions without this daily limit.",
           subDay: "You have reached your free limit for today ({used} of {max} applications). Your free actions come back at <strong>{when}</strong>, or keep going now without interruptions.",
           subMonth: "You have reached your free limit for this month ({used} of {max} listings). Your free actions come back on <strong>{when}</strong>, or keep going now without interruptions.",
@@ -506,12 +506,12 @@
           notNow: "Not now",
           disclaimer: "Prices are in US dollars (US$). The local-currency amount is approximate, and Google Play charges the price in your store.",
           rateAt: "Exchange rate from {date}.",
-          androidOnly: "Subscriptions are only available in the @Pay app installed from Google Play."
+          androidOnly: "Subscriptions are only available in the AquiPay app installed from Google Play."
         },
         fr: {
           close: "Fermer",
-          titleProposal: "Continuez à négocier avec @Pay",
-          titleListing: "Continuez à publier avec @Pay",
+          titleProposal: "Continuez à négocier avec AquiPay",
+          titleListing: "Continuez à publier avec AquiPay",
           subDay: "Vous avez atteint votre limite gratuite du jour ({used} candidatures sur {max}). Vos actions gratuites reviennent à <strong>{when}</strong>, ou continuez maintenant sans interruption.",
           subMonth: "Vous avez atteint votre limite gratuite du mois ({used} annonces sur {max}). Vos actions gratuites reviennent le <strong>{when}</strong>, ou continuez maintenant sans interruption.",
           b1: "Candidatures illimitées, sans limite quotidienne",
@@ -543,12 +543,12 @@
           notNow: "Pas maintenant",
           disclaimer: "Prix en dollars américains (US$). Le montant en devise locale est approximatif, et Google Play facture au prix de votre boutique.",
           rateAt: "Taux de change du {date}.",
-          androidOnly: "Les abonnements ne sont disponibles que dans l’app @Pay installée depuis Google Play."
+          androidOnly: "Les abonnements ne sont disponibles que dans l’app AquiPay installée depuis Google Play."
         },
         zh: {
           close: "关闭",
-          titleProposal: "继续通过 @Pay 洽谈业务",
-          titleListing: "继续通过 @Pay 发布信息",
+          titleProposal: "继续通过 AquiPay 洽谈业务",
+          titleListing: "继续通过 AquiPay 发布信息",
           subDay: "你今天的免费额度已用完（{max} 次申请中已用 {used} 次）。免费次数将在 <strong>{when}</strong> 恢复，也可以现在升级，继续使用。",
           subMonth: "你本月的免费额度已用完（{max} 条信息中已用 {used} 条）。免费次数将在 <strong>{when}</strong> 恢复，也可以现在升级，继续使用。",
           b1: "申请次数不限，没有每日上限",
@@ -580,7 +580,7 @@
           notNow: "以后再说",
           disclaimer: "价格以美元（US$）计。当地货币金额仅供参考，Google Play 将按你所在商店的价格收费。",
           rateAt: "汇率日期：{date}。",
-          androidOnly: "订阅仅在通过 Google Play 安装的 @Pay 应用中可用。"
+          androidOnly: "订阅仅在通过 Google Play 安装的 AquiPay 应用中可用。"
         }
       };
       var LOCALES = { pt: "pt-PT", en: "en-GB", fr: "fr-FR", zh: "zh-CN" };

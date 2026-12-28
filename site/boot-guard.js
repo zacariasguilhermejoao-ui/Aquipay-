@@ -26,7 +26,7 @@
     boot.textContent='';
     var box=document.createElement('div');
     box.style.cssText='display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;text-align:center;font-family:system-ui,sans-serif;color:#222';
-    var h=document.createElement('strong');h.textContent='Não foi possível iniciar o @Pay';
+    var h=document.createElement('strong');h.textContent='Não foi possível iniciar o AquiPay';
     var p=document.createElement('span');p.style.cssText='font-size:13px;opacity:.7;max-width:320px;word-break:break-word';
     p.textContent=lastError||'O arranque demorou demasiado. Verifica a ligação à internet.';
     var b=document.createElement('button');b.textContent='Tentar novamente';

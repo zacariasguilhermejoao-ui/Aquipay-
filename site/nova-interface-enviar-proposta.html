@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>AquiPay (@Pay) — Modelo UI: Enviar Proposta</title>
+  <title>AquiPay — Modelo UI: Enviar Proposta</title>
   <style>
     /* ==========================================================================
-       AQUIPAY (@PAY) — DESIGN SYSTEM TOKENS & PADRÃO NATIVO (PRODUÇÃO)
+       AQUIPAY — DESIGN SYSTEM TOKENS & PADRÃO NATIVO (PRODUÇÃO)
        Guia para integração no repositório (site/index.html + site/app.js):
        - Fonte 100% nativa de cada sistema operativo (Android / iOS / Web).
        - Zero dados simulados: todos os campos e textos iniciam neutros/vazios e
@@ -275,7 +275,7 @@
       outline: none;
     }
 
-    /* Cartão 3: Estado de Candidaturas Gratuitas / Moeda @Pay */
+    /* Cartão 3: Estado de Candidaturas Gratuitas / Moeda AquiPay */
     .aq-quota-card {
       display: flex;
       align-items: center;
@@ -479,7 +479,7 @@
         </div>
       </form>
 
-      <!-- Indicador de Candidaturas / Moeda @Pay -->
+      <!-- Indicador de Candidaturas / Moeda AquiPay -->
       <section class="aq-quota-card" aria-live="polite">
         <div class="aq-quota-left">
           <div class="aq-quota-icon" id="aqQuotaIconBox">
@@ -587,7 +587,7 @@
        * @param {number|null} [data.freeRemaining] - Candidaturas gratuitas restantes hoje
        * @param {number|null} [data.freeLimit] - Limite diário gratuito (ex.: 5)
        * @param {boolean} [data.isPlus] - Se o utilizador tem plano Plus
-       * @param {number} [data.coinCost] - Custo em moedas @Pay se esgotou gratuitas
+       * @param {number} [data.coinCost] - Custo em moedas AquiPay se esgotou gratuitas
        * @param {string} [data.quotaText] - Texto personalizado vindo do backend
        * @param {boolean} [data.submitting] - Estado de carregamento no botão
        */
@@ -628,12 +628,12 @@
           const rem = Math.max(0, data.freeRemaining);
           if (rem > 0) {
             quotaTextEl.textContent = rem + (rem === 1 ? ' candidatura gratuita restante hoje.' : ' candidaturas gratuitas restantes hoje.');
-            quotaSubEl.textContent = 'Sem custo de moedas @Pay';
+            quotaSubEl.textContent = 'Sem custo de moedas AquiPay';
             quotaBadgeEl.textContent = typeof data.freeLimit === 'number' ? rem + '/' + data.freeLimit : rem + ' grátis';
           } else {
             const cost = typeof data.coinCost === 'number' ? data.coinCost : 1;
             quotaTextEl.textContent = 'Candidaturas gratuitas de hoje esgotadas';
-            quotaSubEl.textContent = 'Esta candidatura utiliza ' + cost + (cost === 1 ? ' moeda @Pay' : ' moedas @Pay');
+            quotaSubEl.textContent = 'Esta candidatura utiliza ' + cost + (cost === 1 ? ' moeda AquiPay' : ' moedas AquiPay');
             quotaBadgeEl.textContent = cost + (cost === 1 ? ' moeda' : ' moedas');
           }
         }

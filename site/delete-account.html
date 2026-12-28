@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#09090b">
-<title>Eliminar conta · @Pay</title>
+<title>Eliminar conta · AquiPay</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#09090b;color:#f4f4f5}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
@@ -20,8 +20,8 @@ a{color:#c4b5fd}small{color:#a1a1aa;display:block;margin-top:14px}
 <body>
 <main>
 <h1>Pedido de eliminação da conta</h1>
-<p>Esta página permite solicitar a eliminação da tua conta @Pay sem precisares de abrir a aplicação.</p>
-<p>Depois da confirmação, a conta fica desativada e deixa de aparecer no @Pay. Os dados são eliminados permanentemente após <b>30 dias</b>. Podes cancelar o pedido durante esse prazo ao iniciar sessão na aplicação @Pay.</p>
+<p>Esta página permite solicitar a eliminação da tua conta AquiPay sem precisares de abrir a aplicação.</p>
+<p>Depois da confirmação, a conta fica desativada e deixa de aparecer no AquiPay. Os dados são eliminados permanentemente após <b>30 dias</b>. Podes cancelar o pedido durante esse prazo ao iniciar sessão na aplicação AquiPay.</p>
 <form id="requestForm">
 <label for="email">E-mail da conta</label>
 <input id="email" type="email" autocomplete="username" required placeholder="nome@exemplo.com">
@@ -35,7 +35,7 @@ a{color:#c4b5fd}small{color:#a1a1aa;display:block;margin-top:14px}
 </form>
 <div id="googleButton" style="margin-top:12px"></div>
 <div id="status" role="status" aria-live="polite"></div>
-<small>Se a tua conta foi criada com Google, utiliza o botão Google. Para pedidos sobre os teus dados pessoais, escreve para <a href="mailto:privacidade@isabstudio.dev">privacidade@isabstudio.dev</a>. Para ajuda técnica, contacta <a href="mailto:suporte@isabstudio.dev">suporte@isabstudio.dev</a>. <a href="/">Voltar ao @Pay</a> · <a href="/privacidade">Política de Privacidade</a></small>
+<small>Se a tua conta foi criada com Google, utiliza o botão Google. Para pedidos sobre os teus dados pessoais, escreve para <a href="mailto:privacidade@isabstudio.dev">privacidade@isabstudio.dev</a>. Para ajuda técnica, contacta <a href="mailto:suporte@isabstudio.dev">suporte@isabstudio.dev</a>. <a href="/">Voltar ao AquiPay</a> · <a href="/privacidade">Política de Privacidade</a></small>
 </main>
 <script>
 (function(){
@@ -53,7 +53,7 @@ a{color:#c4b5fd}small{color:#a1a1aa;display:block;margin-top:14px}
    if(d.requiresEmailCode){message('Enviámos um código de 6 dígitos para o e-mail associado à conta. Introduz o código e confirma o pedido. O código expira em 5 minutos.',true);document.getElementById('emailCode').focus();button.textContent='Confirmar pedido de eliminação';return}
    const date=d.deletionDueAt?new Date(d.deletionDueAt).toLocaleDateString('pt-AO'):'dentro de 30 dias';
    form.style.display='none';document.getElementById('googleButton').style.display='none';
-   message((d.alreadyRequested?'Já existia um pedido.':'Pedido registado com sucesso.')+' A tua conta será eliminada permanentemente em '+date+'. Para cancelar, inicia sessão no @Pay antes dessa data.',true);
+   message((d.alreadyRequested?'Já existia um pedido.':'Pedido registado com sucesso.')+' A tua conta será eliminada permanentemente em '+date+'. Para cancelar, inicia sessão no AquiPay antes dessa data.',true);
   }catch(e){message(e.message||'Erro de ligação. Tenta novamente.',false)}
   finally{button.disabled=false}
  }

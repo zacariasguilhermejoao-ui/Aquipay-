@@ -302,10 +302,10 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
   border-radius: .35rem;
 }
 
-/* @Pay — identidade visual clara */
+/* AquiPay — identidade visual clara */
 [data-theme=light] .i{color:#8a8d91}[data-theme=light] .i.ok{color:#31a24c}[data-theme=light] .btn .i{color:#fff}[data-theme=light] .btn.secondary .i{color:#8a8d91}[data-theme=light] .mi .i{color:#9aa0a6}[data-theme=light] .mi.bad .i{color:var(--bad)}[data-theme=light] .top .btn.ic,[data-theme=light] .search-top .btn.ic{color:#8a8d91}[data-theme=light] .tab.on{color:#202124}.brand-mark{display:block;width:2.65rem!important;height:2.65rem!important;max-height:none!important;object-fit:contain!important;object-position:center!important;border-radius:.7rem;flex:none}.auth .brand-mark{width:4.25rem!important;height:4.25rem!important}.nf-mark .brand-mark{width:3.5rem!important;height:3.5rem!important}
 
-/* @Pay feed refinement — high contrast, editorial typography, square media */
+/* AquiPay feed refinement — high contrast, editorial typography, square media */
 :root,[data-theme=light]{--ff:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--tx:#17191c;--mu:#656b73;--p:#17191c;--bg:#f5f6f7;--card:#fff;--in:#eceef0;}
 [data-font=classica],[data-font=redonda]{--ff:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
 .i{color:#202327;stroke:currentColor}
@@ -328,7 +328,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .post-more{background:transparent;color:#343a40;width:2.2rem;height:2.2rem}
 .post-rating,.favorite-btn{display:none!important}
 
-/* @Pay form system — restrained, consistent, accessible field treatment */
+/* AquiPay form system — restrained, consistent, accessible field treatment */
 :root,[data-theme=light]{
  --field-bg:#fff;
  --field-border:#d8dce1;
@@ -366,7 +366,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .checkline input{margin-top:.2rem;accent-color:#202327}
 @media(prefers-reduced-motion:reduce){.fd input,.fd select,.fd textarea{transition:none}}
 
-/* @Pay surface system: sheets, dialogs, confirmations, menus and notices */
+/* AquiPay surface system: sheets, dialogs, confirmations, menus and notices */
 :root,[data-theme=light]{
  --surface:#fff;--surface-border:#e5e7ea;--surface-muted:#f5f6f7;
  --surface-text:#191c20;--surface-sub:#68717b;--surface-shadow:0 18px 54px rgba(18,24,32,.16);
@@ -421,7 +421,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 @media(prefers-reduced-motion:reduce){.boot-indicator{animation:none;border-color:var(--mu)}}
 
 
-/* @Pay Button System 1.0.5 — hierarquia, dimensão e estados consistentes */
+/* AquiPay Button System 1.0.5 — hierarquia, dimensão e estados consistentes */
 :root,[data-theme=light]{--action-blue:#1877f2;--action-blue-hover:#166fe5;--action-blue-soft:#e7f3ff;--button-neutral:#f2f4f6;--button-neutral-border:#e1e5e9;--button-neutral-text:#303740}
 .btn{min-height:2.9rem;padding:0 1.15rem;border:1px solid transparent;border-radius:.78rem;background:#202327;color:#fff;font:650 .94rem/1 var(--ff);letter-spacing:-.012em;box-shadow:0 1px 2px rgba(16,24,40,.08);transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .12s ease,opacity .16s ease;-webkit-appearance:none;appearance:none}
 .btn:hover{filter:none;background:#343940}.btn:active{transform:scale(.985);filter:none}.btn:disabled,.btn[aria-disabled=true]{opacity:.48;box-shadow:none;cursor:not-allowed}.btn:focus-visible{outline:3px solid rgba(24,119,242,.25);outline-offset:2px}
@@ -590,7 +590,7 @@ html,body{overflow-x:hidden}
 .btn.is-processing::after{content:"";position:absolute;width:1.05rem;height:1.05rem;border:2px solid var(--processing-spinner-color,currentColor);border-left-color:transparent;border-radius:50%;animation:button-processing-spin .72s linear infinite;pointer-events:none}
 @keyframes button-processing-spin{to{transform:rotate(360deg)}}
 
-/* @Pay feed: fotografias sem cantos arredondados, largura total e altura controlada */
+/* AquiPay feed: fotografias sem cantos arredondados, largura total e altura controlada */
 .post-card .post-gallery{position:relative;margin:.25rem -1rem .65rem}
 .post-card .ph{display:flex;gap:0;margin:0;border-radius:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .post-card .ph::-webkit-scrollbar{display:none}
@@ -691,7 +691,7 @@ html,body{overflow-x:hidden}
 [data-motion=reduzida] *,[data-motion=reduzida] *::before,[data-motion=reduzida] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 .accessibility-page .card{display:flex;flex-direction:column;gap:.65rem}
 
-/* @Pay profile insights and payment reference */
+/* AquiPay profile insights and payment reference */
 .profile-min-payment{gap:.55rem}.profile-reach-chart{display:flex;flex-direction:column;gap:.55rem;margin-top:.8rem}.profile-reach-row{display:grid;grid-template-columns:88px minmax(40px,1fr) 28px;align-items:center;gap:.55rem}.profile-reach-row>span{height:9px;background:var(--in);border-radius:99px;overflow:hidden}.profile-reach-row>span>i{display:block;height:100%;background:var(--p);border-radius:99px}.profile-reach-row>b{text-align:right;font-variant-numeric:tabular-nums;font-size:.85rem}
 
 /* Relatórios profissionais */
@@ -699,7 +699,7 @@ html,body{overflow-x:hidden}
 /* Ajuste final de legibilidade da promoção web */
 .app-promo-copy span{max-width:27rem}
 /* Entrada web e promoção da aplicação */
-/* Entrada pública @Pay — alinhada ao sistema visual da aplicação */
+/* Entrada pública AquiPay — alinhada ao sistema visual da aplicação */
 .web-entry{width:100%;max-width:30rem;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.35rem;padding:clamp(1.5rem,5vh,3.25rem) 1.5rem calc(2rem + env(safe-area-inset-bottom));text-align:center;background:var(--bg);color:var(--tx);font-family:var(--ff)}
 .web-entry-brand{display:flex;align-items:center;justify-content:center;margin-bottom:.35rem}
 .web-entry-logo{display:block;width:4.75rem;height:4.75rem;object-fit:contain}
@@ -1129,7 +1129,7 @@ button,input,textarea,select{font-family:var(--ff)}
 .top .notification-badge.badge{position:absolute;top:-.22rem;right:-.28rem;z-index:2;display:flex;align-items:center;justify-content:center;min-width:1.12rem;height:1.12rem;padding:0 .27rem;border:2px solid var(--bg);border-radius:999px;background:#e87982;color:#fff;font-size:.64rem;font-weight:750;line-height:1;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 1px 3px rgba(110,35,43,.16);pointer-events:none}
 
 
-/* @Pay: o atalho de mensagens não usa ripple, flash, escala nem cor lilás ao tocar. */
+/* AquiPay: o atalho de mensagens não usa ripple, flash, escala nem cor lilás ao tocar. */
 .top .top-icon-action[data-a="messages"],.top .top-icon-action[data-a="messages"]:active,.top .top-icon-action[data-a="messages"]:focus,.top .top-icon-action[data-a="messages"]:focus-visible{background:transparent!important;box-shadow:none!important;transform:none!important;filter:none!important;transition:none!important;outline:none!important}
 .top .top-icon-action[data-a="messages"] .rp{display:none!important}
 
@@ -1227,7 +1227,7 @@ button,input,textarea,select{font-family:var(--ff)}
 [data-theme=dark] .pf-progress-track{background:#2a2630}
 [data-theme=dark] .pf-progress-next button{color:#6ea8ff}
 
-/* ===== Modal único @Pay: folha inferior com alça, arrastar para fechar ===== */
+/* ===== Modal único AquiPay: folha inferior com alça, arrastar para fechar ===== */
 .ov{background:rgba(15,23,42,.48);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 .sheet,.sheet.on{left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:30rem;border:0;border-radius:24px 24px 0 0;background:#fff}
 .sheet{max-height:min(90dvh,54rem);box-shadow:0 -10px 40px rgba(15,23,42,.18);padding:0 1.25rem calc(1.25rem + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s cubic-bezier(.32,.72,0,1);overscroll-behavior:contain}
