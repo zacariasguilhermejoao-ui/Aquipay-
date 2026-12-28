@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.aquipay.isabstudio',
-  appName: '@Pay',
+  appName: 'AquiPay',
   webDir: 'site',
   backgroundColor: '#F5F6F7',
   server: {
@@ -15,7 +15,7 @@ const config: CapacitorConfig = {
     CapacitorUpdater: { autoUpdate: true, appReadyTimeout: 20000, updateUrl: 'https://aquipay.isabstudio.dev/ota/update', statsUrl: '' },
     SocialLogin: { providers: { google: true, facebook: false, apple: false, twitter: false } },
     SplashScreen: {
-      // O splash nativo mostra o logótipo @Pay e "de ISAB Group" logo ao tocar no ícone e só sai
+      // O splash nativo mostra o logótipo AquiPay e "de ISAB Group" logo ao tocar no ícone e só sai
       // quando a página web já desenhou o seu próprio ecrã de carregamento (ver site/boot-guard.js).
       launchShowDuration: 0,
       launchAutoHide: false,

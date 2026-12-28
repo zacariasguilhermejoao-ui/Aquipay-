@@ -2,7 +2,7 @@
   "name": "aquipay",
   "version": "1.0.12",
   "private": true,
-  "description": "@Pay",
+  "description": "AquiPay",
   "scripts": {
     "cap:sync": "npx cap sync",
     "cap:android": "npx cap open android",
