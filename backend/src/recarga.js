@@ -29,7 +29,7 @@ export async function handleRecharge(req,env,me,isAdmin,p,{out,err,push}){
     const b=await req.json().catch(()=>({}));
     const r=await db.prepare('UPDATE recharge_entries SET sent_at=?,sent_by=? WHERE user_id=? AND sent_at IS NULL AND (SELECT COUNT(*) FROM recharge_entries WHERE sent_at IS NOT NULL)<?').bind(now,me.id,String(b.userId||''),TOTAL).run();
     if(!r.meta.changes)return err('Já foi enviada ou o limite de 10 foi atingido.',409);
-    await push(String(b.userId),'Recebeste uma recarga','500 Kz foram enviados para o teu número.');
+    await push(String(b.userId),'Recebeste internet','1 GB de internet foi enviado para o teu número.');
     return out({ok:true});
   }
   return err('Não encontrado.',404);
