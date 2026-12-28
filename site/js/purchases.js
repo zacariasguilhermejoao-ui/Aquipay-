@@ -128,7 +128,7 @@ export async function buyPlus(basePlanId, api) {
   const product = plan?.offerId
     ? matches.find(p => p.offerId === plan.offerId && p.offerToken)
     : matches.find(p => !p.offerId) || matches[0];
-  if (!product) throw new Error('A oferta de 1 mês gratuito do @Pay Plus não está disponível para esta conta. Não será iniciada uma cobrança sem o período gratuito. Confirma a elegibilidade e a oferta plus-welcome-free na Google Play.');
+  if (!product) throw new Error('A oferta de 1 mês gratuito do AquiPay Plus não está disponível para esta conta. Não será iniciada uma cobrança sem o período gratuito. Confirma a elegibilidade e a oferta plus-welcome-free na Google Play.');
   if (plan?.offerId && !product.offerToken) throw new Error('A Google Play não devolveu o token da oferta selecionada para o Plus.');
 
   const transaction = await NativePurchases.purchaseProduct({
@@ -156,7 +156,7 @@ export async function buyStart(basePlanId, api) {
   const product = plan.offerId
     ? matches.find(p => p.offerId === plan.offerId && p.offerToken)
     : matches.find(p => !p.offerId) || matches[0];
-  if (!product) throw new Error('O produto @Pay Start (apay_start), plano start-monthly e oferta start-welcome-2, não foi devolvido pela Google Play. Confirma se os três IDs estão ativos e se a conta de teste é elegível.');
+  if (!product) throw new Error('O produto AquiPay Start (apay_start), plano start-monthly e oferta start-welcome-2, não foi devolvido pela Google Play. Confirma se os três IDs estão ativos e se a conta de teste é elegível.');
   if (plan.offerId && !product.offerToken) throw new Error('A Google Play não devolveu o token da oferta Start. Não será iniciada uma subscrição pelo preço normal.');
   const transaction = await NativePurchases.purchaseProduct({ productIdentifier: id, planIdentifier: product.identifier, ...(product.offerToken ? { offerToken: product.offerToken } : {}), productType: PURCHASE_TYPE.SUBS, quantity: 1, autoAcknowledgePurchases: false });
   const verified = await api('/api/billing/google/verify', { method: 'POST', body: JSON.stringify({ type: 'start', productId: id, basePlanId, purchaseToken: transaction?.purchaseToken }) });
