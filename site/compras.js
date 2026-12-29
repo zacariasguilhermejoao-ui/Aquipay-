@@ -42,11 +42,25 @@ function chooseProvince(after){
   $i('aqLater').onclick=shut;
   $i('aqSave').onclick=e=>run(e.target,async()=>{await send('/api/buy/province','PUT',{province:$i('aqProv').value});await load();after?after():shut()});
 }
+const note=t=>{if($i('aqGeoMsg'))$i('aqGeoMsg').textContent=t};
+function locate(){
+  if(!navigator.geolocation)return note('Este telemóvel não permite obter a localização.');
+  note('A obter a tua localização…');
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      const x=await send('/api/buy/location','PUT',{lat:pos.coords.latitude,lng:pos.coords.longitude});
+      if(!x.province)return note('A tua localização está fora de Angola. Escolhe a província.');
+      data.province=x.province;if($i('aqW'))$i('aqW').value=x.province;
+      note('Localização: '+x.province+'. Se não for, escolhe outra.');
+    }catch{note('Não foi possível confirmar a localização.')}
+  },()=>note('Sem acesso à localização. Escolhe a província.'),{enableHighAccuracy:false,timeout:15000,maximumAge:6e5});
+}
+function firstLocate(){const k='aquipay.gps.'+owner;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch{return}locate()}
 async function start(){
   await load();if(!data)return;if(data.mine)return searching();
-  page('form','Quero comprar',`<h2>O que precisas?</h2><label for="aqP">Produto</label><input id="aqP" maxlength="80" placeholder="Ex.: Telefone Samsung A14"><label for="aqV">Quanto queres pagar (Kz)</label><input id="aqV" inputmode="numeric" placeholder="0"><label for="aqW">Procurar em</label><select id="aqW">${options(data.province).replace('</option>','</option><option>Toda Angola</option>')}</select><label for="aqD">Detalhes (opcional)</label><textarea id="aqD" rows="2" maxlength="300"></textarea><button class="aqb" id="aqGo">Procurar Vendedor</button><button class="aqb sec" id="aqSell">Pedidos para vender (${data.incoming.length})</button>`);
+  page('form','Quero comprar',`<h2>O que precisas?</h2><label for="aqP">Produto</label><input id="aqP" maxlength="80" placeholder="Ex.: Telefone Samsung A14"><label for="aqV">Quanto queres pagar (Kz)</label><input id="aqV" inputmode="numeric" placeholder="0"><label for="aqW">Procurar em</label><select id="aqW">${options(data.province).replace('</option>','</option><option>Toda Angola</option>')}</select><button type="button" id="aqGeo" style="border:0;background:none;color:#0052FF;font:600 14px inherit;padding:10px 0 0">Usar a minha localização</button><small id="aqGeoMsg" role="status" style="display:block"></small><label for="aqD">Detalhes (opcional)</label><textarea id="aqD" rows="2" maxlength="300"></textarea><button class="aqb" id="aqGo">Procurar Vendedor</button><button class="aqb sec" id="aqSell">Pedidos para vender (${data.incoming.length})</button>`);
   $i('aqGo').onclick=e=>run(e.target,async payWithCoins=>{await send('/api/buy','POST',{payWithCoins,product:$i('aqP').value,price:Number($i('aqV').value.replace(/\D/g,'')),province:$i('aqW').value,details:$i('aqD').value});await load();searching()});
-  $i('aqSell').onclick=incoming;
+  $i('aqSell').onclick=incoming;$i('aqGeo').onclick=locate;firstLocate();
 }
 const left=r=>{const s=Math.max(0,Math.ceil((Date.parse(r.expires_at)-Date.now())/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function expired(r){
