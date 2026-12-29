@@ -1,4 +1,5 @@
 import {handleRecharge} from './recarga.js';
+import {handleBuy} from './compras.js';
 import { handleHires, hireCron, extraSlots, setFund } from './hires.js';
 import { handleReferrals, referralAdmin, referralCron, referralPublic, referralPurchase } from './referrals.js';
 import { facebookAuth, facebookLink } from './facebook.js';
@@ -569,6 +570,7 @@ if(p==='/api/terms/accept'&&m==='POST'){
 }
 const adminEmails=String(env.ADMIN_EMAILS||env.ADMIN_EMAIL||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);const isAdmin=adminEmails.includes(String(me.email||'').trim().toLowerCase());
 if(p==='/api/recharge'||p==='/api/recharge/join'||p==='/api/admin/recharge/send')return handleRecharge(req,env,me,isAdmin,p,{out,err,push:async(userId,title,text)=>{try{await env.DB.prepare('INSERT INTO notifications(id,user_id,kind,title,body,data_json,created_at) VALUES(?,?,?,?,?,?,?)').bind(uid(),userId,'recharge',title,text,'{}',new Date().toISOString()).run();await pushTo(env,userId,'recharge',title,text)}catch(e){console.error('recharge notify',e.message)}}});
+ if(p==='/api/buy'||p.startsWith('/api/buy/'))return handleBuy(req,env,me,p,{out,err,uid,push:async(ids,kind,title,text,data)=>{const at=new Date().toISOString();for(let i=0;i<ids.length;i+=20){const part=ids.slice(i,i+20);try{await env.DB.batch(part.map(id=>env.DB.prepare('INSERT INTO notifications(id,user_id,kind,title,body,data_json,created_at) VALUES(?,?,?,?,?,?,?)').bind(uid(),id,kind,title,text,JSON.stringify(data),at)));await Promise.allSettled(part.map(id=>pushTo(env,id,kind,title,text,data)))}catch(e){console.error('buy notify',e.message)}}}});
  if(p==='/api/admin/listings'&&m==='GET'){
  if(!isAdmin)return err('Acesso reservado à equipa autorizada.',403);
  const rows=await env.DB.prepare("SELECT l.id,l.owner_id,l.kind,l.title,l.description,l.price_minor,l.currency,l.city,l.province,l.country,l.status,l.created_at,l.updated_at,u.name owner_name,u.email owner_email FROM listings l JOIN users u ON u.id=l.owner_id ORDER BY l.created_at DESC LIMIT 200").all();
