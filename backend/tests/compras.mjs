@@ -37,4 +37,8 @@ test('compras: só a província escolhida é avisada; um pedido de cada vez',asy
   q.exec("INSERT INTO users(id,name) VALUES('e','Mais um')");
   sent.length=0;const all=await call('e','POST','/api/buy',{...ask,province:'Toda Angola'});assert.equal(all.s,201);assert.ok(sent[0].includes('h')&&sent[0].includes('l'));
   assert.equal((await call('h','GET','/api/buy/requests/'+all.d.id)).s,200);
+  // GPS: converte em província e não aceita coordenadas fora de Angola
+  assert.equal((await call('h','PUT','/api/buy/location',{lat:-12.58,lng:13.41})).d.province,'Benguela');
+  assert.equal((await call('h','PUT','/api/buy/location',{lat:38.7,lng:-9.1})).d.province,null);
+  assert.equal((await call('h','GET','/api/buy')).d.province,'Benguela');
 });
