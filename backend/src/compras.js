@@ -2,6 +2,10 @@ export const PROVINCES=['Bengo','Benguela','Bié','Cabinda','Cuando','Cuanza Nor
 // Limites por dia (hora de Angola). null = sem limite.
 const LIMITS={free:{ask:3,reply:3},start:{ask:10,reply:10},plus:{ask:10,reply:null}};
 const dayStart=()=>new Date(Date.parse(new Date(Date.now()+36e5).toISOString().slice(0,10)+'T00:00:00+01:00')).toISOString();
+export const ALL='Toda Angola';
+const plain=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+// Província aproximada pela ligação à internet (Cloudflare). Só serve de valor inicial.
+export const provinceFromCf=cf=>cf?.country==='AO'?PROVINCES.find(p=>plain(cf.region)===plain(p))||null:null;
 const COST=5; // moedas por procura ou resposta acima do limite
 const MINUTES=30,MAX_NOTIFY=200;
 const text=(v,n)=>String(v??'').trim().slice(0,n);
@@ -12,7 +16,8 @@ export async function handleBuy(req,env,me,p,{out,err,uid,push}){
   const all=async(sql,...a)=>(await db.prepare(sql).bind(...a).all()).results;
   const one=(sql,...a)=>db.prepare(sql).bind(...a).first();
   const blocked=async other=>!!await one('SELECT 1 AS x FROM blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?)',me.id,other,other,me.id);
-  const province=(await one('SELECT province FROM buy_province WHERE user_id=?',me.id))?.province||null;
+  let province=(await one('SELECT province FROM buy_province WHERE user_id=?',me.id))?.province||null;
+  if(!province&&(province=provinceFromCf(req.cf)))await db.prepare('INSERT OR IGNORE INTO buy_province(user_id,province) VALUES(?,?)').bind(me.id,province).run();
   const sub=await one("SELECT product_id FROM user_subscriptions WHERE user_id=? AND status='active' AND expires_at>? LIMIT 1",me.id,now);
   const limit=LIMITS[!sub?'free':sub.product_id==='apay_start'?'start':'plus'];
   const replies=async()=>(await one('SELECT COUNT(*) AS n FROM buy_offers WHERE seller_id=? AND created_at>=?',me.id,dayStart())).n;
@@ -31,7 +36,7 @@ export async function handleBuy(req,env,me,p,{out,err,uid,push}){
   if(p==='/api/buy'&&m==='GET'){
     const mine=await one("SELECT * FROM buy_requests WHERE buyer_id=? AND status='open' AND expires_at>?",me.id,now);
     if(mine)mine.offers=await all("SELECT o.price,o.state,o.message,o.conversation_id,u.name FROM buy_offers o JOIN users u ON u.id=o.seller_id WHERE o.request_id=? AND u.status='active' ORDER BY o.created_at",mine.id);
-    const incoming=province?await all(`SELECT id,product,price,created_at FROM (SELECT r.*,r.buyer_id AS u FROM buy_requests r) WHERE province=? AND status='open' AND expires_at>? AND u<>? AND ${BLOCKED} ORDER BY created_at DESC LIMIT 30`,province,now,me.id,me.id,me.id):[];
+    const incoming=await all(`SELECT id,product,price,created_at FROM (SELECT r.*,r.buyer_id AS u FROM buy_requests r) WHERE (province=? OR province='Toda Angola') AND status='open' AND expires_at>? AND u<>? AND ${BLOCKED} ORDER BY created_at DESC LIMIT 30`,province,now,me.id,me.id,me.id);
     return out({province,provinces:PROVINCES,mine:mine||null,incoming});
   }
   if(p==='/api/buy/province'&&m==='PUT'){
@@ -43,15 +48,17 @@ export async function handleBuy(req,env,me,p,{out,err,uid,push}){
     const product=text(body.product,80),price=money(body.price),where=body.province,details=text(body.details,300);
     if(product.length<3)return err('Escreve o nome do produto.');
     if(!price)return err('Escreve o preço em kwanzas.');
-    if(!PROVINCES.includes(where))return err('Escolhe uma província.');
+    if(where!==ALL&&!PROVINCES.includes(where))return err('Escolhe uma província.');
     if(await one("SELECT 1 AS x FROM buy_requests WHERE buyer_id=? AND status='open' AND expires_at>?",me.id,now))return err('Já tens uma procura em curso.',409);
         const over=(await one('SELECT COUNT(*) AS n FROM buy_requests WHERE buyer_id=? AND created_at>=?',me.id,dayStart())).n>=limit.ask;
     const id=uid(),expires=new Date(Date.now()+MINUTES*6e4).toISOString();
-    const sellers=await all(`SELECT u AS id FROM (SELECT b.user_id AS u FROM buy_province b JOIN users s ON s.id=b.user_id WHERE b.province=? AND s.status='active') WHERE u<>? AND ${BLOCKED} LIMIT ${MAX_NOTIFY}`,where,me.id,me.id,me.id);
+    const sellers=where===ALL
+      ?await all(`SELECT u AS id FROM (SELECT s.id AS u FROM users s LEFT JOIN profiles f ON f.user_id=s.id WHERE s.status='active' AND COALESCE(f.country,'AO')='AO') WHERE u<>? AND ${BLOCKED} ORDER BY RANDOM() LIMIT ${MAX_NOTIFY}`,me.id,me.id,me.id)
+      :await all(`SELECT u AS id FROM (SELECT b.user_id AS u FROM buy_province b JOIN users s ON s.id=b.user_id WHERE b.province=? AND s.status='active') WHERE u<>? AND ${BLOCKED} ORDER BY RANDOM() LIMIT ${MAX_NOTIFY}`,where,me.id,me.id,me.id);
     const cols='INSERT INTO buy_requests(id,buyer_id,product,price,province,details,notified,created_at,expires_at) ',args=[id,me.id,product,price,where,details,sellers.length,now,expires];
     if(over){const stop=await charge('buy_ask',id,cols+'SELECT ?,?,?,?,?,?,?,?,?',args);if(stop)return stop}
     else await db.prepare(cols+'VALUES(?,?,?,?,?,?,?,?,?)').bind(...args).run();
-    await push(sellers.map(s=>s.id),'buy_request',`Alguém em ${where} quer comprar`,`${product} · ${price.toLocaleString('pt-PT')} Kz`,{buyRequestId:id,url:'/?buy='+id});
+    await push(sellers.map(s=>s.id),'buy_request',where===ALL?'Alguém em Angola quer comprar':`Alguém em ${where} quer comprar`,`${product} · ${price.toLocaleString('pt-PT')} Kz`,{buyRequestId:id,url:'/?buy='+id});
     return out({id,notified:sellers.length},201);
   }
   const match=p.match(/^\/api\/buy\/requests\/([\w-]+)(?:\/(offer|close))?$/);
@@ -64,7 +71,7 @@ export async function handleBuy(req,env,me,p,{out,err,uid,push}){
     return out({ok:true});
   }
   const open=r.status==='open'&&r.expires_at>now;
-  if(r.buyer_id===me.id||r.province!==province||await blocked(r.buyer_id))return err('Este pedido não está disponível para ti.',403);
+  if(r.buyer_id===me.id||(r.province!==ALL&&r.province!==province)||await blocked(r.buyer_id))return err('Este pedido não está disponível para ti.',403);
   if(!match[2]&&m==='GET')return out({request:{id:r.id,product:r.product,price:r.price,province:r.province,details:r.details,open},offer:await one('SELECT price,state,message,conversation_id FROM buy_offers WHERE request_id=? AND seller_id=?',r.id,me.id),replies:{used:await replies(),max:limit.reply}});
   if(match[2]==='offer'&&m==='POST'){
     if(!open)return err('Este pedido já foi fechado.',409);
