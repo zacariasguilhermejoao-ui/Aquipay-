@@ -1,3 +1,4 @@
+import {provinceFromCoords} from './geo-angola.js';
 export const PROVINCES=['Bengo','Benguela','Bié','Cabinda','Cuando','Cuanza Norte','Cuanza Sul','Cubango','Cunene','Huambo','Huíla','Icolo e Bengo','Luanda','Lunda Norte','Lunda Sul','Malanje','Moxico','Moxico Leste','Namibe','Uíge','Zaire'];
 // Limites por dia (hora de Angola). null = sem limite.
 const LIMITS={free:{ask:3,reply:3},start:{ask:10,reply:10},plus:{ask:10,reply:null}};
@@ -38,6 +39,12 @@ export async function handleBuy(req,env,me,p,{out,err,uid,push}){
     if(mine)mine.offers=await all("SELECT o.price,o.state,o.message,o.conversation_id,u.name FROM buy_offers o JOIN users u ON u.id=o.seller_id WHERE o.request_id=? AND u.status='active' ORDER BY o.created_at",mine.id);
     const incoming=await all(`SELECT id,product,price,created_at FROM (SELECT r.*,r.buyer_id AS u FROM buy_requests r) WHERE (province=? OR province='Toda Angola') AND status='open' AND expires_at>? AND u<>? AND ${BLOCKED} ORDER BY created_at DESC LIMIT 30`,province,now,me.id,me.id,me.id);
     return out({province,provinces:PROVINCES,mine:mine||null,incoming});
+  }
+  if(p==='/api/buy/location'&&m==='PUT'){
+    // As coordenadas servem só para saber a província: não são guardadas.
+    const found=provinceFromCoords(Number(body.lat),Number(body.lng));
+    if(found)await db.prepare('INSERT INTO buy_province(user_id,province) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET province=excluded.province').bind(me.id,found).run();
+    return out({province:found});
   }
   if(p==='/api/buy/province'&&m==='PUT'){
     if(!PROVINCES.includes(body.province))return err('Escolhe uma província.');
