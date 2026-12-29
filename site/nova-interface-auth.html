@@ -650,6 +650,7 @@
             <select id="regCountry" aria-label="País"></select></label>
           <input type="tel" id="regPhone" class="aq-input" placeholder="Telefone (opcional)" autocomplete="tel-national" inputmode="tel" maxlength="20">
         </div>
+        <select id="regProvince" class="aq-input" aria-label="Província"><option value="">Em que província vives?</option><option>Bengo</option><option>Benguela</option><option>Bié</option><option>Cabinda</option><option>Cuando</option><option>Cuanza Norte</option><option>Cuanza Sul</option><option>Cubango</option><option>Cunene</option><option>Huambo</option><option>Huíla</option><option>Icolo e Bengo</option><option>Luanda</option><option>Lunda Norte</option><option>Lunda Sul</option><option>Malanje</option><option>Moxico</option><option>Moxico Leste</option><option>Namibe</option><option>Uíge</option><option>Zaire</option><option value="fora">Fora de Angola</option></select>
 
         <div class="aq-field-wrap">
           <input
@@ -1120,6 +1121,7 @@
             name: document.getElementById("regName").value.trim(),
             email: document.getElementById("regEmail").value.trim(),
             phone: window.aqPhone(),
+            province: document.getElementById("regProvince").value,
             password: document.getElementById("regPassword").value,
             professions: professionsController.getItems(),
             skills: skillsController.getItems(),
@@ -1328,7 +1330,7 @@
   set(region)||set("AO");
   sel.addEventListener("change",function(){touched=true;set(sel.value)});
   // O país vem da ligação à internet; se a pessoa já escolheu, não se mexe.
-  fetch("https://api.aquipay.isabstudio.dev/api/geo").then(function(r){return r.json()}).then(function(d){if(!touched&&d&&d.country)set(d.country)}).catch(function(){});
+  fetch("https://api.aquipay.isabstudio.dev/api/geo").then(function(r){return r.json()}).then(function(d){if(!touched&&d&&d.country)set(d.country);var pv=document.getElementById("regProvince");if(d&&d.province&&!pv.value)pv.value=d.province}).catch(function(){});
   window.aqPhone=function(){
     var v=phone.value.trim();if(!v)return"";
     if(v.charAt(0)==="+")return"+"+v.replace(/\D/g,"");

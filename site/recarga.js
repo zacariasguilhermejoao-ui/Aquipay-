@@ -3,16 +3,21 @@ const END=Date.parse('2027-01-02T22:59:59Z');let data=null,owner='',busy=false;
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const logged=()=>typeof S!=='undefined'&&S.me&&S.me.apiToken;
 async function load(){if(busy||!logged())return;busy=true;owner=S.me.id;try{data=await api('/api/recharge')}catch{data=null}busy=false;paint();flyer()}
+const hideKey=()=>'aquipay.rc.hide.'+owner;
+function hidden(){try{const v=localStorage.getItem(hideKey());return v==='sempre'||v===new Date().toDateString()}catch{return window.aqRcHidden===owner}}
 function paint(){
   const row=document.querySelector('.home-offer-row'),old=document.getElementById('aqRecharge');
   if(!row||!data||(Date.now()>END&&!data.pending)){old?.remove();return}
+  if(hidden()){old?.remove();return}
   if(old)return;
-  row.insertAdjacentHTML('afterend',`<section id="aqRecharge" style="margin:6px 0 10px;padding:14px 16px 12px;border-block:1px solid var(--line,#E6EAF0)">
-  <div style="display:flex;align-items:center;gap:12px"><img src="presente-animado.svg" alt="" style="width:88px;height:88px;margin:-18px -12px -18px -14px">
+  row.insertAdjacentHTML('afterend',`<section id="aqRecharge" style="position:relative;margin:6px 0 10px;padding:14px 16px 12px;border-block:1px solid var(--line,#E6EAF0)">
+  <button id="aqRcX" aria-label="Remover aviso" style="position:absolute;top:4px;right:6px;width:32px;height:32px;border:0;background:none;color:#64748B;font-size:22px;line-height:1">×</button>
+  <div style="display:flex;align-items:center;gap:10px;padding-top:14px"><img src="presente-animado.svg" alt="" style="width:72px;height:72px;flex:none;margin:-12px -10px -12px -12px">
   <div style="flex:1;min-width:0"><b style="display:block;font-size:15.5px;white-space:nowrap">1 GB de internet</b><span style="display:block;margin-top:2px;font-size:13px;color:#64748B;white-space:nowrap">Para 10 novos membros</span></div>
-  <button id="aqRcOpen" style="border:0;border-radius:999px;background:#0052FF;color:#fff;flex:none;font-family:inherit;font-weight:600;font-size:13.5px;padding:9px 16px">${data.open&&!data.joined?'Participar':'Ver'}</button></div>
+  <button id="aqRcOpen" style="border:0;border-radius:999px;background:#0052FF;color:#fff;flex:none;font-family:inherit;font-weight:600;font-size:13px;padding:9px 13px">${data.open&&!data.joined?'Participar':'Ver'}</button></div>
   <div style="height:4px;border-radius:4px;background:#E9EEF5;margin:12px 0 7px"><div style="height:4px;border-radius:4px;background:#0052FF;width:${data.sent/data.total*100}%"></div></div>
   <div style="display:flex;justify-content:space-between;font-size:12px;color:#64748B"><span>${data.sent} de ${data.total} entregues</span><span>${data.open?'Termina a 2 de janeiro':'Encerrada'}</span></div></section>`);
+  document.getElementById('aqRcX').onclick=()=>{try{localStorage.setItem(hideKey(),data.pending?new Date().toDateString():'sempre')}catch{}window.aqRcHidden=owner;document.getElementById('aqRecharge')?.remove()};
   document.getElementById('aqRcOpen').onclick=async()=>{await load();open()};
 }
 function open(){

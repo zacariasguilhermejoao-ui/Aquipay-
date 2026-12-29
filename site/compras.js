@@ -5,11 +5,11 @@ const kz=n=>Number(n).toLocaleString('pt-PT'),logged=()=>typeof S!=='undefined'&
 const send=(path,method,body)=>api(path,{method,body:JSON.stringify(body||{})});
 const lens='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21H5.5a1.5 1.5 0 0 1-1.5-1.6L5 8h13l.3 3.5M8.5 8V7a3 3 0 0 1 6 0v1"/><circle cx="16.5" cy="16.5" r="3.5"/><path d="M19 19l2.5 2.5"/></svg>';
 document.head.insertAdjacentHTML('beforeend',`<style>
-#aqNav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #E2E8F0;height:calc(70px + env(safe-area-inset-bottom,0px))}
-body.aq-nav{padding-bottom:80px}
-#aqFab{position:absolute;left:50%;transform:translateX(-50%);top:-28px;width:66px;height:66px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;background:linear-gradient(90deg,#38BDF8,#2563EB);box-shadow:0 6px 16px #0f172a33}
-#aqNav small{position:absolute;left:0;right:0;top:45px;text-align:center;font-size:12px;font-weight:600;color:#64748B}
-#aqBar{position:absolute;left:0;right:0;bottom:calc(100% + 30px);background:#071233;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;font-size:13px}#aqBar div{flex:1}
+#aqNav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #E2E8F0;height:calc(42px + env(safe-area-inset-bottom,0px))}
+body.aq-nav{padding-bottom:56px}
+#aqFab{position:absolute;left:50%;transform:translateX(-50%);top:-20px;width:44px;height:44px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;padding:0;background:linear-gradient(90deg,#38BDF8,#2563EB);box-shadow:0 3px 9px #0f172a33}#aqFab svg{width:21px;height:21px}
+#aqNav small{position:absolute;left:0;right:0;top:26px;text-align:center;font-size:11px;line-height:13px;font-weight:600;color:#64748B}
+#aqBar{position:absolute;left:0;right:0;bottom:calc(100% + 22px);background:#071233;color:#fff;padding:8px 14px;display:flex;align-items:center;gap:10px;font-size:13px}#aqBar div{flex:1}
 #aqBuy{position:fixed;inset:0;z-index:9990;overflow:auto;background:#fff;color:#0F172A;padding:env(safe-area-inset-top,0px) 18px 30px}
 #aqBuy.dark{background:#071233;color:#fff}#aqBuy header.top{margin:0 -18px}#aqBuy.dark header.top{background:#071233;border-color:#ffffff14}#aqBuy.dark header.top h2{color:#fff}#aqBuy.dark header button{background:transparent}#aqBuy.dark header button,#aqBuy.dark header button *{color:#fff!important;stroke:#fff!important;opacity:1!important;filter:none!important}
 #aqBuy label{display:block;font-size:12.5px;font-weight:600;margin:16px 0 7px}#aqBuy input,#aqBuy select,#aqBuy textarea{width:100%;box-sizing:border-box;border:1px solid #D5DCE7;border-radius:8px;padding:14px;font:16px inherit;background:#fff;color:#0F172A}
@@ -19,7 +19,7 @@ body.aq-nav{padding-bottom:80px}
 .aqradar i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#2F7BFF99,#0000 80deg);transform:scaleX(-1);animation:aqspin 2.4s linear infinite}.aqradar b{width:54px;height:54px;border-radius:50%;background:#0052FF;border:3px solid #fff;display:grid;place-items:center}
 .aqradar em{position:absolute;width:34px;height:34px;border-radius:50%;background:#fff;color:#0052FF;font-style:normal;font-weight:700;display:grid;place-items:center}.aqstep{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}.aqstep s{width:18px;height:18px;border-radius:50%;background:#22C55E;color:#06240f;text-decoration:none;display:grid;place-items:center;font-size:11px}.aqstep s.wait{background:none;border:2px solid #ffffff30;border-top-color:#5C9BFF;box-sizing:border-box;animation:aqspin 1s linear infinite}
 @keyframes aqspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.aqradar i{animation:none}}</style>`);
-async function load(){if(busy||!logged())return;busy=true;const me=S.me.id;try{const d=await api('/api/buy');if(me===S.me?.id){data=d;owner=me}}catch{}busy=false;nav();ask()}
+async function load(){if(busy||!logged())return;busy=true;const me=S.me.id;try{const d=await api('/api/buy');if(me===S.me?.id){data=d;owner=me}}catch{}busy=false;nav()}
 function nav(){
   const home=logged()&&data&&document.querySelector('.home-offer-row');let n=$i('aqNav');
   if(!home){n?.remove();document.body.classList.remove('aq-nav');return}
@@ -42,14 +42,9 @@ function chooseProvince(after){
   $i('aqLater').onclick=shut;
   $i('aqSave').onclick=e=>run(e.target,async()=>{await send('/api/buy/province','PUT',{province:$i('aqProv').value});await load();after?after():shut()});
 }
-function ask(){
-  if(!data||data.province||view||!document.querySelector('.home-offer-row')||$i('aqFlyer')||$i('aqRcPage'))return;
-  const k='aquipay.askProvince.'+owner;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch{return}
-  chooseProvince();
-}
 async function start(){
   await load();if(!data)return;if(data.mine)return searching();
-  page('form','Quero comprar',`<h2>O que precisas?</h2><label for="aqP">Produto</label><input id="aqP" maxlength="80" placeholder="Ex.: Telefone Samsung A14"><label for="aqV">Quanto queres pagar (Kz)</label><input id="aqV" inputmode="numeric" placeholder="0"><label for="aqW">Procurar em</label><select id="aqW">${options(data.province)}</select><label for="aqD">Detalhes (opcional)</label><textarea id="aqD" rows="2" maxlength="300"></textarea><button class="aqb" id="aqGo">Procurar Vendedor</button><button class="aqb sec" id="aqSell">Pedidos para vender (${data.incoming.length})</button>`);
+  page('form','Quero comprar',`<h2>O que precisas?</h2><label for="aqP">Produto</label><input id="aqP" maxlength="80" placeholder="Ex.: Telefone Samsung A14"><label for="aqV">Quanto queres pagar (Kz)</label><input id="aqV" inputmode="numeric" placeholder="0"><label for="aqW">Procurar em</label><select id="aqW">${options(data.province).replace('</option>','</option><option>Toda Angola</option>')}</select><label for="aqD">Detalhes (opcional)</label><textarea id="aqD" rows="2" maxlength="300"></textarea><button class="aqb" id="aqGo">Procurar Vendedor</button><button class="aqb sec" id="aqSell">Pedidos para vender (${data.incoming.length})</button>`);
   $i('aqGo').onclick=e=>run(e.target,async payWithCoins=>{await send('/api/buy','POST',{payWithCoins,product:$i('aqP').value,price:Number($i('aqV').value.replace(/\D/g,'')),province:$i('aqW').value,details:$i('aqD').value});await load();searching()});
   $i('aqSell').onclick=incoming;
 }
@@ -66,7 +61,7 @@ setInterval(async()=>{
 },1000);
 function searching(){
   const r=data?.mine;if(!r)return start();const n=r.offers.length;
-  page('search','A procurar vendedor',`<div class="aqradar"><i></i><b>${lens}</b>${r.offers.slice(0,4).map((o,k)=>`<em style="${['right:28px;bottom:58px','left:30px;bottom:84px','left:42px;top:38px','right:36px;top:52px'][k]}">${h(String(o.name).charAt(0))}</em>`).join('')}</div><h2>${n?n+(n>1?' vendedores responderam':' vendedor respondeu'):'À espera de respostas'}</h2><p>${h(r.product)} · ${kz(r.price)} Kz<br>${r.notified?`${r.notified} pessoas de ${h(r.province)} avisadas.`:`Ainda não há vendedores registados em ${h(r.province)}.`}<br>Podes sair: a procura continua.</p><p>Tempo restante: <b id="aqLeft" style="font-size:22px">${left(r)}</b></p><div class="aqstep"><s>✓</s>Pedido enviado</div><div class="aqstep">${r.notified?`<s>✓</s>Vendedores de ${h(r.province)} avisados`:`<s class="wait"></s>Sem vendedores avisados`}</div><div class="aqstep"><s class="wait"></s>À espera de respostas</div>${n?`<button class="aqb" id="aqOffers">Ver ${n} proposta${n>1?'s':''}</button>`:''}<button class="aqb sec" id="aqCancel">Cancelar procura</button>`,true);
+  page('search','A procurar vendedor',`<div class="aqradar"><i></i><b>${lens}</b>${r.offers.slice(0,4).map((o,k)=>`<em style="${['right:28px;bottom:58px','left:30px;bottom:84px','left:42px;top:38px','right:36px;top:52px'][k]}">${h(String(o.name).charAt(0))}</em>`).join('')}</div><h2>${n?n+(n>1?' vendedores responderam':' vendedor respondeu'):'À espera de respostas'}</h2><p>${h(r.product)} · ${kz(r.price)} Kz<br>${r.notified?`${r.notified} pessoas avisadas em ${h(r.province==='Toda Angola'?'Angola':r.province)}.`:`Ainda não há vendedores registados em ${h(r.province)}. Cancela e escolhe "Toda Angola".`}<br>Podes sair: a procura continua.</p><p>Tempo restante: <b id="aqLeft" style="font-size:22px">${left(r)}</b></p><div class="aqstep"><s>✓</s>Pedido enviado</div><div class="aqstep">${r.notified?`<s>✓</s>Vendedores de ${h(r.province)} avisados`:`<s class="wait"></s>Sem vendedores avisados`}</div><div class="aqstep"><s class="wait"></s>À espera de respostas</div>${n?`<button class="aqb" id="aqOffers">Ver ${n} proposta${n>1?'s':''}</button>`:''}<button class="aqb sec" id="aqCancel">Cancelar procura</button>`,true);
   if(n)$i('aqOffers').onclick=offers;$i('aqCancel').onclick=e=>close(e.target,r.id);
 }
 const close=(btn,id)=>run(btn,async()=>{await send(`/api/buy/requests/${id}/close`,'POST');await load();shut()});
@@ -93,7 +88,7 @@ window.aqBuyOpen=async id=>{if(!logged())return;await load();if(!data)return;if(
 let linked=new URLSearchParams(location.search).get('buy'),queued=false;
 new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(async()=>{queued=false;
   if(!logged()){data=null;owner='';$i('aqBuy')?.remove();view='';nav();return}
-  if(S.me.id!==owner&&!busy){data=null;await load();if(linked&&data){const id=linked;linked=null;window.aqBuyOpen(id)}}else{nav();ask()}
+  if(S.me.id!==owner&&!busy){data=null;await load();if(linked&&data){const id=linked;linked=null;window.aqBuyOpen(id)}}else{nav()}
 })}).observe(document.body,{childList:true,subtree:true});
 timer=setInterval(async()=>{if(document.hidden||!logged()||!(data?.mine))return;const before=data.mine.offers.length;await load();if(data?.mine&&data.mine.offers.length!==before&&view==='search')searching()},10000);
 })();
