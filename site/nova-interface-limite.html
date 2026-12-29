@@ -677,6 +677,22 @@
         document.getElementById("limiteB1").textContent = t("b1");
         document.getElementById("limiteB2").textContent = t("b2");
         document.getElementById("limiteB3").textContent = t("b3");
+        if (ctx.kind === "buy_ask" || ctx.kind === "buy_reply") {
+          var ask = ctx.kind === "buy_ask";
+          titleEl.textContent = ask ? "Continue a procurar no AquiPay" : "Continue a vender no AquiPay";
+          subtitleEl.innerHTML = "Atingiste o teu limite gratuito de hoje (" + Number(ctx.used) + " de " + Number(ctx.max) + (ask ? " procuras" : " respostas") + "). As tuas ações gratuitas voltam às <strong>" + whenText() + "</strong>, ou continua agora sem interrupções.";
+          // os três benefícios originais ficam; junta-se o da procura de vendedor
+          if (!document.getElementById("limiteB4")) {
+            var row = document.getElementById("limiteB2"), own = row.closest("li") || row.parentElement;
+            var extra = own.cloneNode(true), text = extra.querySelector("#limiteB2") || extra;
+            text.id = "limiteB4";
+            text.textContent = "Mais procuras e respostas a compradores";
+            own.after(extra);
+            // menos espaço entre linhas e cartões para o botão continuar visível
+            document.head.insertAdjacentHTML("beforeend", "<style>#limiteB1,#limiteB2,#limiteB3,#limiteB4{font-size:14px;line-height:1.3}[data-plan]{padding-top:11px!important;padding-bottom:11px!important;margin-bottom:0}</style>");
+            [own.parentElement].forEach(function (list) { list.style.gap = "8px"; list.style.marginBottom = "12px"; });
+          }
+        }
 
         var html = "";
         if (start) {
