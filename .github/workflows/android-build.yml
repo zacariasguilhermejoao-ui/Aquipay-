@@ -137,6 +137,18 @@ jobs:
           fi
           test -f android/gradlew
 
+      - name: Cursor e seleção em cinzento
+        run: |
+          python3 - <<'PY'
+          import re
+          p='android/app/src/main/res/values/styles.xml'
+          s=open(p).read()
+          cor='<item name="colorAccent">#4B5563</item><item name="colorControlActivated">#4B5563</item><item name="android:textColorHighlight">#554B5563</item>'
+          s,n=re.subn(r'(<style name="AppTheme(\.NoActionBar)?"[^>]*>)(.*?)(</style>)',lambda m:m[1]+re.sub(r'\s*<item name="colorAccent">.*?</item>','',m[3])+cor+m[4],s,flags=re.S)
+          assert n,'tema não encontrado'
+          open(p,'w').write(s)
+          PY
+
       - name: Install native Android Share Target receiver
         run: |
           mkdir -p android/app/src/main/java/com/aquipay/isabstudio
