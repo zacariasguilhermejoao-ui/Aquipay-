@@ -1542,3 +1542,17 @@ input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus,
 .frame-sk .kl{width:30%;height:.8rem;margin:0 0 .5rem}.frame-sk .in{height:2.8rem;margin-bottom:1.1rem}.frame-sk .area{height:6rem;margin-bottom:1.1rem}.frame-sk .kb{height:3rem;margin-top:1rem}
 .frame-sk .tb{display:flex;gap:1rem;margin-bottom:1.4rem}.frame-sk .tab{flex:1;height:2rem}.frame-sk .logo{width:5rem;height:5rem;border-radius:50%;margin:3rem auto 2.5rem}
 .sk-in{padding:1rem;text-align:left;width:100%;box-sizing:border-box}.sk-in i{display:block}.sk-in header{display:none}.sk-in .r{display:flex;gap:.8rem;align-items:center;margin-bottom:1.2rem}.sk-in span{flex:1}.sk-in .av{width:3rem;height:3rem;border-radius:50%;flex:none}.sk-in .ic{width:2.4rem;height:2.4rem;flex:none}.sk-in .l{height:.9rem;width:70%;margin-bottom:.5rem}.sk-in .s{height:.7rem;width:42%}.sk-in .kl{width:30%;height:.8rem;margin-bottom:.5rem}.sk-in .in{height:2.8rem;margin-bottom:1.1rem}.sk-in .area{height:6rem;margin-bottom:1.1rem}.sk-in .kb{height:3rem;margin-top:1rem}
+
+/* Novo topo do feed */
+header.top.feed-top .row{width:100%;display:flex;justify-content:space-between;align-items:center;gap:0}
+.feed-top [data-a="menu"]{order:1}.feed-top [data-a="messages"]{order:2}.feed-top [data-lojas]{order:3}.feed-top [data-a="jobs"]{order:4}.feed-top [data-a="nt"]{order:5}.feed-top [data-a="openSearch"]{order:6}.feed-top [data-a="pub"]{order:7}
+.feed-top .top-action-icon{width:1.85rem;height:1.85rem;object-fit:contain}
+.feed-top [data-a="openSearch"]{color:#111}.feed-top [data-a="openSearch"] svg{width:1.7rem;height:1.7rem}
+html[data-theme=dark] .feed-top .top-action-icon{filter:invert(1)}html[data-theme=dark] .feed-top [data-a="openSearch"]{color:#fff}
+.home-collapse .search-top{display:none}.home-collapse.searching .search-top{display:flex}.home-collapse.searching .feed-top{display:none}
+.search-top .search-close{order:-1}
+
+input,textarea,[contenteditable]{caret-color:#4b5563!important}input::selection,textarea::selection{background:#4b556355}
+
+/* Foco em cinzento */
+:root,[data-theme]{--focus-blue:#9ca3af}html body .search-bar:focus-within,html body .search-top .search-bar:focus-within,html body .network-search .sf input:focus{border-color:#9ca3af!important;box-shadow:none!important;outline:0!important}html body input:focus,html body input:focus-visible,html body textarea:focus,html body textarea:focus-visible,html body select:focus{outline:0!important;box-shadow:none!important;border-color:#9ca3af!important}

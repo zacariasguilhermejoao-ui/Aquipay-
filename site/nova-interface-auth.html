@@ -506,6 +506,8 @@
     .aq-cc select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px}
 </style>
 <style id="aq-no-select">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none}</style>
+<style>input,textarea,[contenteditable]{caret-color:#4b5563!important}input::selection,textarea::selection{background:#4b556355}</style>
+<style>:root,[data-theme]{--focus-blue:#9ca3af}html body .search-bar:focus-within,html body .search-top .search-bar:focus-within,html body .network-search .sf input:focus{border-color:#9ca3af!important;box-shadow:none!important;outline:0!important}html body input:focus,html body input:focus-visible,html body textarea:focus,html body textarea:focus-visible,html body select:focus{outline:0!important;box-shadow:none!important;border-color:#9ca3af!important}</style>
 </head>
 <body>
   <main class="aq-auth-shell" id="aqAuthRoot">
@@ -634,6 +636,7 @@
           />
         </div>
 
+        <div class="aq-field-wrap"><select id="regGender" class="aq-input" aria-label="Sexo"><option value="">Sexo</option><option value="m">Masculino</option><option value="f">Feminino</option></select></div>
         <div class="aq-field-wrap">
           <input
             type="email"
@@ -1119,6 +1122,7 @@
         window.dispatchEvent(new CustomEvent("aquipay:auth-register", {
           detail: {
             name: document.getElementById("regName").value.trim(),
+            gender: document.getElementById("regGender").value,
             email: document.getElementById("regEmail").value.trim(),
             phone: window.aqPhone(),
             province: document.getElementById("regProvince").value,
