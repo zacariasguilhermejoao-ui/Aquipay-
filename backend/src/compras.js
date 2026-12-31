@@ -8,11 +8,11 @@ const plain=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toL
 // Província aproximada pela ligação à internet (Cloudflare). Só serve de valor inicial.
 export const provinceFromCf=cf=>cf?.country==='AO'?PROVINCES.find(p=>plain(cf.region)===plain(p))||null:null;
 const COST=5; // moedas por procura ou resposta acima do limite
-const MINUTES=30,MAX_NOTIFY=200;
+const MINUTES=30;
 const text=(v,n)=>String(v??'').trim().slice(0,n);
 const money=v=>{const n=Number(v);return Number.isInteger(n)&&n>0&&n<=1e9?n:0};
 const BLOCKED='NOT EXISTS(SELECT 1 FROM blocks k WHERE (k.blocker_id=? AND k.blocked_id=u) OR (k.blocked_id=? AND k.blocker_id=u))';
-export async function handleBuy(req,env,me,p,{out,err,uid,push}){
+export async function handleBuy(req,env,me,p,{out,err,uid,push,kick}){
   const db=env.DB,m=req.method,now=new Date().toISOString();
   const all=async(sql,...a)=>(await db.prepare(sql).bind(...a).all()).results;
   const one=(sql,...a)=>db.prepare(sql).bind(...a).first();
@@ -59,14 +59,18 @@ export async function handleBuy(req,env,me,p,{out,err,uid,push}){
     if(await one("SELECT 1 AS x FROM buy_requests WHERE buyer_id=? AND status='open' AND expires_at>?",me.id,now))return err('Já tens uma procura em curso.',409);
         const over=(await one('SELECT COUNT(*) AS n FROM buy_requests WHERE buyer_id=? AND created_at>=?',me.id,dayStart())).n>=limit.ask;
     const id=uid(),expires=new Date(Date.now()+MINUTES*6e4).toISOString();
-    const sellers=where===ALL
-      ?await all(`SELECT u AS id FROM (SELECT s.id AS u FROM users s LEFT JOIN profiles f ON f.user_id=s.id WHERE s.status='active' AND COALESCE(f.country,'AO')='AO') WHERE u<>? AND ${BLOCKED} ORDER BY RANDOM() LIMIT ${MAX_NOTIFY}`,me.id,me.id,me.id)
-      :await all(`SELECT u AS id FROM (SELECT b.user_id AS u FROM buy_province b JOIN users s ON s.id=b.user_id WHERE b.province=? AND s.status='active') WHERE u<>? AND ${BLOCKED} ORDER BY RANDOM() LIMIT ${MAX_NOTIFY}`,where,me.id,me.id,me.id);
-    const cols='INSERT INTO buy_requests(id,buyer_id,product,price,province,details,notified,created_at,expires_at) ',args=[id,me.id,product,price,where,details,sellers.length,now,expires];
+    // Toda Angola: toda a gente. Uma província: quem é de lá e quem ainda não indicou província.
+    const audience=`FROM users s LEFT JOIN profiles f ON f.user_id=s.id LEFT JOIN buy_province b ON b.user_id=s.id WHERE s.status='active' AND COALESCE(f.country,'AO')='AO' AND (?='Toda Angola' OR b.province=? OR b.province IS NULL) AND s.id<>? AND NOT EXISTS(SELECT 1 FROM blocks k WHERE (k.blocker_id=? AND k.blocked_id=s.id) OR (k.blocked_id=? AND k.blocker_id=s.id))`,who=[where,where,me.id,me.id,me.id];
+    const total=(await one('SELECT COUNT(*) AS n '+audience,...who)).n;
+    const cols='INSERT INTO buy_requests(id,buyer_id,product,price,province,details,notified,created_at,expires_at) ',args=[id,me.id,product,price,where,details,total,now,expires];
     if(over){const stop=await charge('buy_ask',id,cols+'SELECT ?,?,?,?,?,?,?,?,?',args);if(stop)return stop}
     else await db.prepare(cols+'VALUES(?,?,?,?,?,?,?,?,?)').bind(...args).run();
-    await push(sellers.map(s=>s.id),'buy_request',where===ALL?'Alguém em Angola quer comprar':`Alguém em ${where} quer comprar`,`${product} · ${price.toLocaleString('pt-PT')} Kz`,{buyRequestId:id,url:'/?buy='+id});
-    return out({id,notified:sellers.length},201);
+    const title=where===ALL?'Alguém em Angola quer comprar':`Alguém em ${where} quer comprar`,msg=`${product} · ${price.toLocaleString("pt-PT")} Kz`,data=JSON.stringify({buyRequestId:id,url:'/?buy='+id}),key='buy:'+id+':';
+    // Um só comando grava o aviso para todos; o alerta no telemóvel segue em fila, sem limite de pessoas.
+    await db.prepare('INSERT OR IGNORE INTO notifications(id,user_id,kind,title,body,data_json,created_at) SELECT ?||s.id,s.id,?,?,?,?,? '+audience).bind(key,'buy_request',title,msg,data,now,...who).run();
+    await db.prepare("INSERT OR IGNORE INTO pending_pushes(notification_id,user_id,kind,title,body,data_json,attempts,created_at) SELECT n.id,n.user_id,n.kind,n.title,n.body,n.data_json,0,? FROM notifications n WHERE n.id>=? AND n.id<? AND (EXISTS(SELECT 1 FROM fcm_tokens t WHERE t.user_id=n.user_id) OR EXISTS(SELECT 1 FROM push_subscriptions w WHERE w.user_id=n.user_id))").bind(now,key,key+'~').run();
+    await kick();
+    return out({id,notified:total},201);
   }
   const match=p.match(/^\/api\/buy\/requests\/([\w-]+)(?:\/(offer|close))?$/);
   if(!match)return err('Não encontrado.',404);
@@ -78,7 +82,7 @@ export async function handleBuy(req,env,me,p,{out,err,uid,push}){
     return out({ok:true});
   }
   const open=r.status==='open'&&r.expires_at>now;
-  if(r.buyer_id===me.id||(r.province!==ALL&&r.province!==province)||await blocked(r.buyer_id))return err('Este pedido não está disponível para ti.',403);
+  if(r.buyer_id===me.id||(r.province!==ALL&&province&&r.province!==province)||await blocked(r.buyer_id))return err('Este pedido não está disponível para ti.',403);
   if(!match[2]&&m==='GET')return out({request:{id:r.id,product:r.product,price:r.price,province:r.province,details:r.details,open},offer:await one('SELECT price,state,message,conversation_id FROM buy_offers WHERE request_id=? AND seller_id=?',r.id,me.id),replies:{used:await replies(),max:limit.reply}});
   if(match[2]==='offer'&&m==='POST'){
     if(!open)return err('Este pedido já foi fechado.',409);
