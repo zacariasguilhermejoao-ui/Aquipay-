@@ -1,5 +1,5 @@
 (()=>{
-let data=null,owner='',busy=false,timer=0,view='';
+let data=null,owner='',busy=false,failedAt=0,timer=0,view='';
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),$i=id=>document.getElementById(id);
 const kz=n=>Number(n).toLocaleString('pt-PT'),logged=()=>typeof S!=='undefined'&&S.me&&S.me.apiToken;
 const send=(path,method,body)=>api(path,{method,body:JSON.stringify(body||{})});
@@ -12,19 +12,25 @@ body.aq-nav{padding-bottom:56px}
 #aqBar{position:absolute;left:0;right:0;bottom:calc(100% + 22px);background:#071233;color:#fff;padding:8px 14px;display:flex;align-items:center;gap:10px;font-size:13px}#aqBar div{flex:1}
 #aqBuy{position:fixed;inset:0;z-index:9990;overflow:auto;background:#fff;color:#0F172A;padding:env(safe-area-inset-top,0px) 18px 30px}
 #aqBuy.dark{background:#071233;color:#fff}#aqBuy header.top{margin:0 -18px}#aqBuy.dark header.top{background:#071233;border-color:#ffffff14}#aqBuy.dark header.top h2{color:#fff}#aqBuy.dark header button{background:transparent}#aqBuy.dark header button,#aqBuy.dark header button *{color:#fff!important;stroke:#fff!important;opacity:1!important;filter:none!important}
-#aqBuy label{display:block;font-size:12.5px;font-weight:600;margin:16px 0 7px}#aqBuy input,#aqBuy select,#aqBuy textarea{width:100%;box-sizing:border-box;border:1px solid #D5DCE7;border-radius:8px;padding:14px;font:16px inherit;background:#fff;color:#0F172A}
-.aqb{display:block;width:100%;height:52px;margin-top:20px;border:0;border-radius:8px;background:#0052FF;color:#fff;font:700 15px inherit}.aqb.sec{background:#8883;color:inherit}
+#aqBuy label{display:block;font-size:12.5px;font-weight:600;margin:16px 0 7px}#aqBuy input,#aqBuy select,#aqBuy textarea{width:100%;box-sizing:border-box;border:1px solid #D5DCE7;border-radius:8px;padding:14px;font-family:inherit;font-size:16px;background:#fff;color:#0F172A}
+.aqb{display:block;width:100%;height:52px;margin-top:20px;border:0;border-radius:8px;background:#0052FF;color:#fff;font-family:inherit;font-weight:700;font-size:15px}.aqb.sec{background:#8883;color:inherit}
 .aqrow{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #8883}.aqrow button{border:0;border-radius:8px;background:#0052FF;color:#fff;padding:10px 14px;font-weight:700}
 .aqradar{width:250px;height:250px;margin:16px auto 26px;border-radius:50%;position:relative;display:grid;place-items:center;background:repeating-radial-gradient(circle,#0000 0 40px,#3B6BD655 41px 42px)}
 .aqradar i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#2F7BFF99,#0000 80deg);transform:scaleX(-1);animation:aqspin 2.4s linear infinite}.aqradar b{width:54px;height:54px;border-radius:50%;background:#0052FF;border:3px solid #fff;display:grid;place-items:center}
 .aqradar em{position:absolute;width:34px;height:34px;border-radius:50%;background:#fff;color:#0052FF;font-style:normal;font-weight:700;display:grid;place-items:center}.aqstep{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}.aqstep s{width:18px;height:18px;border-radius:50%;background:#22C55E;color:#06240f;text-decoration:none;display:grid;place-items:center;font-size:11px}.aqstep s.wait{background:none;border:2px solid #ffffff30;border-top-color:#5C9BFF;box-sizing:border-box;animation:aqspin 1s linear infinite}
+#aqBuy .aqf{margin-top:8px}#aqBuy label.f{display:block;margin:0;padding:14px 0 12px;border-bottom:1px solid #E6EAF0}#aqBuy label.f>span{display:block;font-size:12.5px;font-weight:600;color:#64748B;margin-bottom:2px}#aqBuy label.f i{font-style:normal;font-weight:400}
+#aqBuy label.f input,#aqBuy label.f select,#aqBuy label.f textarea{border:0!important;border-radius:0;padding:6px 0;background:transparent;font-size:17px;resize:none}
+#aqBuy .money{display:flex;align-items:center;gap:8px}#aqBuy .money input{font-size:30px!important;font-weight:800}#aqBuy .money em{font-style:normal;font-weight:700;color:#64748B}
+#aqBuy .geo{display:flex;align-items:center;gap:8px;border:0;background:none;color:#0052FF;font-family:inherit;font-weight:600;font-size:14px;padding:12px 0 2px}#aqBuy #aqGeoMsg{display:block;color:#64748B;min-height:4px}
+#aqBuy .sell{display:flex;align-items:center;justify-content:space-between;width:100%;margin:18px 0 90px;padding:14px;border:1px solid #E6EAF0;border-radius:8px;background:#fff;color:#0F172A;text-align:left;font:inherit}#aqBuy .sell small{display:block;color:#64748B}#aqBuy .sell em{font-style:normal;font-weight:700;color:#0052FF}
+#aqBuy .aqfoot{position:fixed;left:0;right:0;bottom:0;padding:10px 18px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #E6EAF0}#aqBuy .aqfoot .aqb{margin:0}
 @keyframes aqspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.aqradar i{animation:none}}</style>`);
-async function load(){if(busy||!logged())return;busy=true;const me=S.me.id;try{const d=await api('/api/buy');if(me===S.me?.id){data=d;owner=me}}catch{}busy=false;nav()}
+async function load(force){if(busy||!logged()||(!force&&Date.now()-failedAt<60000))return;busy=true;const me=S.me.id;try{const d=await api('/api/buy');if(me===S.me?.id){data=d;owner=me;failedAt=0}}catch{failedAt=Date.now()}busy=false;nav()}
 function nav(){
-  const home=logged()&&data&&document.querySelector('.home-offer-row');let n=$i('aqNav');
+  const home=logged()&&document.querySelector('.home-offer-row');let n=$i('aqNav');
   if(!home){n?.remove();document.body.classList.remove('aq-nav');return}
   if(!n){document.body.insertAdjacentHTML('beforeend','<nav id="aqNav"></nav>');n=$i('aqNav');document.body.classList.add('aq-nav')}
-  const r=data.mine,html=(r?`<div id="aqBar"><div><b>A procurar ${h(r.product)}</b><br>${r.offers.length} propostas recebidas</div><button class="aqb" id="aqSee" style="width:auto;height:38px;margin:0;padding:0 16px">Ver</button></div>`:'')+`<button id="aqFab" aria-label="Procurar Vendedor">${lens}</button><small>Procurar Vendedor</small>`;
+  const r=data?.mine,html=(r?`<div id="aqBar"><div><b>A procurar ${h(r.product)}</b><br>${r.offers.length} propostas recebidas</div><button class="aqb" id="aqSee" style="width:auto;height:38px;margin:0;padding:0 16px">Ver</button></div>`:'')+`<button id="aqFab" aria-label="Procurar Vendedor">${lens}</button><small>Procurar Vendedor</small>`;
   if(n.dataset.html===html)return;n.dataset.html=html;n.innerHTML=html;
   $i('aqFab').onclick=()=>start();if(r)$i('aqSee').onclick=()=>offers();
 }
@@ -57,8 +63,16 @@ function locate(){
 }
 function firstLocate(){const k='aquipay.gps.'+owner;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch{return}locate()}
 async function start(){
-  await load();if(!data)return;if(data.mine)return searching();
-  page('form','Quero comprar',`<h2>O que precisas?</h2><label for="aqP">Produto</label><input id="aqP" maxlength="80" placeholder="Ex.: Telefone Samsung A14"><label for="aqV">Quanto queres pagar (Kz)</label><input id="aqV" inputmode="numeric" placeholder="0"><label for="aqW">Procurar em</label><select id="aqW">${options(data.province).replace('</option>','</option><option>Toda Angola</option>')}</select><button type="button" id="aqGeo" style="border:0;background:none;color:#0052FF;font:600 14px inherit;padding:10px 0 0">Usar a minha localização</button><small id="aqGeoMsg" role="status" style="display:block"></small><label for="aqD">Detalhes (opcional)</label><textarea id="aqD" rows="2" maxlength="300"></textarea><button class="aqb" id="aqGo">Procurar Vendedor</button><button class="aqb sec" id="aqSell">Pedidos para vender (${data.incoming.length})</button>`);
+  await load(true);
+  if(!data){page('form','Quero comprar','<p style="margin-top:24px">Não foi possível ligar ao servidor. Confirma a internet e tenta outra vez.</p><button class="aqb" id="aqRetry">Tentar outra vez</button>');$i('aqRetry').onclick=start;return}if(data.mine)return searching();
+  page('form','Quero comprar',`<div class="aqf"><label class="f"><span>Produto</span><input id="aqP" maxlength="80" autocomplete="off" placeholder="O que queres comprar?"></label>
+  <label class="f"><span>O teu preço</span><div class="money"><input id="aqV" inputmode="numeric" autocomplete="off" placeholder="0"><em>Kz</em></div></label>
+  <label class="f"><span>Onde procurar</span><select id="aqW">${options(data.province).replace('</option>','</option><option>Toda Angola</option>')}</select></label>
+  <button type="button" class="geo" id="aqGeo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Usar a minha localização</span></button><small id="aqGeoMsg" role="status"></small>
+  <label class="f"><span>Detalhes <i>opcional</i></span><textarea id="aqD" rows="2" maxlength="300" placeholder="Cor, tamanho, estado"></textarea></label></div>
+  <button type="button" class="sell" id="aqSell"><span><b>Pedidos para vender</b><small>Vê o que outros querem comprar</small></span><em>${data.incoming.length}</em></button>
+  <div class="aqfoot"><button class="aqb" id="aqGo">Procurar Vendedor</button></div>`);
+  $i('aqV').oninput=e=>{const n=e.target.value.replace(/\D/g,'').slice(0,10);e.target.value=n?Number(n).toLocaleString('pt-PT'):''};
   $i('aqGo').onclick=e=>run(e.target,async payWithCoins=>{await send('/api/buy','POST',{payWithCoins,product:$i('aqP').value,price:Number($i('aqV').value.replace(/\D/g,'')),province:$i('aqW').value,details:$i('aqD').value});await load();searching()});
   $i('aqSell').onclick=incoming;$i('aqGeo').onclick=locate;firstLocate();
 }
@@ -94,9 +108,10 @@ async function request(id){
   page('request','Pedido de compra','<p>A carregar…</p>');
   let d;try{d=await api('/api/buy/requests/'+encodeURIComponent(id))}catch(e){$i('aqErr').textContent=e.message;return}
   const r=d.request,o=d.offer;
-  page('request','Pedido de compra',`<h2>${h(r.product)}</h2><p>${h(r.province)}<br>${h(r.details)}</p><p>O comprador quer pagar<br><b style="font-size:30px;color:#0052FF">${kz(r.price)} Kz</b></p>${o?'<p>Já respondeste a este pedido.</p><button class="aqb" id="aqChat">Conversar</button>':r.open?`<label for="aqV">O teu preço (Kz)</label><input id="aqV" inputmode="numeric" value="${r.price}"><label for="aqS">Estado do produto</label><select id="aqS"><option>Usado</option><option>Novo</option></select><label for="aqM">Mensagem (opcional)</label><input id="aqM" maxlength="200"><button class="aqb" id="aqHave">Eu tenho</button>${d.replies&&d.replies.max!==null?`<p><small>Respostas de hoje: ${d.replies.used} de ${d.replies.max}</small></p>`:''}`:'<p>Este pedido já foi fechado.</p>'}`);
+  page('request','Pedido de compra',`<div class="pf-offer"><h2>${h(r.product)}</h2><p>${h(r.province)}${r.details?' · '+h(r.details):''}</p><div>O comprador quer pagar<b>${kz(r.price)} Kz</b></div></div>${o?'<p>Já respondeste a este pedido.</p><div class="pf-foot"><button class="pf-btn" id="aqChat">Conversar</button></div>':r.open?`<div class="pf-sec">A tua proposta</div><label class="pf-f">O teu preço<div class="pf-money"><em>Kz</em><input id="aqV" inputmode="numeric" value="${kz(r.price)}"></div></label><div class="pf-f">Estado do produto<div class="pf-seg" id="aqS"><label><input type="radio" name="st" value="Usado" checked>Usado</label><label><input type="radio" name="st" value="Novo">Novo</label></div></div><label class="pf-f">Mensagem<small>opcional</small><textarea id="aqM" maxlength="200" placeholder="Ex.: Tenho com caixa e carregador"></textarea></label>${d.replies&&d.replies.max!==null?`<p><small>Respostas de hoje: ${d.replies.used} de ${d.replies.max}</small></p>`:''}<div class="pf-space"></div><div class="pf-foot"><button class="pf-btn" id="aqHave">Eu tenho</button></div>`:'<p>Este pedido já foi fechado.</p>'}`);
+  if($i('aqV'))$i('aqV').oninput=e=>{const n=e.target.value.replace(/\D/g,'').slice(0,10);e.target.value=n?Number(n).toLocaleString('pt-PT'):''};
   if(o)$i('aqChat').onclick=()=>chat(o.conversation_id);
-  if($i('aqHave'))$i('aqHave').onclick=e=>run(e.target,async payWithCoins=>{const x=await send(`/api/buy/requests/${r.id}/offer`,'POST',{payWithCoins,price:Number($i('aqV').value.replace(/\D/g,'')),state:$i('aqS').value,message:$i('aqM').value});chat(x.conversationId)});
+  if($i('aqHave'))$i('aqHave').onclick=e=>run(e.target,async payWithCoins=>{const x=await send(`/api/buy/requests/${r.id}/offer`,'POST',{payWithCoins,price:Number($i('aqV').value.replace(/\D/g,'')),state:document.querySelector('#aqS input:checked').value,message:$i('aqM').value});chat(x.conversationId)});
 }
 window.aqBuyOpen=async id=>{if(!logged())return;await load();if(!data)return;if(id==='mine'){data.mine?offers():start()}else request(id)};
 let linked=new URLSearchParams(location.search).get('buy'),queued=false;

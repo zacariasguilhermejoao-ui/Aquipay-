@@ -1556,3 +1556,23 @@ input,textarea,[contenteditable]{caret-color:#4b5563!important}input::selection,
 
 /* Foco em cinzento */
 :root,[data-theme]{--focus-blue:#9ca3af}html body .search-bar:focus-within,html body .search-top .search-bar:focus-within,html body .network-search .sf input:focus{border-color:#9ca3af!important;box-shadow:none!important;outline:0!important}html body input:focus,html body input:focus-visible,html body textarea:focus,html body textarea:focus-visible,html body select:focus{outline:0!important;box-shadow:none!important;border-color:#9ca3af!important}
+
+/* Formulários da Comunidade e do pedido de compra */
+.pf-sec{margin:22px 0 4px;padding-bottom:8px;border-bottom:1px solid #8883;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.65}
+#com .pf-f,#aqBuy .pf-f{display:block;margin:16px 0 0;font-size:14px;font-weight:700}
+.pf-f small{float:right;font-weight:400;opacity:.55}
+#com .pf-f input,#com .pf-f select,#com .pf-f textarea,#aqBuy .pf-f input,#aqBuy .pf-f select,#aqBuy .pf-f textarea{display:block;width:100%;box-sizing:border-box;margin:8px 0 0;padding:0 14px;height:48px;border:1px solid #cbd5e1aa;border-radius:10px;background:#94a3b814;color:inherit;font-family:inherit;font-size:16px;font-weight:400}
+#com .pf-f textarea,#aqBuy .pf-f textarea{height:96px;padding:12px 14px;resize:none}
+.pf-money{display:flex;align-items:center;gap:10px;margin-top:8px;padding:0 14px;border:1px solid #cbd5e1aa;border-radius:10px;background:#94a3b814}
+.pf-money em{font-style:normal;font-weight:700;font-size:13px;padding-right:10px;border-right:1px solid #cbd5e1aa}
+#com .pf-money input,#aqBuy .pf-money input{margin:0;border:0!important;background:none;padding:0;font-weight:700}
+.pf-seg{display:grid;grid-template-columns:1fr 1fr;margin-top:8px;border:1px solid #cbd5e1aa;border-radius:10px;overflow:hidden}
+.pf-seg label{position:relative;text-align:center;padding:13px 0;font-weight:700}.pf-seg input{position:absolute;opacity:0;width:1px!important;height:1px!important}
+.pf-seg label:has(input:checked){background:#0052FF;color:#fff}
+#com .com-photo.pf-photo{margin:16px 0 0;padding:0;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1.5px dashed #94a3b8;border-radius:10px;background:#94a3b810;background-size:cover;background-position:center;font-size:14px;font-weight:700}
+.pf-photo span{font-weight:400;font-size:12.5px;opacity:.65;padding:2px 8px;border-radius:6px}
+.pf-foot{position:fixed;left:0;right:0;bottom:0;z-index:2;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg,#fff);border-top:1px solid #8883}
+.pf-btn{display:block;width:100%;height:50px;border:0;border-radius:8px;background:#0052FF;color:#fff;font-family:inherit;font-weight:700;font-size:15px}
+.pf-space{height:96px}
+.pf-offer{margin-top:14px;padding:16px;border:1px solid #cbd5e1aa;border-radius:10px}.pf-offer h2{margin:0 0 4px;font-size:19px}.pf-offer p{margin:0;font-size:13.5px;opacity:.7}
+.pf-offer div{margin-top:14px;padding-top:12px;border-top:1px solid #8883;font-size:13px}.pf-offer b{display:block;font-size:28px;color:#0052FF}
