@@ -1,6 +1,6 @@
 'use strict';
 // OAuth Google: manter o Client ID Web validado para o fluxo nativo Android e a validação do Worker.
-const APP_VERSION='1.0.48';
+const APP_VERSION='1.0.46';
 const CFG={payUrl:'',vapidKey:'BH-wW8rBNSru4t4iAiHetwaqYhLpaq59JitYbwYEpYzk9bc4W9vy25QxwFCn5bjlQ12PaO15ufvQS7ivcU_4D6g',googleClientId:'970904129691-o9kue5rrcrlotldqmmg219ngh53c9u4u.apps.googleusercontent.com',nativeGoogleClientId:'970904129691-o9kue5rrcrlotldqmmg219ngh53c9u4u.apps.googleusercontent.com',supportEmail:'suporte@isabstudio.dev',apiBase:'https://api.aquipay.isabstudio.dev'};
 const TIPO={biscato:'Serviço pontual',freelancer:'Freelancer',emprego:'Emprego',product:'Produto'};
 const NOTIFICATION_PREF_KEYS={mensagens:1,propostas:1,oportunidades:1,leiloes:1,pagamentos:1,atividade:1,novidades:1};
@@ -1087,8 +1087,9 @@ async function syncPush(requestPermission=false){try{if(!S.me?.apiToken)return;c
 let refreshing=null,refreshAgain=false,syncSig='';
 const replaceStore=(name,items)=>tx(name,'readwrite',o=>{o.clear();items.forEach(x=>o.put(x));return o.count()});
 function refreshData(){if(refreshing){refreshAgain=true;return refreshing}refreshing=loadData().finally(()=>{refreshing=null;if(refreshAgain){refreshAgain=false;refreshData().catch(()=>{})}});return refreshing}
-async function pollSync(){if(document.hidden||!S.me?.apiToken)return;try{const sig=S.me.id+JSON.stringify(await api('/api/sync'));if(sig!==syncSig){await refreshData();syncSig=sig}}catch{}}
-setInterval(pollSync,5000);addEventListener('online',pollSync);addEventListener('focus',()=>pollSync().catch(()=>{}));setInterval(()=>{if(!document.hidden)refreshJobsAvailable()},180000);addEventListener('focus',()=>refreshJobsAvailable());
+let lastFullSync=0;
+async function pollSync(){if(document.hidden||!S.me?.apiToken)return;try{const sig=S.me.id+JSON.stringify(await api('/api/sync'));if(sig!==syncSig&&Date.now()-lastFullSync>60000){lastFullSync=Date.now();await refreshData();syncSig=sig}}catch{}}
+setInterval(pollSync,30000);addEventListener('online',pollSync);addEventListener('focus',()=>pollSync().catch(()=>{}));setInterval(()=>{if(!document.hidden)refreshJobsAvailable()},180000);addEventListener('focus',()=>refreshJobsAvailable());
 async function loadData(){
   const names=['users','vagas','cands','notifs','reviews','messages'];
   const data=await Promise.all(names.map(name=>tx(name,'readonly',o=>o.getAll())));
