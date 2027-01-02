@@ -26,8 +26,15 @@ body.aq-nav{padding-bottom:56px}
 #aqBuy .aqfoot{position:fixed;left:0;right:0;bottom:0;padding:10px 18px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #E6EAF0}#aqBuy .aqfoot .aqb{margin:0}
 @keyframes aqspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.aqradar i{animation:none}}</style>`);
 async function load(force){if(busy||!logged()||(!force&&Date.now()-failedAt<60000))return;busy=true;const me=S.me.id;try{const d=await api('/api/buy');if(me===S.me?.id){data=d;owner=me;failedAt=0}}catch{failedAt=Date.now()}busy=false;nav()}
+// só no ecrã principal: com o menu ou outro ecrã por cima, o botão esconde-se
+function homeVisible(){
+  const row=document.querySelector('.home-offer-row');if(!row)return false;
+  const r=row.getBoundingClientRect(),el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+  return !!el&&row.contains(el);
+}
+setInterval(()=>{if(!document.hidden)nav()},400);
 function nav(){
-  const home=logged()&&document.querySelector('.home-offer-row');let n=$i('aqNav');
+  const home=logged()&&homeVisible();let n=$i('aqNav');
   if(!home){n?.remove();document.body.classList.remove('aq-nav');return}
   if(!n){document.body.insertAdjacentHTML('beforeend','<nav id="aqNav"></nav>');n=$i('aqNav');document.body.classList.add('aq-nav')}
   const r=data?.mine,html=(r?`<div id="aqBar"><div><b>A procurar ${h(r.product)}</b><br>${r.offers.length} propostas recebidas</div><button class="aqb" id="aqSee" style="width:auto;height:38px;margin:0;padding:0 16px">Ver</button></div>`:'')+`<button id="aqFab" aria-label="Procurar Vendedor">${lens}</button><small>Procurar Vendedor</small>`;
@@ -113,7 +120,7 @@ async function request(id){
   if(o)$i('aqChat').onclick=()=>chat(o.conversation_id);
   if($i('aqHave'))$i('aqHave').onclick=e=>run(e.target,async payWithCoins=>{const x=await send(`/api/buy/requests/${r.id}/offer`,'POST',{payWithCoins,price:Number($i('aqV').value.replace(/\D/g,'')),state:document.querySelector('#aqS input:checked').value,message:$i('aqM').value});chat(x.conversationId)});
 }
-window.aqBuyOpen=async id=>{if(!logged())return;await load();if(!data)return;if(id==='mine'){data.mine?offers():start()}else request(id)};
+window.aqBuyOpen=async id=>{if(!logged()){linked=id;return}await load(true);if(!data)return;if(id==='mine'){data.mine?offers():start()}else request(id)};
 let linked=new URLSearchParams(location.search).get('buy'),queued=false;
 new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(async()=>{queued=false;
   if(!logged()){data=null;owner='';$i('aqBuy')?.remove();view='';nav();return}
