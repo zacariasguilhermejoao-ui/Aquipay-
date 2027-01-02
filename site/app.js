@@ -1207,10 +1207,15 @@ window.addEventListener('aquipay:deeplink',event=>{try{const u=new URL(event.det
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.me?.apiToken&&S.biometricEnabled&&isNativeApp()){const id=S.me.id;S.lockedUser={...S.me};delete S.lockedUser.apiToken;S.users=S.users.map(x=>{if(x.id!==id)return x;const safe={...x};delete safe.apiToken;return safe});S.me=null;S.biometricLocked=true;render();return}if(!document.hidden&&S.biometricLocked){render();return}if(!document.hidden&&S.me?.apiToken&&!S.me.deletionRequestedAt){A.connectCallPresence();refreshData().catch(()=>{})}});
 if('serviceWorker'in navigator){if(isNativeApp()){/* Na app Android os ficheiros já estão no telemóvel: sem service worker, para as atualizações ao vivo aparecerem logo à primeira. */addEventListener('load',()=>{navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});if(window.caches)caches.keys().then(ks=>ks.filter(k=>/^apay-/.test(k)).forEach(k=>caches.delete(k))).catch(()=>{})})}else addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 /* Topo da home: o bloco da pesquisa, logo e separadores esconde ao descer e volta ao subir; a faixa FREE/oferta fica sempre fixa. */
-(function(){let last=0,lastEl=null;
+(function(){let last=0,lastEl=null,downAt=0,y0=0;
+// Só um gesto da pessoa esconde o topo: o conteúdo que entra depois de um refresh também move o ecrã.
+document.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;downAt=0},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{const y=e.touches[0].clientY;if(y<y0-6)downAt=Date.now();else if(y>y0+6)downAt=0;y0=y},{capture:true,passive:true});
+document.addEventListener('wheel',e=>{downAt=e.deltaY>0?Date.now():0},{capture:true,passive:true});
 document.addEventListener('scroll',e=>{const sc=e.target;if(!sc||sc.id!=='homeScroll')return;if(sc!==lastEl){lastEl=sc;last=sc.scrollTop}
 const y=sc.scrollTop,d=y-last;if(Math.abs(d)<6)return;last=y;
-if(y<=8||d<0)sc.classList.remove('head-hidden');else if(y>90)sc.classList.add('head-hidden')},true);
+if(y<=8||d<0)sc.classList.remove('head-hidden');
+else if(y>90&&Date.now()-downAt<500){downAt=Date.now();sc.classList.add('head-hidden')}},true);
 })();
 
 /* Skeleton com a forma de cada tela */
